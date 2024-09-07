@@ -1,5 +1,6 @@
-const express = require('express');
-const cors = require('cors');
+const express = require("express");
+const cors = require("cors");
+const db_pool = require("./database"); 
 
 const app = express();
 const PORT = 3001;
@@ -63,5 +64,5 @@ app.delete('/tasks/:id', (req, res) => {
   });
   
   app.listen(PORT, () => {
-    console.log(Server running on http://localhost:${PORT});
+    console.log(`Server running on http://localhost:${PORT}`);
   });

@@ -7,6 +7,21 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">DECS Co.</div>
+        <nav>
+            <ul>
+                <li>Sprint Board</li>
+                <li>Product Backlog</li>
+                <li>Kanban Board</li>
+                <li>Team Board</li>
+            </ul>
+        </nav>
+        <button class="logout">Log out</button>
+    </div>
+<!-- </head>
+<body> -->
     <div class="content">
         <header>
             <h1>Create New Task</h1>
@@ -41,7 +56,24 @@
                         <option value="urgent">Urgent</option>
                     </select>
                 </div>
-            </div>
+
+                <!-- Story Point - Range Slider with Labels -->
+                <div class="field">
+                    <label for="storyPoint">Story Point:</label>
+                    <input type="range" id="storyPoint" name="storyPoint" min="1" max="10" value="1">
+                    <div class="slider-labels">
+                        <span>1</span>
+                        <span>2</span>
+                        <span>3</span>
+                        <span>4</span>
+                        <span>5</span>
+                        <span>6</span>
+                        <span>7</span>
+                        <span>8</span>
+                        <span>9</span>
+                        <span>10</span>
+                    </div>
+                </div>
             <button class="save-task" type="submit">Save Task</button>
         </form>
     </div>

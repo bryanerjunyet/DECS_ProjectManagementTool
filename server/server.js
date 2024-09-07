@@ -35,3 +35,17 @@ app.post('/tasks', (req, res) => {
   tasks.push(newTask);
   res.status(201).json(newTask);
 });
+
+// Update an existing task
+app.put('/tasks/:id', (req, res) => {
+    const taskId = parseInt(req.params.id);
+    const taskIndex = tasks.findIndex((task) => task.id === taskId);
+  
+    if (taskIndex !== -1) {
+      tasks[taskIndex] = { id: taskId, ...req.body };
+      res.json(tasks[taskIndex]);
+    } else {
+      res.status(404).json({ message: 'Task not found' });
+    }
+  });
+  

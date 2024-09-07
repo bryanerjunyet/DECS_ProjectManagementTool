@@ -49,3 +49,19 @@ app.put('/tasks/:id', (req, res) => {
     }
   });
   
+// Delete a task (optional)
+app.delete('/tasks/:id', (req, res) => {
+    const taskId = parseInt(req.params.id);
+    const taskIndex = tasks.findIndex((task) => task.id === taskId);
+  
+    if (taskIndex !== -1) {
+      tasks.splice(taskIndex, 1);
+      res.status(204).end();
+    } else {
+      res.status(404).json({ message: 'Task not found' });
+    }
+  });
+  
+  app.listen(PORT, () => {
+    console.log(Server running on http://localhost:${PORT});
+  });

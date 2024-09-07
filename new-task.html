@@ -220,6 +220,19 @@
                         <label><input type="radio" name="typeOfTask" value="Bug" required> Bug</label>
                     </div>
                 </div>
+
+                <!-- Task Status Dropdown -->
+                <div class="field">
+                    <label for="taskStatus">Task Status:</label>
+                    <select id="taskStatus">
+                        <option value="todo">To Do</option>
+                        <option value="inprogress">In Progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+            <button class="save-task" type="submit">Save Task</button>
+        </form>
     
     <!-- Include Choices.js JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>

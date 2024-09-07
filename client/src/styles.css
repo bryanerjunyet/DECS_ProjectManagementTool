@@ -162,3 +162,16 @@
   .task-card.medium .priority { background-color: #ffdc00; color: black; }
   .task-card.high .priority { background-color: #ff851b; color: white; }
   .task-card.urgent .priority { background-color: #ff4136;color:white; } 
+
+    /* Align slider labels under the slider */
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    font-size: 14px;
+  }
+
+  .slider-labels span {
+    width: 10%; /* Adjust the width to distribute labels evenly */
+    text-align: center; /* Centers the text */
+  }

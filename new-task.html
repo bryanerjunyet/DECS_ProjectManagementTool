@@ -114,32 +114,6 @@
             gap: 10px; /* Adds space between the radio buttons */
         }
 
-        /* Style for Priority tags */
-        .priority {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 5px;
-            font-weight: bold;
-            color: #fff;
-            margin-right: 5px;
-        }
-
-        .priority.low {
-            background-color: #00b050; /* Green */
-        }
-
-        .priority.medium {
-            background-color: #00b0f0; /* Blue */
-        }
-
-        .priority.high {
-            background-color: #ffc000; /* Orange */
-        }
-
-        .priority.urgent {
-            background-color: #ff0000; /* Red */
-        }
-
     </style>
 </head>
 <body>
@@ -219,6 +193,17 @@
                         <label><input type="radio" name="typeOfTask" value="Story" required> Story</label>
                         <label><input type="radio" name="typeOfTask" value="Bug" required> Bug</label>
                     </div>
+                </div>
+
+                <!-- Stage of Task Dropdown -->
+                <div class="field">
+                    <label for="stageOfTask">Stage of Task:</label>
+                    <select id="stageOfTask">
+                        <option value="planning">Planning</option>
+                        <option value="development">Development</option>
+                        <option value="testing">Testing</option>
+                        <option value="integration">Integration</option>
+                    </select>
                 </div>
 
                 <!-- Task Status Dropdown -->

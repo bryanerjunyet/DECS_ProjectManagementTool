@@ -211,9 +211,15 @@
                         <span>10</span>
                     </div>
                 </div>
-            </div>
-            <button class="save-task" type="submit">Save Task</button>
-        </form>
+
+                <!-- Type of Task Selection Side by Side -->
+                <div class="field">
+                    <label for="typeOfTask">Type of Task:</label>
+                    <div id="typeOfTask" class="type-of-task">
+                        <label><input type="radio" name="typeOfTask" value="Story" required> Story</label>
+                        <label><input type="radio" name="typeOfTask" value="Bug" required> Bug</label>
+                    </div>
+                </div>
     
     <!-- Include Choices.js JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>

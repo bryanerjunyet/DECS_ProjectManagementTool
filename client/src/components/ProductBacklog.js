@@ -23,25 +23,6 @@ function ProductBacklog() {
     navigate(`/task-details/${id}`); // Update the path for task details
   };
 
-  const fetchForm = async (e) => {
-    e.preventDefault();
-    try {
-      const body = {description};
-      const response = await fetch("http://localhost:3001/tasks", {
-        method: 'POST',
-        headers: {'Content-Type': 'applications/json'},
-        body: JSON.stringify(body)
-      });
-      if (response.ok) {
-        const newTask = await response.json();
-        setTasks({...tasks, newTask});
-        setDescription("");
-      } else {
-        console.error("Failed to add task");
-      }
-    } catch (err) {
-      console.error(err.message);}
-    };
 
   return (
     <div className="content">
@@ -64,17 +45,6 @@ function ProductBacklog() {
           <p>No tasks available. Add a new task to get started!</p>
         )}
       </section>
-    <section className = "new-task-form">
-      <form fetchForm = {fetchForm}>
-        <input
-          type="text"
-          placeholder="Task description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          required
-        />
-      </form>
-    </section>
     </div>
   );
 }

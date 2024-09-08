@@ -546,6 +546,26 @@ app.get('/tasks/type_lookup',
   }
 );
 
+// Gets task stages
+app.get('/tasks/stage_lookup',
+  // Data validation
+  async(req, res) => {
+    try {
+
+      // Builds query and sends to database
+      const response = await db_pool.query(`SELECT * FROM taskstage`);
+
+      if (response.rows.length === 0) {
+        res.status(204).json(response);
+      } else {
+        res.status(200).json(response);
+      }
+    } catch (err) {
+      console.error(err.message);
+      res.status(500).json(err.message);        
+    };
+  }
+);
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);

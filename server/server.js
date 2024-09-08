@@ -10,8 +10,82 @@ const PORT = 3001;
 app.use(cors());
 app.use(express.json());
 
-/*
+/* RAW
 Get all tasks or tasks based on provided URL search queries (for now it can only search for exact values)
+- Data will be raw (Retrieved as is)
+- Leave the queries empty to get all tasks
+- Fields that do not exist in the table will be ignored
+
+--- Example usage for search parameters ---
+Query sent in fetch request:
+  {
+    "task_id": 5,
+    "task_name": "Search Query"
+  }
+- This will search for a task with task_id 5 and a task_name of "Search Query"
+*/
+app.get('/tasks/raw',
+  // Data validation
+  query('task_id').optional().isInt().withMessage('Task ID must be an integer'),
+  query('task_name').optional().isString().withMessage('Task Name must be a string'),
+  query('description').optional().isString().withMessage('Description must be a string'),
+  query('member_id').optional().isInt().withMessage('Member ID must be an integer'),
+  query('story_point').optional().isInt().withMessage('Story Point must be an integer'),
+  query('taskpriority_id').optional().isInt().withMessage('Task Priority ID must be an integer'),
+  query('tasktype_id').optional().isInt().withMessage('Task Type ID must be an integer'),
+  query('taskstage_id').optional().isInt().withMessage('Task Stage ID must be an integer'),
+  query('taskstatus_id').optional().isInt().withMessage('Task Status ID must be an integer'),
+  async(req, res) => {
+    // Responds with validation error messages
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    // Attempts to send SQL query to database
+    try {
+      const { 
+        task_id = undefined,
+        task_name = undefined,
+        description = undefined,
+        member_id = undefined,
+        story_point = undefined,
+        taskpriority_id = undefined,
+        tasktype_id = undefined,
+        taskstage_id = undefined,
+        taskstatus_id = undefined
+      } = req.query;
+
+      const tasks = { 
+        task_id: task_id == undefined ? undefined : parseInt(task_id, 10),
+        task_name,
+        description,
+        member_id: member_id == undefined ? undefined : parseInt(member_id, 10),
+        story_point: story_point == undefined ? undefined : parseInt(story_point, 10),
+        taskpriority_id: taskpriority_id == undefined ? undefined : parseInt(taskpriority_id, 10),
+        tasktype_id: tasktype_id == undefined ? undefined : parseInt(tasktype_id, 10),
+        taskstage_id: taskstage_id == undefined ? undefined : parseInt(taskstage_id, 10),
+        taskstatus_id: taskstatus_id == undefined ? undefined : parseInt(taskstatus_id, 10)
+      };
+
+      // Builds query and sends to database
+      const { query, values } = searchQuery("Task", tasks);
+      const response = await db_pool.query(query, values);
+
+      if (response.rows.length === 0) {
+        res.status(204).json(response);
+      } else {
+        res.status(200).json(response);
+      }
+    } catch (err) {
+      console.error(err.message);
+      res.status(500).json(err.message);        
+    };
+  }
+);
+
+/* FULL DISPLAY
+Get all tasks or tasks based on provided URL search queries (for now it can only search for exact values)
+- Data will have appropriate display names alongside raw data
 - Leave the queries empty to get all tasks
 - Fields that do not exist in the table will be ignored
 
@@ -66,11 +140,38 @@ app.get('/tasks',
         taskstatus_id: taskstatus_id == undefined ? undefined : parseInt(taskstatus_id, 10)
       };
 
-      console.log(tasks)
-
+      //!!! Temporary way to create query that can retrieve display names. Replace with more robust approach later !!!
+      // Removes undefined fields
+      const fields = Object.keys(tasks).filter(key => tasks[key] !== undefined);
+      // Adds the values to an array for the Pool query request
+      const values = fields.map(key => tasks[key]);
+      // Builds the WHERE clause
+      const whereClause = fields.length === 0 ? "" : " WHERE " + fields.map((field, index) => `${field} = $${index + 1}`).join(' AND ');
       // Builds query and sends to database
-      const { query, values } = searchQuery("Task", tasks);
-      const response = await db_pool.query(query, values);
+      const response = await db_pool.query(
+        `SELECT t.task_id,
+        t.task_name,
+        t.description,
+        t.member_id,
+        m.display_name AS display_name,
+        t.story_point,
+        t.taskpriority_id,
+        tp.priority_name AS priority_name,
+        t.tasktype_id,
+        tt.type_name AS type_name,
+        t.taskstage_id,
+        ts.stage_name AS stage_name,
+        t.taskstatus_id,
+        ts2.status_name AS status_name
+        FROM Task t
+        LEFT JOIN Member m ON t.member_id = m.member_id
+        LEFT JOIN TaskPriority tp ON t.taskpriority_id = tp.taskpriority_id
+        LEFT JOIN TaskType tt ON t.tasktype_id = tt.tasktype_id
+        LEFT JOIN TaskStage ts ON t.taskstage_id = ts.taskstage_id
+        LEFT JOIN TaskStatus ts2 ON t.taskstatus_id = ts2.taskstatus_id 
+        ${whereClause}`,
+        values
+      );
 
       if (response.rows.length === 0) {
         res.status(204).json(response);
@@ -83,6 +184,7 @@ app.get('/tasks',
     };
   }
 );
+
 
 // Add a new task
 app.post("/tasks",

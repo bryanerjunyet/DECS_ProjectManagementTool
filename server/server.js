@@ -387,6 +387,65 @@ app.delete('/tasks/',
   }
 );
 
+/*
+--------------------- Task Tag Routes ---------------------
+*/
+
+/*
+Adds new tags to task
+*/
+app.post("/tasks/tags",
+  // Data validation
+  body('task_id').isInt().withMessage('Task ID must be an integer').notEmpty().withMessage('Task ID is required'),
+  body('task_tags').isArray().withMessage('Task tags must be stored in an array').notEmpty().withMessage('Task tag array is required'),
+  async(req, res) => {
+    // Responds with validation error messages
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+
+    // Attempts to send SQL query to database
+    try {
+      const { 
+        task_id,
+        task_tags
+      } = req.body;
+
+      const tagsToAdd = { 
+        task_id: parseInt(task_id, 10),
+        task_tags
+      };
+
+      if (tagsToAdd.task_tags.length === 0) {
+        res.status(400).json("No tags in given array.")
+        return;
+      }
+
+      for (let i = 0; i < tagsToAdd.task_tags.length; i++) {
+        if (!Number.isInteger(parseInt(tagsToAdd.task_tags[i]))) {
+          res.status(400).json("All tag IDs must be integer.")
+          return;
+        }
+      }
+
+      // Build and execute queries for each tag
+      for (const tasktag_id of tagsToAdd.task_tags) {
+        const tagEntryToAdd = { "task_id": tagsToAdd.task_id, "tasktag_id": tasktag_id };
+  
+        const { query, values } = insertQuery("jt_tasktags", tagEntryToAdd);
+        await db_pool.query(query, values);
+      }
+
+      // !!! Add proper response message later !!!
+      res.status(201).json("Successful query.");
+    } catch (err) {
+      console.error(err.message);
+      res.status(500).json(err.message);
+    };
+  }
+);
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });

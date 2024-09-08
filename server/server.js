@@ -446,6 +446,42 @@ app.post("/tasks/tags",
   }
 );
 
+// Gets all tags attached to a specific task ID
+app.get('/tasks/tags',
+  // Data validation
+  query('task_id').isInt().withMessage('Task ID must be an integer'),
+  async(req, res) => {
+    // Responds with validation error messages
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    // Attempts to send SQL query to database
+    try {
+      const { 
+        task_id = undefined,
+      } = req.query;
+
+      const task = { 
+        task_id: parseInt(task_id, 10),
+      };
+
+      // Builds query and sends to database
+      const { query, values } = searchQuery("jt_tasktags", task);
+      const response = await db_pool.query(query, values);
+
+      if (response.rows.length === 0) {
+        res.status(204).json(response);
+      } else {
+        res.status(200).json(response);
+      }
+    } catch (err) {
+      console.error(err.message);
+      res.status(500).json(err.message);        
+    };
+  }
+);
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });

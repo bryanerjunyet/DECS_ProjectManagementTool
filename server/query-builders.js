@@ -77,8 +77,49 @@ const deleteQuery = (tableName, fieldData) => {
     return { query, values };
 };
 
+/**
+ * Dynamic update query builder
+ * - Builds basic update queries with WHERE clauses to search for and update records with same values
+ * 
+ * @param {string} tableName - Name of table to update
+ * @param {Object} updateData - Fields to be updated (JSON object)
+ * @param {Object} searchData - Query fields to be searched (JSON object)
+ * @returns { query, values }:
+ *  query - the constructed SQL query
+ *  values - the values to be used for the query
+ */
+const updateQuery = (tableName, updateData, searchData) => {
+    console.log(updateData);
+    console.log(searchData);
+    
+    // Removes undefined fields (Use null instead if you are attempting to insert NULL values)
+    const updateFields = Object.keys(updateData).filter(key => updateData[key] !== undefined && key !== 'task_id');
+    const searchFields = Object.keys(searchData).filter(key => searchData[key] !== undefined);
+
+    // Adds the values to an array for the Pool query request
+    const updateValues = updateFields.map(key => updateData[key]);
+    const searchValues = searchFields.map(key => searchData[key]);
+
+    // Builds the SET clause
+    const setClause = " SET " + updateFields.map((field, index) => `${field} = $${index + 1}`).join(', ');
+
+    // Builds the WHERE clause
+    const whereClause = " WHERE " + searchFields.map((field, index) => `${field} = $${index + 1 + updateFields.length}`).join(' AND ');
+    
+    // Builds the query
+    const query = `UPDATE ${tableName} ${setClause} ${whereClause}`;
+    
+    console.log(updateFields);
+    console.log(searchFields);
+    console.log(query);
+    const values = [...updateValues, ...searchValues];
+
+    console.log(values)
+    return {query, values}
+};
 module.exports = {
     insertQuery,
     searchQuery,
-    deleteQuery
+    deleteQuery,
+    updateQuery
 };

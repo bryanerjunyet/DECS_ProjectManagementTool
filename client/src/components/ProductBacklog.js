@@ -23,7 +23,7 @@ function ProductBacklog() {
     navigate(`/task-details/${id}`); // Update the path for task details
   };
 
-  const fetchform = async (e) => {
+  const fetchForm = async (e) => {
     e.preventDefault();
     try {
       const body = {description};
@@ -64,6 +64,17 @@ function ProductBacklog() {
           <p>No tasks available. Add a new task to get started!</p>
         )}
       </section>
+    <section className = "new-task-form">
+      <form fetchForm = {fetchForm}>
+        <input
+          type="text"
+          placeholder="Task description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          required
+        />
+      </form>
+    </section>
     </div>
   );
 }

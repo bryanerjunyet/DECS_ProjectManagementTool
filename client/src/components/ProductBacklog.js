@@ -9,6 +9,10 @@ function ProductBacklog() {
     { id: 1, name: "Task 1", status: "IN PROGRESS", stage: "DEVELOPMENT" },
     { id: 2, name: "Task 2", status: "STARTED", stage: "PLANNING" },
   ]);
+
+  // initialize empty string to store the description of new task
+  const [description, setDescription] = useState("")
+
   const navigate = useNavigate();
 
   const handleNewTask = () => {
@@ -18,6 +22,26 @@ function ProductBacklog() {
   const handleTaskClick = (id) => {
     navigate(`/task-details/${id}`); // Update the path for task details
   };
+
+  const fetchform = async (e) => {
+    e.preventDefault();
+    try {
+      const body = {description};
+      const response = await fetch("http://localhost:3001/tasks", {
+        method: 'POST',
+        headers: {'Content-Type': 'applications/json'},
+        body: JSON.stringify(body)
+      });
+      if (response.ok) {
+        const newTask = await response.json();
+        setTasks({...tasks, newTask});
+        setDescription("");
+      } else {
+        console.error("Failed to add task");
+      }
+    } catch (err) {
+      console.error(err.message);}
+    };
 
   return (
     <div className="content">

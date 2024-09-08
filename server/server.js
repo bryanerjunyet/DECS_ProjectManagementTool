@@ -2,7 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const db_pool = require("./database"); 
 const { query, body, validationResult } = require('express-validator');
-const { insertQuery, searchQuery } = require("./query-builders");
+const { insertQuery, searchQuery, deleteQuery } = require("./query-builders");
 
 const app = express();
 const PORT = 3001;
@@ -180,7 +180,7 @@ app.get('/tasks',
       }
     } catch (err) {
       console.error(err.message);
-      res.status(500).json(err.message);
+      res.status(500).json(err.message);        
     };
   }
 );
@@ -252,20 +252,79 @@ app.put('/tasks/:id', (req, res) => {
       res.status(404).json({ message: 'Task not found' });
     }
   });
-  
-// Delete a task (optional)
-app.delete('/tasks/:id', (req, res) => {
-    const taskId = parseInt(req.params.id);
-    const taskIndex = tasks.findIndex((task) => task.id === taskId);
-  
-    if (taskIndex !== -1) {
-      tasks.splice(taskIndex, 1);
-      res.status(204).end();
-    } else {
-      res.status(404).json({ message: 'Task not found' });
+
+/*
+Deletes all tasks or tasks based on provided URL search queries (for now it can only search for exact values)
+- Unable to delete all tasks
+- Fields that do not exist in the table will be ignored
+
+--- Example usage for search parameters ---
+Query sent in fetch request:
+  {
+    "task_id": 5,
+    "task_name": "Delete Query"
+  }
+- This will search for and delete the tasks with task_id 5 and a task_name of "Delete Query"
+*/
+app.delete('/tasks/',
+  // Data validation
+  query('task_id').optional().isInt().withMessage('Task ID must be an integer'),
+  query('task_name').optional().isString().withMessage('Task Name must be a string'),
+  query('description').optional().isString().withMessage('Description must be a string'),
+  query('member_id').optional().isInt().withMessage('Member ID must be an integer'),
+  query('story_point').optional().isInt().withMessage('Story Point must be an integer'),
+  query('taskpriority_id').optional().isInt().withMessage('Task Priority ID must be an integer'),
+  query('tasktype_id').optional().isInt().withMessage('Task Type ID must be an integer'),
+  query('taskstage_id').optional().isInt().withMessage('Task Stage ID must be an integer'),
+  query('taskstatus_id').optional().isInt().withMessage('Task Status ID must be an integer'),
+  async(req, res) => {
+    // Responds with validation error messages
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
     }
-  });
-  
-  app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-  });
+    // Attempts to send SQL query to database
+    try {
+      const { 
+        task_id = undefined,
+        task_name = undefined,
+        description = undefined,
+        member_id = undefined,
+        story_point = undefined,
+        taskpriority_id = undefined,
+        tasktype_id = undefined,
+        taskstage_id = undefined,
+        taskstatus_id = undefined
+      } = req.query;
+
+      const taskToDelete = { 
+        task_id: task_id == undefined ? undefined : parseInt(task_id, 10),
+        task_name,
+        description,
+        member_id: member_id == undefined ? undefined : parseInt(member_id, 10),
+        story_point: story_point == undefined ? undefined : parseInt(story_point, 10),
+        taskpriority_id: taskpriority_id == undefined ? undefined : parseInt(taskpriority_id, 10),
+        tasktype_id: tasktype_id == undefined ? undefined : parseInt(tasktype_id, 10),
+        taskstage_id: taskstage_id == undefined ? undefined : parseInt(taskstage_id, 10),
+        taskstatus_id: taskstatus_id == undefined ? undefined : parseInt(taskstatus_id, 10)
+      };
+
+      if (Object.keys(taskToDelete).filter(key => taskToDelete[key] !== undefined).length === 0) {
+        res.status(400).json("No valid queries detected. Unable to search for any task records.");
+        return;
+      }
+      // Builds query and sends to database
+      const { query, values } = deleteQuery("Task", taskToDelete);
+      const response = await db_pool.query(query, values);
+
+      res.status(204).json(response);
+    } catch (err) {
+      console.error(err.message);
+      res.status(500).json(err.message);
+    };
+  }
+);
+
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});

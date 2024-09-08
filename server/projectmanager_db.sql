@@ -21,7 +21,7 @@ CREATE TABLE Member(
 -- Task-related tables
 CREATE TABLE Task(
     task_id SERIAL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
+    task_name VARCHAR(255) NOT NULL,
     description VARCHAR(1024),
     member_id INT,
     story_point INT NOT NULL CHECK (story_point >= 1 AND story_point <= 10),
@@ -33,27 +33,27 @@ CREATE TABLE Task(
 
 CREATE TABLE TaskPriority(
     taskpriority_id SERIAL PRIMARY KEY,
-    name VARCHAR(255) UNIQUE NOT NULL
+    priority_name VARCHAR(255) UNIQUE NOT NULL
 );
 
 CREATE TABLE TaskType(
     tasktype_id SERIAL PRIMARY KEY,
-    name VARCHAR(255) UNIQUE NOT NULL
+    type_name VARCHAR(255) UNIQUE NOT NULL
 );
 
 CREATE TABLE TaskStage(
     taskstage_id SERIAL PRIMARY KEY,
-    name VARCHAR(255) UNIQUE NOT NULL
+    stage_name VARCHAR(255) UNIQUE NOT NULL
 );
 
 CREATE TABLE TaskStatus(
     taskstatus_id SERIAL PRIMARY KEY,
-    name VARCHAR(255) UNIQUE NOT NULL
+    status_name VARCHAR(255) UNIQUE NOT NULL
 );
 
 CREATE TABLE TaskTag(
     tasktag_id SERIAL PRIMARY KEY,
-    name VARCHAR(255) UNIQUE NOT NULL
+    tag_name VARCHAR(255) UNIQUE NOT NULL
 );
 
 CREATE TABLE JT_TaskTags(
@@ -81,7 +81,7 @@ CREATE TABLE HistoryEntry(
 
 CREATE TABLE HistoryEntryStatus(
     histentrystatus_id SERIAL PRIMARY KEY,
-    name VARCHAR(255) UNIQUE NOT NULL
+    status_name VARCHAR(255) UNIQUE NOT NULL
 );
 
 

@@ -25,13 +25,14 @@ const insertQuery = (tableName, fieldData) => {
  * Dynamic search query builder
  * - Builds basic select queries with optional WHERE clauses to search for equivalent values
  * 
- * @param {string} tableName - Name of table to be inserted into
+ * @param {string} tableName - Name of table to be searched
  * @param {Object} fieldData - Query fields to be searched (JSON object), if empty, no WHERE clause will be added
+ * @param {Object} selectedFields - Fields to be retrieved in search
  * @returns { query, values }:
  *  query - the constructed SQL query
  *  values - the values to be used for the query
  */
-const searchQuery = (tableName, fieldData) => {
+const searchQuery = (tableName, fieldData, selectedFields = []) => {
     // Removes undefined fields (Use null instead if you are attempting to insert NULL values)
     const fields = Object.keys(fieldData).filter(key => fieldData[key] !== undefined);
 
@@ -41,13 +42,43 @@ const searchQuery = (tableName, fieldData) => {
     // Builds the WHERE clause
     const whereClause = fields.length === 0 ? "" : " WHERE " + fields.map((field, index) => `${field} = $${index + 1}`).join(' AND ');
 
+    // Checks and adds fields that need to be retrieved by the query
+    const selectFieldClause = selectedFields.length === 0 ? "*" : selectedFields.join(", ");
+
     // Builds the query
-    const query = `SELECT * FROM ${tableName}${whereClause}`;
+    const query = `SELECT ${selectFieldClause} FROM ${tableName}${whereClause}`;
+
+    return { query, values };
+};
+
+/**
+ * Dynamic delete query builder
+ * - Builds basic delete queries with WHERE clauses to search for and delete records with same values
+ * 
+ * @param {string} tableName - Name of table to delete from
+ * @param {Object} fieldData - Query fields to be searched (JSON object)
+ * @returns { query, values }:
+ *  query - the constructed SQL query
+ *  values - the values to be used for the query
+ */
+const deleteQuery = (tableName, fieldData) => {
+    // Removes undefined fields (Use null instead if you are attempting to insert NULL values)
+    const fields = Object.keys(fieldData).filter(key => fieldData[key] !== undefined);
+
+    // Adds the values to an array for the Pool query request
+    const values = fields.map(key => fieldData[key]);
+
+    // Builds the WHERE clause
+    const whereClause = " WHERE " + fields.map((field, index) => `${field} = $${index + 1}`).join(' AND ');
+
+    // Builds the query
+    const query = `DELETE FROM ${tableName}${whereClause}`;
 
     return { query, values };
 };
 
 module.exports = {
     insertQuery,
-    searchQuery
+    searchQuery,
+    deleteQuery
 };

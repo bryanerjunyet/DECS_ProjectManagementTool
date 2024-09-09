@@ -98,17 +98,7 @@ function ProductBacklog() {
         </button>
       </header>
       <section className="task-board">
-        {tasks.length > 0 ? (
-          tasks.map((task) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              onClick={() => handleTaskClick(task.id)}
-            />
-          ))
-        ) : (
-          <p>No tasks available. Add a new task to get started!</p>
-        )}
+        {renderTasks()} {/* Render the tasks */}
       </section>
     </div>
   );

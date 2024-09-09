@@ -235,3 +235,53 @@
     </script>
 </body>
 </html>
+<script>
+    // Initialize Choices.js on the select element
+    document.addEventListener('DOMContentLoaded', function() {
+      const choices = new Choices('#tag', {
+        removeItemButton: true,
+        maxItemCount: 5,
+        searchResultLimit: 5,
+        renderChoiceLimit: -1
+      });
+  
+      // Handle form submission
+      const taskForm = document.getElementById('taskForm');
+      taskForm.addEventListener('submit', function(event) {
+        event.preventDefault(); // Prevent the default form submission
+  
+        // Capture the form data
+        const taskName = document.getElementById('taskName').value;
+        const tags = Array.from(document.getElementById('tag').selectedOptions).map(option => option.value);
+        const description = document.getElementById('description').value;
+        const priority = document.getElementById('priority').value;
+        const storyPoint = document.getElementById('storyPoint').value;
+        const typeOfTask = document.querySelector('input[name="typeOfTask"]:checked').value;
+        const stageOfTask = document.getElementById('stageOfTask').value;
+        const taskStatus = document.getElementById('taskStatus').value;
+  
+        // Create a task object
+        const newTask = {
+          id: Date.now(),
+          name: taskName,
+          tags: tags,
+          description: description,
+          priority: priority,
+          storyPoint: storyPoint,
+          typeOfTask: typeOfTask,
+          stageOfTask: stageOfTask,
+          taskStatus: taskStatus,
+        };
+  
+        // Save the task to local storage
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        tasks.push(newTask);
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+  
+        // Redirect to the product backlog page
+        window.location.href = 'index.html'; // Adjust the path to your actual Product Backlog page
+      });
+    });
+  </script>
+  
+  

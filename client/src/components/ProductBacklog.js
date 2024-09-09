@@ -9,6 +9,9 @@ function ProductBacklog() {
     // { id: 1, name: "Task 1", status: "IN PROGRESS", stage: "DEVELOPMENT" },
     //{ id: 2, name: "Task 2", status: "STARTED", stage: "PLANNING" },
   
+  const [loading, setLoading] = useState(false); // Set loading state
+
+  const [error, setError] = useState(null); // Set error state
 
 
   const navigate = useNavigate();
@@ -22,8 +25,9 @@ function ProductBacklog() {
       }
       const data = await response.json();
 
+
       // Map the API data to the format required by the component
-      const formattedTasks = data.map(tasks => ({
+      const formattedTasks = data.rows.map(tasks => ({
         id: tasks.task_id,
         name: tasks.task_name,
         description: tasks.description,
@@ -37,6 +41,11 @@ function ProductBacklog() {
       })) 
 
       setTasks(formattedTasks); // Update the tasks state
+
+    } catch (error) {
+      setError(error);
+    }finally {
+      setLoading(false);
     }
   };
 

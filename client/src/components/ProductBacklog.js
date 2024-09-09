@@ -1,5 +1,5 @@
 // src/components/ProductBacklog.js
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import TaskCard from './TaskCard'; // Keep using your TaskCard component if it helps with task display.
 
@@ -27,17 +27,17 @@ function ProductBacklog() {
 
 
       // Map the API data to the format required by the component
-      const formattedTasks = data.rows.map(tasks => ({
-        id: tasks.task_id,
-        name: tasks.task_name,
-        description: tasks.description,
-        priority: tasks.priority_name,
-        tag: tasks.tag_name,
-        type: tasks.type_name,
-        stage: tasks.stage_name,
-        status: tasks.status_name,
-        storyPoints: tasks.story_point,
-        assignee: tasks.display_name,
+      const formattedTasks = data.rows.map(task => ({
+        id: task.task_id,
+        name: task.task_name,
+        description: task.description,
+        priority: task.priority_name,
+        tag: task.tag_name,
+        type: task.type_name,
+        stage: task.stage_name,
+        status: task.status_name,
+        storyPoints: task.story_point,
+        assignee: task.display_name,
       })) 
 
       setTasks(formattedTasks); // Update the tasks state
@@ -49,6 +49,12 @@ function ProductBacklog() {
     }
   };
 
+  // Fetch tasks when the component mounts
+  useEffect(() => {
+    setLoading(true);
+    getTasks();
+  } , []); 
+
   const handleNewTask = () => {
     navigate('/new-task'); // Update the path for adding a new task
   };
@@ -57,7 +63,31 @@ function ProductBacklog() {
     navigate(`/task-details/${id}`); // Update the path for task details
   };
 
+  // Render the tasks based on the state of the data fetching process
+  const renderTasks = () => {
+    if (loading) {
+      return <p>Loading tasks...</p>;
+    }
 
+    if (error) {
+      return <p>Failed to load tasks: {error.message}</p>;
+    }
+
+    if (tasks.length === 0) {
+      return <p>No tasks available. Add a new task to get started!</p>;
+    }
+
+    return tasks.map((task) => (
+      <TaskCard key={task.id} task={task} onClick={() => handleTaskClick(task.id)} 
+        priority={task.priority}
+        stage={task.stage}
+        assignee={task.assignee}
+        storyPoints={task.storyPoints}
+        tags={task.tag}
+        status={task.status}
+        description={task.description}/>
+    ));
+  };
 
   return (
     <div className="content">

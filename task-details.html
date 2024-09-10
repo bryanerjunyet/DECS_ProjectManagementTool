@@ -497,7 +497,22 @@
             console.log("not save?")
         }
 
+        // Delete the task
+        function deleteTask() {
+            const taskIndex = tasks.findIndex(t => t.id === parseInt(taskId));
+            if (taskIndex !== -1) {
+                tasks.splice(taskIndex, 1); // Remove task
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                window.location.href = 'index.html';  // Redirect to Product Backlog page
+            }
+        }
 
+        // Event listeners
+        document.getElementById('taskForm').addEventListener('submit', saveTaskDetails);
+        document.querySelector('.delete-task').addEventListener('click', deleteTask);
+
+        // Load task details on page load
+        loadTaskDetails();
     </script>
 </body>
 </html>

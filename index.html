@@ -5,11 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Product Backlog</title>
     <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        .logo-image {
+            width: 50px;
+            height: auto;
+            margin-right: 10px; /* Adjust the spacing as needed */
+        }
+        .logo-text {
+            font-family: 'Times New Roman', Times, serif;
+            font-weight: bold;
+            font-size: 50px; /* Adjust the font size as needed */
+        }
+    </style>
 </head>
 <body>
     <div class="sidebar">
         <div class="logo">
-            <h2>DECS Co.</h2>
+            <img src="utils/decs_logo.png" alt="DECS Co. Logo" style="width: 100px; height: auto;">
+            <span class="logo-text">DECS Co.</span>
         </div>
         <nav>
             <ul>
@@ -19,9 +37,6 @@
                 <li>Team Board</li>
             </ul>
         </nav>
-        <div class="team">
-            <h3>Admin Member</h3>
-        </div>
         <button class="logout">Log out</button>
     </div>
 
@@ -30,6 +45,30 @@
             <h1>Product Backlog</h1>
             <button class="new-task">+ New Task</button>
         </header>
+        <!-- Filter Button -->
+        <img src="utils/filter_button.png" alt="Filter" class="filter-button">
+            <!-- Filter Options Dropdown -->
+        <div class="filter-options hidden">
+            <h3>Filter</h3>
+            <div class="filter-tags">
+                <label>
+                    <input type="checkbox" value="API"> API
+                </label>
+                <label>
+                    <input type="checkbox" value="Testing"> Testing
+                </label>
+                <label>
+                    <input type="checkbox" value="Frontend"> Frontend
+                </label>
+                <label>
+                    <input type="checkbox" value="Backend"> Backend
+                </label>
+                <label>
+                    <input type="checkbox" value="UI/UX"> UI/UX
+                </label>
+            </div>
+            <button class="apply-filters">Apply Filters</button>
+        </div>
         
         <section class="task-board">
             <!-- Example task card -->
@@ -56,12 +95,17 @@
       if (tasks.length > 0) {
         tasks.forEach(task => {
           const taskCard = document.createElement('div');
-          taskCard.className = `task-card ${task.priority.toLowerCase()}`; // Adds a class for color coding
+          taskCard.className = `task-card ${task.priority.toLowerCase()} ${task.id}`; // Adds a class for color coding
   
           taskCard.innerHTML = `
+            <div class="priority-tag">
+                <span class="tag">${task.priority.toUpperCase()}</span>
+            </div>
             <h3>${task.name}</h3>
             <p>Story Points: ${task.storyPoint}</p>
-            <span class="tag">${task.priority.toUpperCase()}</span>
+            <div class="tags">
+                ${task.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+            </div>
           `;
   
           taskBoard.appendChild(taskCard);

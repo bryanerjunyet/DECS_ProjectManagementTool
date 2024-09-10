@@ -27,10 +27,31 @@ function TaskDetails({ fetchTaskById, saveNewTask, updateTask }) {
     }
   }, [id, fetchTaskById]);
 
+  const fetchForm = async (e) => {
+    e.preventDefault();
+    try {
+      const body = {...task};
+      const response = await fetch("http://localhost:3001/tasks", {
+        method: 'POST',
+        headers: {'Content-Type': 'applications/json'},
+        body: JSON.stringify(body)
+      });
+      if (response.ok) {
+        const newTask = await response.json();
+        setTask({...task, ...newTask});
+        navigate('/');    // Redirect to the product backlog dashboard
+      } else {
+        console.error("Failed to add task");
+      }
+    } catch (err) {
+      console.error(err.message);}
+    };
+
+
   // Handle Save (Create new task or Update existing task)
   const handleSave = () => {
     if (isNewTask) {
-      saveNewTask(task)
+      fetchForm()
         .then(() => {
           navigate('/'); // Redirect to the Product Backlog Dashboard
         })

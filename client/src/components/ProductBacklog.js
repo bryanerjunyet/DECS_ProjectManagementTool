@@ -62,7 +62,7 @@ function ProductBacklog() {
   } , []); 
 
   const handleNewTask = () => {
-    navigate('/new-task'); // Update the path for adding a new task
+    navigate('/new-task');
   };
 
   const handleTaskClick = (id) => {
@@ -111,3 +111,4 @@ function ProductBacklog() {
 }
 
 export default ProductBacklog;
+

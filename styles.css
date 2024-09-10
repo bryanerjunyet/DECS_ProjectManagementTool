@@ -329,3 +329,39 @@ header {
 .task-status.active {
     background-color: #f90;
 }
+
+/* Task Card Priority Tag */
+.priority-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 5px 10px;
+    border-radius: 5px;
+    color: white; /* Text color */
+    font-weight: bold;
+    font-size: 12px;
+}
+
+/* Priority-Specific Colors */
+.priority-tag.urgent {
+    background-color: red; /* Urgent priority color */
+}
+
+.priority-tag.high {
+    background-color: orange; /* High priority color */
+}
+
+.priority-tag.medium {
+    background-color: blue; /* Medium priority color */
+}
+
+.priority-tag.low {
+    background-color: green; /* Low priority color */
+}
+
+/* Positioning for the task card */
+.task-card {
+    position: relative; /* Make relative to position the priority tag */
+    padding: 20px;
+    /* Other existing styles */
+}

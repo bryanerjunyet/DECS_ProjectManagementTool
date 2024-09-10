@@ -19,7 +19,13 @@ function ProductBacklog() {
   // Retrieve task from the database
   const getTasks = async () => {
     try{
-      const response = await getTaskFromDatabase("http://localhost:3001/tasks");
+      const response = await fetch("http://localhost:3001/tasks",{
+        method: 'GET',    // The method is GET
+        headers: {
+          'Content-Type': 'application/json',  // set headers if needed
+        }
+      });
+
       if (!response.ok) {
         throw new Error('Failed to fetch tasks');
       }

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Details</title>
+    <!-- Include your existing CSS styles -->
+    <!-- <link rel="stylesheet" href="styles.css"> -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css">
+
+    <style>
+        /* Overall page styles */
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 20%;
+            background-color: #333;
+            color: #fff;
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .sidebar .logo {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar nav ul li {
+            margin: 20px 0;
+            cursor: pointer;
+            font-size: 30px;
+        }
+
+        .sidebar nav ul li.active {
+            font-weight: bold;
+            color: #ffcc00;
+        }
+
+        .sidebar button.logout {
+            background-color: #f00;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 20px;
+            margin-bottom: 40px;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+
+        header {
+            background-color: #000000;
+            color: #fff;
+            font-family:Verdana, Geneva, Tahoma, sans-serif;
+            font-size: 20px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex; /* Aligns items in a row */
+            justify-content:center; /* Aligns items to the sides */
+            align-items: center;
+            width: calc(100% + 10px); /* Adjust to fill the content width */
+            margin-left: -20px; /* Align header with the content edges */
+            margin-top: -20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .field {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .save-task {
+            background-color: #ff0000;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .delete-task {
+            background-color: #ff0000;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Style for the range slider */
+        input[type="range"] {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* Style for the Type of Task radio buttons */
+        .type-of-task {
+            display: flex;
+            align-items: center;
+            gap: 10px; /* Adds space between the radio buttons */
+        }
+
+    </style>
+        <style>
+        .priority-low {
+            font-weight: bold;
+            background-color: lightgreen; /* Dark green */
+            color: darkgreen;
+        }
+
+        .priority-medium {
+            font-weight: bold;
+            background-color: lightblue; /* Dark yellow */
+            color: darkblue;
+        }
+
+        .priority-high {
+            font-weight: bold;
+            background-color: rgb(255, 219, 152); /* Dark red */
+            color: rgb(119, 66, 0);
+        }
+
+        .priority-urgent {
+            font-weight: bold;
+            background-color: lightcoral; /* Dark red */
+            color: darkred;
+        }
+        .stage-planning {
+            font-weight: bold;
+            background-color: rgb(75, 75, 118); /* Light green */
+            color: white;
+        }
+
+        .stage-development {
+            font-weight: bold;
+            background-color: rgb(75, 75, 118); /* Light green */
+            color: white;
+        }
+
+        .stage-testing {
+            font-weight: bold;
+            background-color: rgb(75, 75, 118); /* Light green */
+            color: white;
+        }
+
+        .stage-integration {
+            font-weight: bold;
+            background-color: rgb(75, 75, 118); /* Light green */
+            color: white;
+        }
+        .status-todo {
+            font-weight: bold;
+            background-color: rgb(0, 140, 168); /* Dark green */
+            color: rgb(255, 255, 255);
+        }
+
+        .status-inprogress {
+            font-weight: bold;
+            background-color: rgb(255, 157, 0); /* Dark red */
+        }
+
+        .status-completed {
+            font-weight: bold;
+            background-color: rgb(0, 151, 60); /* Dark green */
+            color: rgb(255, 255, 255);
+        }
+        .person-alvin {
+            font-weight: bold;
+            background-color: #fff986; /* Light blue */
+            color: rgb(145, 80, 0);
+        }
+
+        .person-bryan {
+            font-weight: bold;
+            background-color: #fff986; /* Light blue */
+            color: rgb(145, 80, 0);
+        }
+
+        .person-joey {
+            font-weight: bold;
+            background-color: #fff986; /* Light blue */
+            color: rgb(145, 80, 0);
+        }
+
+        .person-shelly {
+            font-weight: bold;
+            background-color: #fff986; /* Light blue */
+            color: rgb(145, 80, 0);
+        
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        .logo-image {
+            width: 50px;
+            height: auto;
+            margin-right: 10px; /* Adjust the spacing as needed */
+        }
+        .logo-text {
+            font-family: 'Times New Roman', Times, serif;
+            font-weight: bold;
+            font-size: 50px; /* Adjust the font size as needed */
+        }
+    </style>
+</head>
+
+</html>

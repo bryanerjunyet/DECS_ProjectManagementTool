@@ -25,8 +25,9 @@ body {
 }
 
 .sidebar nav ul li {
-    margin: 10px 0;
+    margin: 20px 0;
     cursor: pointer;
+    font-size: 30px;
 }
 
 .sidebar nav ul li.active {
@@ -37,9 +38,14 @@ body {
 .sidebar button.logout {
     background-color: #f00;
     color: white;
+    font-size: 20px;
+    font-weight: bold;
     border: none;
     padding: 10px;
+    border-radius: 5px;
     cursor: pointer;
+    font-size: 20px;
+    margin-bottom: 40px;
 }
 
 .content {
@@ -49,26 +55,87 @@ body {
 }
 
 header {
-    display: flex;
-    justify-content: space-between;
+    background-color: #000000;
+    color: #fff;
+    font-family:Verdana, Geneva, Tahoma, sans-serif;
+    font-size: 20px;
+    padding: 15px;
+    margin-bottom: 0px;
+    display: flex; /* Aligns items in a row */
+    justify-content: space-between; /* Aligns items to the sides */
     align-items: center;
-    padding-bottom: 20px;
+    width: calc(100% + 10px); /* Adjust to fill the content width */
+    margin-left: -20px; /* Align header with the content edges */
+    margin-top: -20px;
 }
 
 .new-task {
+    font-size: 20px; /* Adjust the font size as needed */
+    font-weight: bold;
     background-color: red;
     color: white;
     border: none;
-    padding: 10px;
+    padding: 15px 30px; /* Adjust the padding as needed */
+    border-radius: 5px; /* Optional: Add rounded corners */
     cursor: pointer;
+    
+}
+
+/* Style for the filter button */
+.filter-button {
+    margin-top: 10px;
+    position: absolute;
+    right: 20px;
+    cursor: pointer;
+    width: 40px;
+    height: auto;
+    margin-right: -10px; /* Add margin to the right */
+
+}
+
+/* Style for the filter options dropdown */
+.filter-options {
+    position: absolute;
+    top: 80px;
+    right: 20px;
+    background-color: white;
+    border-radius: 5px;
+    padding: 15px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+}
+
+/* Hide filter options by default */
+.hidden {
+    display: none;
+}
+
+/* Style for the filter tags */
+.filter-tags label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+/* Style for apply filter button */
+.apply-filters {
+    background-color: #ff0000;
+    color: #fff;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
 }
 
 .task-board {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 20px;
+    gap: 80px;
+    padding: 50px;
 }
-
+/* Task Card Styles */
 .task-card {
     background-color: #fff;
     border-radius: 10px;
@@ -76,24 +143,87 @@ header {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     position: relative;
     cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* Ensures spacing between content */
+    height: 100%; /* Ensures card takes full height */
+    overflow: hidden; /* Prevents content overflow */
+
 }
 
-.task-card img {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    margin-bottom: 10px;
-}
-
-.task-card .tag {
+/* Position the priority tag at the top right corner */
+.priority-tag {
     position: absolute;
     top: 10px;
     right: 10px;
+}
+
+/* Priority Tag Styling */
+.task-card .priority-tag .tag {
     background-color: red;
     color: white;
-    padding: 5px;
+    padding: 8px; /* Increase padding */
+    border-radius: 6px; /* Increase border radius */
+    font-size: 14px; /* Increase font size */
+    font-weight: bold; /* Increase font weight */
+}
+
+/* Other tags at the bottom of the card */
+.tags {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap; /* Allows tags to wrap to the next line if needed */
+    margin-top: auto; /* Pushes tags to the bottom */
+    padding-bottom: 10px; /* Adds padding to avoid overflow */
+}
+
+.tags .tag {
+    background-color: #333;
+    color: #fff;
+    padding: 5px 10px;
     border-radius: 5px;
-    font-size: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    white-space: nowrap; /* Prevents tags from breaking into multiple lines */
+
+}
+
+/* Adjust Story Points and Title */
+.task-card h3 {
+    font-size: 25px;
+    margin-top: 40px; /* Pushes the title down to make space for the priority tag */
+    margin-bottom: 10px;
+    
+}
+
+.task-card p {
+    border: 2px solid #ccc; /* Adjust the border color and width as needed */
+    padding: 10px; /* Adjust the padding as needed */
+    border-radius: 20px; /* Optional: Add rounded corners */
+    background-color: #ffff3d; /* Optional: Add background color */
+
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 20px; /* Adjusts space between story points and tags */
+    text-align: center; /* Center text inside the paragraph */
+
+}
+
+/* Adjust priority colors */
+.low .priority-tag .tag {
+    background-color: green;
+}
+
+.medium .priority-tag .tag {
+    background-color: blue;
+}
+
+.high .priority-tag .tag {
+    background-color: orange;
+}
+
+.urgent .priority-tag .tag {
+    background-color: red;
 }
 
 .task-details {

@@ -241,13 +241,15 @@
     </style>
 </head>
 <body>
-    <!-- Sidebar -->
     <div class="sidebar">
-        <div class="logo">DECS Co.</div>
+        <div class="logo">
+            <img src="utils/decs_logo.png" alt="DECS Co. Logo" style="width: 100px; height: auto;">
+            <span class="logo-text">DECS Co.</span>
+        </div>
         <nav>
             <ul>
                 <li>Sprint Board</li>
-                <li>Product Backlog</li>
+                <li class="active">Product Backlog</li>
                 <li>Kanban Board</li>
                 <li>Team Board</li>
             </ul>
@@ -270,11 +272,11 @@
                     <label for="tag">Tags:</label>
                     <!-- Standard Select Dropdown -->
                     <select id="tag" multiple>
-                        <option value="Frontend">Frontend</option>
+                        <option value="Frontend">FRONTEND</option>
                         <option value="UI/UX">UI/UX</option>
-                        <option value="Backend">Backend</option>
-                        <option value="Database">Database</option>
-                        <option value="Testing">Testing</option>
+                        <option value="Backend">BACKEND</option>
+                        <option value="Database">DATABASE</option>
+                        <option value="Testing">TESTING</option>
                         <option value="API">API</option>
                     </select>
                 </div>
@@ -282,13 +284,23 @@
                     <label for="description">Description:</label>
                     <textarea id="description"></textarea>
                 </div>
+
+                <div class="field">
+                    <label for="personInCharge">Person in Charge:</label>
+                    <select id="personInCharge">
+                        <option value="Alvin">ALVIN</option>
+                        <option value="Bryan">BRYAN</option>
+                        <option value="Joey">JOEY</option>
+                        <option value="Shelly">SHELLY</option>
+                    </select>
+                </div>
                 <div class="field">
                     <label for="priority">Priority:</label>
                     <select id="priority">
-                        <option class="priority low" value="low">Low</option>
-                        <option class="priority medium" value="medium">Medium</option>
-                        <option class="priority high" value="high">High</option>
-                        <option class="priority urgent" value="urgent">Urgent</option>
+                        <option class="priority low" value="low">LOW</option>
+                        <option class="priority medium" value="medium">MEDIUM</option>
+                        <option class="priority high" value="high">HIGH</option>
+                        <option class="priority urgent" value="urgent">URGENT</option>
                     </select>
                 </div>
 
@@ -323,10 +335,10 @@
                 <div class="field">
                     <label for="stageOfTask">Stage of Task:</label>
                     <select id="stageOfTask">
-                        <option value="planning">Planning</option>
-                        <option value="development">Development</option>
-                        <option value="testing">Testing</option>
-                        <option value="integration">Integration</option>
+                        <option value="planning">PLANNING</option>
+                        <option value="development">DEVELOPMENT</option>
+                        <option value="testing">TESTING</option>
+                        <option value="integration">INTEGRATION</option>
                     </select>
                 </div>
 
@@ -334,18 +346,17 @@
                 <div class="field">
                     <label for="taskStatus">Task Status:</label>
                     <select id="taskStatus">
-                        <option value="todo">To Do</option>
-                        <option value="inprogress">In Progress</option>
-                        <option value="completed">Completed</option>
+                        <option value="todo">TO DO</option>
+                        <option value="inprogress">IN PROGRESS</option>
+                        <option value="completed">COMPLETED</option>
                     </select>
                 </div>
             </div>
             <button class="save-task" type="submit">Save Task</button>
         </form>
-    
+    </div>
     <!-- Include Choices.js JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
-
     <script>
         // Initialize Choices.js on the select element
         document.addEventListener('DOMContentLoaded', function() {

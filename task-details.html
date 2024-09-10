@@ -250,5 +250,190 @@
         }
     </style>
 </head>
+<body></body>
+    <div class="sidebar">
+        <div class="logo">
+            <img src="utils/decs_logo.png" alt="DECS Co. Logo" style="width: 100px; height: auto;">
+            <span class="logo-text">DECS Co.</span>
+        </div>
+        <nav>
+            <ul>
+                <li>Sprint Board</li>
+                <li class="active">Product Backlog</li>
+                <li>Kanban Board</li>
+                <li>Team Board</li>
+            </ul>
+        </nav>
+        <button class="logout">Log out</button>
+    </div>
 
+    <div class="content">
+        <header>
+            <h1>Task Details</h1>
+        </header>
+        <form id="taskForm">
+            <div class="task-details">
+                <div class="field">
+                    <label for="taskName">Task Name:</label>
+                    <input type="text" id="taskName" required>
+                </div>
+                <div class="field">
+                    <label for="tag">Tags:</label>
+                    <!-- Standard Select Dropdown -->
+                    <select id="tag" multiple>
+                        <option value="Frontend">FRONTEND</option>
+                        <option value="UI/UX">UI/UX</option>
+                        <option value="Backend">BACKEND</option>
+                        <option value="Database">DATABASE</option>
+                        <option value="Testing">TESTING</option>
+                        <option value="API">API</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="description">Description:</label>
+                    <textarea id="description"></textarea>
+                </div>
+                <div class="field">
+                    <label for="personInCharge">Person in Charge:</label>
+                    <select id="personInCharge">
+                        <option value="Alvin">ALVIN</option>
+                        <option value="Bryan">BRYAN</option>
+                        <option value="Joey">JOEY</option>
+                        <option value="Shelly">SHELLY</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="priority">Priority:</label>
+                    <select id="priority">
+                        <option class="priority low" value="low">LOW</option>
+                        <option class="priority medium" value="medium">MEDIUM</option>
+                        <option class="priority high" value="high">HIGH</option>
+                        <option class="priority urgent" value="urgent">URGENT</option>
+                    </select>
+                </div>
+
+                <!-- Story Point - Range Slider with Labels -->
+                <div class="field">
+                    <label for="storyPoint">Story Point:</label>
+                    <input type="range" id="storyPoint" name="storyPoint" min="1" max="10" value="1">
+                    <div class="slider-labels">
+                        <span>1</span>
+                        <span>2</span>
+                        <span>3</span>
+                        <span>4</span>
+                        <span>5</span>
+                        <span>6</span>
+                        <span>7</span>
+                        <span>8</span>
+                        <span>9</span>
+                        <span>10</span>
+                    </div>
+                </div>
+
+                <!-- Type of Task Selection Side by Side -->
+                <div class="field">
+                    <label for="typeOfTask">Type of Task:</label>
+                    <div id="typeOfTask" class="type-of-task">
+                        <label><input type="radio" name="typeOfTask" value="Story" required> Story</label>
+                        <label><input type="radio" name="typeOfTask" value="Bug" required> Bug</label>
+                    </div>
+                </div>
+
+                <!-- Stage of Task Dropdown -->
+                <div class="field">
+                    <label for="stageOfTask">Stage of Task:</label>
+                    <select id="stageOfTask">
+                        <option value="planning">PLANNING</option>
+                        <option value="development">DEVELOPMENT</option>
+                        <option value="testing">TESTING</option>
+                        <option value="integration">INTEGRATION</option>
+                    </select>
+                </div>
+
+                <!-- Task Status Dropdown -->
+                <div class="field">
+                    <label for="taskStatus">Task Status:</label>
+                    <select id="taskStatus">
+                        <option value="todo">TO DO</option>
+                        <option value="inprogress">IN PROGRESS</option>
+                        <option value="completed">COMPLETED</option>
+                    </select>
+                </div>
+            </div>
+            <button class="save-task" type="submit">Save Task</button>
+            <button class="delete-task" type="button">Delete Task</button>
+        </form> 
+    
+    </div>
+    <!-- Include Choices.js JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const prioritySelect = document.getElementById('priority');
+
+            prioritySelect.addEventListener('change', function () {
+                const selectedOption = prioritySelect.options[prioritySelect.selectedIndex];
+                prioritySelect.className = ''; // Reset class
+                prioritySelect.classList.add(`priority-${selectedOption.value}`);
+            });
+
+            // Trigger change event to apply initial style
+            prioritySelect.dispatchEvent(new Event('change'));
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const stageSelect = document.getElementById('stageOfTask');
+    
+            stageSelect.addEventListener('change', function () {
+                const selectedOption = stageSelect.options[stageSelect.selectedIndex];
+                stageSelect.className = ''; // Reset class
+                stageSelect.classList.add(`stage-${selectedOption.value}`);
+            });
+    
+            // Trigger change event to apply initial style
+            stageSelect.dispatchEvent(new Event('change'));
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const statusSelect = document.getElementById('taskStatus');
+    
+            statusSelect.addEventListener('change', function () {
+                const selectedOption = statusSelect.options[statusSelect.selectedIndex];
+                statusSelect.className = ''; // Reset class
+                statusSelect.classList.add(`status-${selectedOption.value}`);
+            });
+    
+            // Trigger change event to apply initial style
+            statusSelect.dispatchEvent(new Event('change'));
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const personSelect = document.getElementById('personInCharge');
+    
+            personSelect.addEventListener('change', function () {
+                const selectedOption = personSelect.options[personSelect.selectedIndex];
+                personSelect.className = ''; // Reset class
+                personSelect.classList.add(`person-${selectedOption.value.toLowerCase()}`);
+            });
+    
+            // Trigger change event to apply initial style
+            personSelect.dispatchEvent(new Event('change'));
+        });
+    </script>
+    <script>
+        // Initialize Choices.js on the select element
+        document.addEventListener('DOMContentLoaded', function() {
+            const choices = new Choices('#tag', {
+                removeItemButton: true,
+                maxItemCount: 5,
+                searchResultLimit: 5,
+                renderChoiceLimit: -1
+            });
+        });
+    </script>
+</body>
 </html>

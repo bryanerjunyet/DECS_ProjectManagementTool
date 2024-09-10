@@ -73,6 +73,17 @@ document.querySelector('.task-board').addEventListener('click', function (event)
 });
 
 
+// Function to delete a task
+function deleteTask(taskId) {
+    const taskIndex = tasks.findIndex(t => t.id === taskId);
+    if (taskIndex !== -1) {
+        tasks.splice(taskIndex, 1);
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+        renderTasks(); // Refresh the product backlog
+    }
+}
+
+
 // Function to save a new task
 function saveTask(task) {
     tasks.push(task);

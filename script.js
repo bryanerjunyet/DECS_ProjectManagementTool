@@ -1,10 +1,12 @@
 // Global task storage
 let tasks = [];
+let task_cards = [];
 
 // Event listener to add new task
 document.querySelector('.new-task').addEventListener('click', function () {
     window.location.href = 'new-task.html';
 });
+
 
 // Function to render tasks in the Product Backlog
 function renderTasks() {
@@ -12,8 +14,11 @@ function renderTasks() {
     taskBoard.innerHTML = '';
 
     tasks.forEach(task => {
+        console.log(task);
         const newTaskCard = document.createElement('div');
-        newTaskCard.className = `task-card ${task.priority.toLowerCase()}`;
+        newTaskCard.className = `task-card ${task.priority.toLowerCase()} ${task.id}`; // Add a class for color coding
+        // newTaskCard.className = String(task.id);
+        newTaskCard.dataset.taskId = task.id; // Add a data attribute to store the task ID
 
         const taskTitle = document.createElement('h3');
         taskTitle.textContent = task.name;
@@ -34,16 +39,44 @@ function renderTasks() {
         newTaskCard.appendChild(tag);
 
         newTaskCard.addEventListener('click', () => {
-            editTask(task.id);
+            console.log("clicked", task.id);
+            openTaskDetails(task.id);
         });
 
+        task_cards.push(newTaskCard.dataset.taskId);
+        console.log(task_cards);
         taskBoard.appendChild(newTaskCard);
     });
 }
 
+// Function to open task details page
+function openTaskDetails(task) {
+    window.location.href = `task-details.html?taskId=${task.id}&taskName=${encodeURIComponent(task.name)}&taskDescription=${encodeURIComponent(task.description)}&taskPriority=${task.priority}`;
+
+}
+
+// Event listener for clicks on task cards
+document.querySelector('.task-board').addEventListener('click', function (event) {
+    // Check if the clicked element is a task card or a child of a task card
+    const taskCard = event.target.closest('.task-card');
+    const taskId = taskCard.className.match(/\b\d+\b/)[0];
+    const task = tasks.find(t => t.id === parseInt(taskId));
+    console.log("here got", tasks);
+    console.log("here got mah", taskId);
+    console.log("here got leh", task);
+
+    console.log("correct", task);
+    if (task) {
+        // const taskId = taskCard.dataset.taskId; // Get the task ID from the data attribute
+        openTaskDetails(task); // Navigate to task-details page
+    }
+});
+
+
 // Function to save a new task
 function saveTask(task) {
     tasks.push(task);
+    localStorage.setItem('tasks', JSON.stringify(tasks));
     window.location.href = 'index.html';
 }
 
@@ -61,9 +94,12 @@ function editTask(taskId) {
 
 // Load tasks when the page loads
 document.addEventListener('DOMContentLoaded', function () {
-    if (window.location.pathname.endsWith('index.html')) {
-        renderTasks();
-    }
+    console.log("running here?");
+    // if (window.location.pathname.endsWith('index.html')) {
+    tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    console.log("running?");
+    renderTasks();
+    // }
 });
 
 // Task form submission

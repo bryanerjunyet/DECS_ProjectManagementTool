@@ -250,7 +250,7 @@
         }
     </style>
 </head>
-<body></body>
+<body>
     <div class="sidebar">
         <div class="logo">
             <img src="utils/decs_logo.png" alt="DECS Co. Logo" style="width: 100px; height: auto;">
@@ -434,6 +434,41 @@
                 renderChoiceLimit: -1
             });
         });
+    </script>
+    <script>
+        // Retrieve the task ID from the URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const taskId = urlParams.get('taskId');
+
+        console.log("id",taskId)
+        
+        // Load tasks from localStorage
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+        // Function to populate the form with the task details
+        function loadTaskDetails() {
+            const task = tasks.find(t => t.id === parseInt(taskId));
+            console.log("task",task)
+            if (task) {
+                document.getElementById('taskName').value = task.name;
+                document.getElementById('description').value = task.description;
+                
+                // Populate multi-select tags
+                const tagsSelect = document.getElementById('tag');
+                for (let option of tagsSelect.options) {
+                    if (task.tags.includes(option.value)) {
+                        option.selected = true;
+                    }
+                }
+                document.getElementById('personInCharge').value = task.personInCharge;
+                document.getElementById('priority').value = task.priority;
+                document.getElementById('storyPoint').value = task.storyPoint;
+                document.querySelector(`input[name="typeOfTask"][value="${task.typeOfTask}"]`).checked = true;
+                document.getElementById('stageOfTask').value = task.stageOfTask;
+                document.getElementById('taskStatus').value = task.taskStatus;
+            }
+        }
+
     </script>
 </body>
 </html>

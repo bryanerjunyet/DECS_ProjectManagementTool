@@ -7,44 +7,130 @@ document.querySelector('.new-task').addEventListener('click', function () {
     window.location.href = 'new-task.html';
 });
 
+// Sort options toggle
+document.querySelector('.sort-button-container').addEventListener('click', function () {
+    document.querySelector('.sort-options').classList.toggle('hidden');
+});
 
-// Function to render tasks in the Product Backlog
+// Event listener for sorting options
+document.querySelectorAll('.sort-option').forEach(option => {
+    option.addEventListener('click', function () {
+        const sortType = this.dataset.sort;
+        sortTasks(sortType);
+        document.querySelector('.sort-options').classList.add('hidden'); // Hide options after selection
+    });
+});
+
+// Event listener for clicks on sorting options
+document.querySelector('.sort-options').addEventListener('click', function (event) {
+    const sortOption = event.target.dataset.sort;
+
+    switch (sortOption) {
+        case 'urgent-low':
+            tasks.sort((a, b) => {
+                const priorities = ['low', 'medium', 'high', 'urgent'];
+                return priorities.indexOf(a.priority) - priorities.indexOf(b.priority);
+            });
+            break;
+        case 'low-urgent':
+            tasks.sort((a, b) => {
+                const priorities = ['low', 'medium', 'high', 'urgent'];
+                return priorities.indexOf(b.priority) - priorities.indexOf(a.priority);
+            });
+            break;
+        case 'latest-oldest':
+            tasks.sort((a, b) => b.id - a.id);
+            break;
+        case 'oldest-latest':
+            tasks.sort((a, b) => a.id - b.id);
+            break;
+        default:
+            break;
+    }
+
+    renderTasks();
+    document.querySelector('.sort-options').classList.add('hidden');
+});
+
+// Function to sort tasks based on selected criteria
+function sortTasks(sortType) {
+    switch (sortType) {
+        case 'urgent-low':
+            tasks.sort((a, b) => priorityToValue(a.priority) - priorityToValue(b.priority));
+            break;
+        case 'low-urgent':
+            tasks.sort((a, b) => priorityToValue(b.priority) - priorityToValue(a.priority));
+            break;
+        case 'latest-oldest':
+            tasks.sort((a, b) => b.id - a.id);
+            break;
+        case 'oldest-latest':
+            tasks.sort((a, b) => a.id - b.id);
+            break;
+    }
+    renderTasks();
+}
+
+// Helper function to convert priority to a numeric value for sorting
+function priorityToValue(priority) {
+    switch (priority.toLowerCase()) {
+        case 'urgent':
+            return 4;
+        case 'high':
+            return 3;
+        case 'medium':
+            return 2;
+        case 'low':
+            return 1;
+        default:
+            return 0;
+    }
+}
+
 function renderTasks() {
     const taskBoard = document.querySelector('.task-board');
-    taskBoard.innerHTML = '';
+    taskBoard.innerHTML = ''; // Clear the existing tasks
 
     tasks.forEach(task => {
-        console.log(task);
         const newTaskCard = document.createElement('div');
-        newTaskCard.className = `task-card ${task.priority.toLowerCase()} ${task.id}`; // Add a class for color coding
-        // newTaskCard.className = String(task.id);
-        newTaskCard.dataset.taskId = task.id; // Add a data attribute to store the task ID
+        newTaskCard.className = `task-card ${task.priority.toLowerCase()}`; // Add a class for color coding
+        newTaskCard.dataset.taskId = task.id; // Store the task ID in a data attribute
+
+        // Create a container for priority and position it at the top right
+        const priorityTag = document.createElement('div');
+        priorityTag.className = `priority-tag ${task.priority.toLowerCase()}`; // Add classes for styling
+        priorityTag.textContent = task.priority.toUpperCase();
+        newTaskCard.appendChild(priorityTag);
 
         const taskTitle = document.createElement('h3');
         taskTitle.textContent = task.name;
         newTaskCard.appendChild(taskTitle);
 
-        const userImg = document.createElement('img');
-        userImg.src = task.userImg; // Example image; replace with actual path
-        userImg.alt = 'User';
-        newTaskCard.appendChild(userImg);
+        // Remove the user image element
+        // const userImg = document.createElement('img');
+        // userImg.src = task.userImg; // Replace with actual path to the user's image
+        // userImg.alt = 'User';
+        // newTaskCard.appendChild(userImg);
 
-        const taskDetail = document.createElement('p');
-        taskDetail.textContent = `${task.tag}: ${task.description}`;
-        newTaskCard.appendChild(taskDetail);
+        const storyPoints = document.createElement('p');
+        storyPoints.textContent = `Story Points: ${task.storyPoint}`;
+        storyPoints.className = 'story-points';
+        newTaskCard.appendChild(storyPoints);
 
-        const tag = document.createElement('span');
-        tag.className = 'tag';
-        tag.textContent = task.priority.toUpperCase();
-        newTaskCard.appendChild(tag);
+        const tagContainer = document.createElement('div');
+        tagContainer.className = 'tags';
+        task.tags.forEach(tag => {
+            const tagSpan = document.createElement('span');
+            tagSpan.className = 'tag';
+            tagSpan.textContent = tag;
+            tagContainer.appendChild(tagSpan);
+        });
+        newTaskCard.appendChild(tagContainer);
 
         newTaskCard.addEventListener('click', () => {
-            console.log("clicked", task.id);
             openTaskDetails(task.id);
         });
 
-        task_cards.push(newTaskCard.dataset.taskId);
-        console.log(task_cards);
         taskBoard.appendChild(newTaskCard);
     });
 }
@@ -103,14 +189,29 @@ function editTask(taskId) {
     }
 }
 
+// // Load tasks when the page loads
+// document.addEventListener('DOMContentLoaded', function () {
+//     if (window.location.pathname.endsWith('index.html')) {
+//         renderTasks();
+//     }
+// });
+
 // Load tasks when the page loads
 document.addEventListener('DOMContentLoaded', function () {
     console.log("running here?");
     // if (window.location.pathname.endsWith('index.html')) {
     tasks = JSON.parse(localStorage.getItem('tasks')) || [];
     console.log("running?");
+    sortTasks('oldest-latest'); // Default sort
+
     renderTasks();
     // }
+    // // Optional: Periodically check for updates (not recommended for performance reasons)
+    // setInterval(() => {
+    //     tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    //     renderTasks();
+    //     console.log("here?");
+    // }, 100); // Check every 5 seconds
 });
 
 
@@ -161,4 +262,12 @@ document.querySelector('#taskForm').addEventListener('submit', function (event) 
     };
 
     saveTask(newTask);
+
 });
+
+
+// // Add event listener to the document for any clicks
+// document.addEventListener('click', function () {
+//     console.log("Document clicked, rendering tasks...");
+//     renderTasks();
+// });

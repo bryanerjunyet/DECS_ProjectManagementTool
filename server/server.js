@@ -18,10 +18,7 @@ Get all tasks or tasks based on provided URL search queries (for now it can only
 
 --- Example usage for search parameters ---
 Query sent in fetch request:
-  {
-    "task_id": 5,
-    "task_name": "Search Query"
-  }
+  .../tasks?task_id=5&task_name=Search%20Query
 - This will search for a task with task_id 5 and a task_name of "Search Query"
 */
 app.get('/tasks/raw',
@@ -91,10 +88,7 @@ Get all tasks or tasks based on provided URL search queries (for now it can only
 
 --- Example usage for search parameters ---
 Query sent in fetch request:
-  {
-    "task_id": 5,
-    "task_name": "Search Query"
-  }
+  .../tasks?task_id=5&task_name=Search%20Query
 - This will search for a task with task_id 5 and a task_name of "Search Query"
 */
 app.get('/tasks',

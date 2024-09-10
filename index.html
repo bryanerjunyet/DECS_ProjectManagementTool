@@ -69,7 +69,18 @@
             </div>
             <button class="apply-filters">Apply Filters</button>
         </div>
-        
+        <!-- Sort Button -->
+        <div class="sort-button-container">
+            <img src="utils/sort_button.png" alt="Sort" class="sort-button">
+        </div>
+
+        <!-- Sort Options (Initially hidden) -->
+        <div class="sort-options hidden">
+            <button class="sort-option" data-sort="low-urgent">Urgent to Low</button>
+            <button class="sort-option" data-sort="urgent-low">Low to Urgent</button>
+            <button class="sort-option" data-sort="latest-oldest">Latest to Oldest</button>
+            <button class="sort-option" data-sort="oldest-latest">Oldest to Latest</button>
+        </div>
         <section class="task-board">
             <!-- Example task card -->
             <div class="task-card urgent">
@@ -118,4 +129,3 @@
     // Load tasks on page load
     document.addEventListener('DOMContentLoaded', loadTasks);
   </script>
-  

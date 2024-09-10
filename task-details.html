@@ -469,6 +469,35 @@
             }
         }
 
+        // Save the updated task details
+        function saveTaskDetails(event) {
+            event.preventDefault();
+
+            const task = tasks.find(t => t.id === parseInt(taskId));
+            console.log("what", task)
+            if (task) {
+                task.name = document.getElementById('taskName').value;
+                task.description = document.getElementById('description').value;
+                
+                // Get selected tags
+                const selectedTags = Array.from(document.getElementById('tag').selectedOptions).map(option => option.value);
+                task.tags = selectedTags;
+
+                task.personInCharge = document.getElementById('personInCharge').value;
+                task.priority = document.getElementById('priority').value;
+                task.storyPoint = document.getElementById('storyPoint').value;
+                task.typeOfTask = document.querySelector('input[name="typeOfTask"]:checked').value;
+                task.stageOfTask = document.getElementById('stageOfTask').value;
+                task.taskStatus = document.getElementById('taskStatus').value;
+                console.log("save?")
+
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                window.location.href = 'index.html';  // Redirect to Product Backlog page
+            }
+            console.log("not save?")
+        }
+
+
     </script>
 </body>
 </html>

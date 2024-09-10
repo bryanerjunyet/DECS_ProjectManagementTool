@@ -113,6 +113,35 @@ document.addEventListener('DOMContentLoaded', function () {
     // }
 });
 
+
+// Show/hide filter options when clicking the filter button
+document.querySelector('.filter-button').addEventListener('click', function () {
+    document.querySelector('.filter-options').classList.toggle('hidden');
+});
+
+// Apply filters when the "Apply Filters" button is clicked
+document.querySelector('.apply-filters').addEventListener('click', function () {
+    const selectedTags = Array.from(document.querySelectorAll('.filter-tags input:checked')).map(input => input.value);
+    filterTasks(selectedTags);
+    document.querySelector('.filter-options').classList.add('hidden'); // Hide filter options after applying filters
+});
+
+// Function to filter tasks based on selected tags
+function filterTasks(selectedTags) {
+    const taskCards = document.querySelectorAll('.task-card');
+    
+    taskCards.forEach(card => {
+        const taskTags = Array.from(card.querySelectorAll('.tags .tag')).map(tag => tag.textContent.trim());
+        
+        // Show card if it contains all selected tags
+        if (selectedTags.every(tag => taskTags.includes(tag))) {
+            card.style.display = 'block'; // Show the task
+        } else {
+            card.style.display = 'none'; // Hide the task
+        }
+    });
+}
+
 // Task form submission
 document.querySelector('#taskForm').addEventListener('submit', function (event) {
     event.preventDefault();

@@ -86,14 +86,7 @@
             <button class="sort-option" data-sort="oldest-latest">Oldest to Latest</button>
         </div>
         <section class="task-board">
-            <!-- Example task card -->
-            <div class="task-card urgent">
-                <h3>Web Development I</h3>
-                <img src="user1.jpg" alt="User">
-                <p>Scheduled: Testing</p>
-                <span class="tag">URGENT</span>
-            </div>
-            <!-- Add more cards dynamically with JavaScript -->
+            <!-- Task Cards will be dynamically added here -->
         </section>
     </div>
 
@@ -126,7 +119,7 @@
           taskBoard.appendChild(taskCard);
         });
       } else {
-        taskBoard.innerHTML = '<p>No tasks available. Add a new task to get started!</p>';
+        taskBoard.innerHTML = '<p>No tasks available!</p>';
       }
     }
   

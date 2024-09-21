@@ -1,26 +1,108 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import Choices from 'choices.js';
+import 'choices.js/public/assets/styles/choices.min.css';
 import './TaskCardDetails.css';
 
 const TaskCardDetails = ({ task, onSave, onDelete, onClose }) => {
   const [editedTask, setEditedTask] = useState(task);
+  const tagsRef = useRef(null); // Reference for the tags select element
 
+  
   useEffect(() => {
     setEditedTask(task);
+
+    if (tagsRef.current) {
+      // Define all available tags
+      const allTags = [
+        { value: 'Frontend', label: 'FRONTEND' },
+        { value: 'UI/UX', label: 'UI/UX' },
+        { value: 'Backend', label: 'BACKEND' },
+        { value: 'Database', label: 'DATABASE' },
+        { value: 'Testing', label: 'TESTING' },
+        { value: 'API', label: 'API' },
+      ];
+
+      // Initialize Choices.js on the select element
+      const choices = new Choices(tagsRef.current, {
+        removeItemButton: true, // Allows removing tags
+        duplicateItemsAllowed: false, // No duplicate tags
+        searchEnabled: true, // Enable searching for tags
+        shouldSort: false, // Do not sort tags
+        placeholderValue: 'Select tags', // Placeholder for the dropdown
+        maxItemCount: -1, // Allow selecting unlimited tags
+      });
+
+      // Pre-select the tags and make all available tags selectable
+      choices.clearStore(); // Clear any previous selections
+
+      const choicesList = allTags.map(tag => ({
+        value: tag.value,
+        label: tag.label,
+        selected: task.tags.includes(tag.value), // Mark selected if present in task.tags
+      }));
+
+      // Set choices in Choices.js (both selected and unselected)
+      choices.setChoices(choicesList, 'value', 'label', false);
+
+      // Update the React state when tags change in Choices.js
+      tagsRef.current.addEventListener('change', function () {
+        const selectedTags = choices.getValue(true); // Get the selected tags
+        setEditedTask((prevTask) => ({ ...prevTask, tags: selectedTags })); // Update the task's tags in state
+      });
+
+
+      // Cleanup on component unmount
+      return () => {
+        choices.destroy();
+      };
+    }
   }, [task]);
 
+  // Handle changes for other fields
   const handleChange = (e) => {
     const { name, value } = e.target;
     setEditedTask(prevTask => ({ ...prevTask, [name]: value }));
   };
 
-  const handleTagChange = (selectedTags) => {
-    setEditedTask(prevTask => ({ ...prevTask, tags: selectedTags }));
-  };
-
+  // Handle the form submission and save task
   const handleSubmit = (e) => {
     e.preventDefault();
     onSave(editedTask);
   };
+
+  // Dynamic class changes for priority, task status, and person in charge
+  useEffect(() => {
+    const prioritySelect = document.getElementById('priority');
+    const statusSelect = document.getElementById('taskStatus');
+    const personSelect = document.getElementById('personInCharge');
+
+    // Apply class for priority based on selection
+    if (prioritySelect) {
+      prioritySelect.addEventListener('change', () => {
+        prioritySelect.className = ''; // Reset class
+        prioritySelect.classList.add(`priority-${prioritySelect.value.toLowerCase()}`);
+      });
+      prioritySelect.dispatchEvent(new Event('change')); // Trigger initial styling
+    }
+
+    // Apply class for task status based on selection
+    if (statusSelect) {
+      statusSelect.addEventListener('change', () => {
+        statusSelect.className = ''; // Reset class
+        statusSelect.classList.add(`status-${statusSelect.value.toLowerCase().replace(' ', '')}`);
+      });
+      statusSelect.dispatchEvent(new Event('change')); // Trigger initial styling
+    }
+
+    // Apply class for person in charge based on selection
+    if (personSelect) {
+      personSelect.addEventListener('change', () => {
+        personSelect.className = ''; // Reset class
+        personSelect.classList.add(`person-${personSelect.value.toLowerCase()}`);
+      });
+      personSelect.dispatchEvent(new Event('change')); // Trigger initial styling
+    }
+  }, []);
 
   return (
     <div className="task-card-details-overlay">
@@ -44,9 +126,9 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose }) => {
             <select
               id="tags"
               name="tags"
-              multiple
-              value={editedTask.tags}
-              onChange={(e) => handleTagChange(Array.from(e.target.selectedOptions, option => option.value))}
+              ref={tagsRef}
+              className="choices-multiple"
+              multiple={true} // Set this to true to allow multiple selections
             >
               <option value="Frontend">FRONTEND</option>
               <option value="UI/UX">UI/UX</option>
@@ -185,3 +267,5 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose }) => {
 };
 
 export default TaskCardDetails;
+
+

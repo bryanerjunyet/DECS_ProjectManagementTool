@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 50px;
-  padding: 50px;
+  padding: 70px;
 }
 
 .task-card {
@@ -20,6 +20,10 @@
   overflow: hidden;
 }
 
+.task-card:hover {
+  transform: translateY(-5px);
+}
+
 .priority-tag {
   position: absolute;
   top: 10px;
@@ -35,9 +39,9 @@
 }
 
 .task-card h3 {
-  font-size: 18px;
+  font-size: 20px;
   margin-top: 30px;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
 }
 
 .story-points {
@@ -49,7 +53,7 @@
   border: 2px solid #ccc;
   padding: 5px 10px;
   border-radius: 15px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: bold;
 }
 
@@ -65,7 +69,7 @@
   color: #fff;
   padding: 3px 8px;
   border-radius: 3px;
-  font-size: 12px;
+  font-size: 15px;
   white-space: nowrap;
 }
 

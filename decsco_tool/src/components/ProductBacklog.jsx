@@ -2,23 +2,29 @@ import React, { useState, useEffect } from 'react';
 import TaskCardView from './TaskCardView';
 import TaskCardForm from './TaskCardForm';
 import TaskCardDetails from './TaskCardDetails';
+import FilterSortControls from './FilterSortControls';
 import './ProductBacklog.css';
 
 const ProductBacklog = () => {
   const [tasks, setTasks] = useState([]);
+  const [filteredTasks, setFilteredTasks] = useState([]);
   const [showNewTaskForm, setShowNewTaskForm] = useState(false);
-  const [showFilterOptions, setShowFilterOptions] = useState(false);
-  const [showSortOptions, setShowSortOptions] = useState(false);
   const [selectedTask, setSelectedTask] = useState(null);
+
+  const [filters, setFilters] = useState({ tags: [] });
 
   useEffect(() => {
     loadTasks();
   }, []);
 
+  useEffect(() => {
+    applyFilters();
+  }, [filters, tasks]);
+
   const loadTasks = () => {
     const storedTasks = JSON.parse(localStorage.getItem('tasks')) || [];
-    console.log(storedTasks);
     setTasks(storedTasks);
+    setFilteredTasks(storedTasks);
   };
 
   const addNewTask = (task) => {
@@ -28,21 +34,19 @@ const ProductBacklog = () => {
     setShowNewTaskForm(false);
   };
 
-
   const openTaskDetails = (task) => {
-    console.log(task);
     setSelectedTask(task);
   };
 
   const saveTaskDetails = (updatedTask) => {
-    const updatedTasks = tasks.map(t => t.id === updatedTask.id ? updatedTask : t);
+    const updatedTasks = tasks.map((t) => (t.id === updatedTask.id ? updatedTask : t));
     setTasks(updatedTasks);
     localStorage.setItem('tasks', JSON.stringify(updatedTasks));
     setSelectedTask(null);
   };
 
   const deleteTask = (taskId) => {
-    const updatedTasks = tasks.filter(t => t.id !== taskId);
+    const updatedTasks = tasks.filter((t) => t.id !== taskId);
     setTasks(updatedTasks);
     localStorage.setItem('tasks', JSON.stringify(updatedTasks));
     setSelectedTask(null);
@@ -50,45 +54,81 @@ const ProductBacklog = () => {
 
   const closeTaskDetails = () => {
     setSelectedTask(null);
-  };  
+  };
+
+  const applyFilters = () => {
+    let updatedTasks = tasks;
+    if (filters.tags.length > 0) {
+      updatedTasks = updatedTasks.filter((task) =>
+        filters.tags.every((tag) => task.tags.includes(tag))
+      );
+    }
+    setFilteredTasks(updatedTasks);
+  };
+
+  const handleTagFilterChange = (e) => {
+    const { value, checked } = e.target;
+    setFilters((prevFilters) => {
+      const newTags = checked
+        ? [...prevFilters.tags, value]
+        : prevFilters.tags.filter((tag) => tag !== value);
+      return { ...prevFilters, tags: newTags };
+    });
+  };
+
+  const clearFilters = () => {
+    setFilters({ tags: [] });
+  };
+
+  const handleSort = (sortType) => {
+    let sortedTasks = [...filteredTasks];
+    switch (sortType) {
+      case 'urgent-low':
+        sortedTasks.sort((a, b) => {
+          const priorities = { URGENT: 1, HIGH: 2, MEDIUM: 3, LOW: 4 };
+          return priorities[a.priority] - priorities[b.priority];
+        });
+        break;
+      case 'low-urgent':
+        sortedTasks.sort((a, b) => {
+          const priorities = { URGENT: 1, HIGH: 2, MEDIUM: 3, LOW: 4 };
+          return priorities[b.priority] - priorities[a.priority];
+        });
+        break;
+      case 'latest-oldest':
+        sortedTasks.sort((a, b) => new Date(b.id) - new Date(a.id));
+        break;
+      case 'oldest-latest':
+        sortedTasks.sort((a, b) => new Date(a.id) - new Date(b.id));
+        break;
+      default:
+        break;
+    }
+    setFilteredTasks(sortedTasks);
+  };
 
   return (
     <div className="product-backlog">
       <header>
         <h1>Product Backlog</h1>
-        <button className="new-task" onClick={() => setShowNewTaskForm(true)}>+ New Task</button>
+        <button className="new-task" onClick={() => setShowNewTaskForm(true)}>
+          + New Task
+        </button>
       </header>
-      
-      <div className="controls">
-        <img
-          src="/utils/filter_button.png"
-          alt="Filter"
-          className="filter-button"
-          onClick={() => setShowFilterOptions(!showFilterOptions)}
-        />
-        <img
-          src="/utils/sort_button.png"
-          alt="Sort"
-          className="sort-button"
-          onClick={() => setShowSortOptions(!showSortOptions)}
-        />
-      </div>
 
-      {showFilterOptions && (
-        <div className="filter-options">
-          {/* Add filter options here */}
-        </div>
-      )}
+      {/* Filter and Sort Controls */}
+      <FilterSortControls
+        filters={filters}
+        setFilters={setFilters}
+        handleTagFilterChange={handleTagFilterChange}
+        clearFilters={clearFilters}
+        handleSort={handleSort}
+      />
 
-      {showSortOptions && (
-        <div className="sort-options">
-          {/* Add sort options here */}
-        </div>
-      )}
-
+      {/* Task Board */}
       <section className="task-board">
-        {tasks.map(task => (
-          <TaskCardView key={task.id} task={task} onClick={() => openTaskDetails(task)}/>
+        {filteredTasks.map((task) => (
+          <TaskCardView key={task.id} task={task} onClick={() => openTaskDetails(task)} />
         ))}
       </section>
 
@@ -109,39 +149,3 @@ const ProductBacklog = () => {
 };
 
 export default ProductBacklog;
-
-
-// import React, { useEffect, useState } from 'react';
-// import { useNavigate } from 'react-router-dom';
-// import NavigationSidebar from './NavigationSidebar';
-// // import TaskBoard from '../components/TaskBoard';
-// import './ProductBacklog.css'; // Create a separate CSS file for ProductBacklog
-
-// const ProductBacklog = () => {
-// //   const [tasks, setTasks] = useState([]);
-
-// //   useEffect(() => {
-// //     // Load tasks from local storage
-// //     const loadedTasks = JSON.parse(localStorage.getItem('tasks')) || [];
-// //     setTasks(loadedTasks);
-// //   }, []);
-
-//     const navigate = useNavigate();
-
-//     const onClickNewTaskButton = () => {
-//         console.log("test");
-//         navigate('/task-form');
-//     };
-
-//     return (
-//         <section className="product-backlog">
-//             <header className="page-header">
-//                     <h1>Product Backlog</h1>
-//                 <button className="new-task" onClick={onClickNewTaskButton}>+ New Task</button>
-//             </header>
-//             {/* <TaskBoard tasks={tasks} /> */}
-//         </section>
-//     );
-// };
-
-// export default ProductBacklog;

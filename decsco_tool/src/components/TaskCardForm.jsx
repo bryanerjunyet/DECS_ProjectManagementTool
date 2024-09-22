@@ -21,7 +21,18 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
 
   const [loading, setLoading] = useState(false); // Loading state for form submission
   const [error, setError] = useState(null); // Error state for form submission
-  
+
+    // Retreve the task details
+    const getTasks = async () => {
+      try{
+        const response = await fetch('http://localhost:3001/tasks',{
+        method: 'GET',      // GET request to fetch tasks
+        headers: {
+          'Content-Type': 'application/json', // Specify the content type
+        }
+      });
+
+      
   // Initialize Choices.js on the tags select field
   useEffect(() => {
     if (tagsRef.current) {

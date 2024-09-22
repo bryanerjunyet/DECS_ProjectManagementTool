@@ -32,6 +32,11 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
         }
       });
 
+      if (!response.ok) {
+        throw new Error('Failed to fetch tasks');
+      }
+      const data = await response.json();
+      
       
   // Initialize Choices.js on the tags select field
   useEffect(() => {

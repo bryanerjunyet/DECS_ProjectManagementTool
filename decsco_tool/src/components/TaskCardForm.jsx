@@ -99,6 +99,33 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
     onSubmit({ ...task, id: Date.now() });
   };
 
+  // Render the task based on the state of the data fetching process
+  const renderTask = () => {
+    if (loading) {
+      return <p>Loading tasks...</p>;
+    }
+
+    if (error) {
+      return <p className="error-message">{error}</p>;
+    }
+
+    if (task.length === 0) {
+      return <p>No tasks found. Add a new task to get started!</p>;
+    }
+
+    return task.map((task) => (
+      <TaskCard key={task.id} task={task} onEdit={handleEdit} 
+        priority={task.priority}
+        stage={task.stage}
+        assignee={task.assignee}
+        storyPoints={task.storyPoints}
+        tags={task.tag}
+        status={task.status}
+        description={task.description}/>
+    )); // Render the TaskCard component for each task
+  };
+
+
   return (
     <div className="task-card-form-overlay">
       <form className="task-card-form" onSubmit={handleSubmit}>

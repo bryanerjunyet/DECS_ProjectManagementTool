@@ -57,6 +57,12 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
         setLoading(false);
       }
     };
+
+  // Fetch the tasks when the component mounts
+  useEffect(() => {
+    setLoading(true); // Set loading to true when fetching tasks
+    getTasks(); // Fetch the tasks
+  }, []);
       
   // Initialize Choices.js on the tags select field
   useEffect(() => {

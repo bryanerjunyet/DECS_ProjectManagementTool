@@ -19,6 +19,9 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
   // Ref for the tags select element
   const tagsRef = useRef(null);
 
+  const [loading, setLoading] = useState(false); // Loading state for form submission
+  const [error, setError] = useState(null); // Error state for form submission
+  
   // Initialize Choices.js on the tags select field
   useEffect(() => {
     if (tagsRef.current) {

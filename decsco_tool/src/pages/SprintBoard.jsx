@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import SprintModal from '../components/SprintModal';  // Importing SprintModal component
 import './SprintBoard.css';
 
 const SprintBoard = () => {
@@ -54,6 +55,14 @@ const SprintBoard = () => {
           ))}
         </tbody>
       </table>
+
+      {/* Show SprintModal when creating a new sprint */}
+      {showCreateModal && (
+        <SprintModal
+          onSave={handleCreateSprint}
+          onClose={() => setShowCreateModal(false)}
+        />
+      )}
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import './SprintModal.css';
@@ -7,8 +8,8 @@ const SprintModal = ({ sprint, onSave, onClose, isEditing = false }) => {
   const [sprintName, setSprintName] = useState('');
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(new Date());
+  const navigate = useNavigate();
 
-  // Populate the sprint details when editing
   useEffect(() => {
     if (isEditing && sprint) {
       setSprintName(sprint.name);
@@ -29,6 +30,10 @@ const SprintModal = ({ sprint, onSave, onClose, isEditing = false }) => {
 
     onSave(updatedSprint);
     onClose();
+
+    if (!isEditing) {
+      navigate(`/sprint/${updatedSprint.id}/backlog`);
+    }
   };
 
   return (

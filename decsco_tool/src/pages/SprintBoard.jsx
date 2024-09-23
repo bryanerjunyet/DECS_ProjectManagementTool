@@ -20,7 +20,26 @@ const SprintBoard = () => {
           + Create Sprint
         </button>
       </header>
-      {/* Sprint table and modal will be added later */}
+      <table className="sprint-table">
+        <thead>
+          <tr>
+            <th>Sprint</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sprints.map((sprint) => (
+            <tr key={sprint.id} onClick={() => handleSprintClick(sprint)}>
+              <td>{sprint.name}</td>
+              <td>{sprint.startDate}</td>
+              <td>{sprint.endDate}</td>
+              <td>{sprint.status}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };

@@ -7,10 +7,24 @@ const SprintBoard = () => {
   const [showSprintDetails, setShowSprintDetails] = useState(false);
   const [selectedSprint, setSelectedSprint] = useState(null);
 
+  // Fetch stored sprints from localStorage when component mounts
   useEffect(() => {
     const storedSprints = JSON.parse(localStorage.getItem('sprints')) || [];
     setSprints(storedSprints);
   }, []);
+
+  // Update localStorage whenever sprints are modified
+  const updateLocalStorage = (updatedSprints) => {
+    localStorage.setItem('sprints', JSON.stringify(updatedSprints));
+  };
+
+  // Handle creating a new sprint and updating the state and localStorage
+  const handleCreateSprint = (newSprint) => {
+    const updatedSprints = [...sprints, newSprint];
+    setSprints(updatedSprints);
+    updateLocalStorage(updatedSprints);
+    setShowCreateModal(false);
+  };
 
   return (
     <div className="sprint-board">

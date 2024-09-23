@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import SprintModal from '../components/SprintModal';  // Importing SprintModal component
+import { useNavigate } from 'react-router-dom';
+import SprintModal from '../components/SprintModal';
+import SprintDetails from '../components/SprintDetails';
 import './SprintBoard.css';
 
 const SprintBoard = () => {
@@ -7,24 +9,41 @@ const SprintBoard = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showSprintDetails, setShowSprintDetails] = useState(false);
   const [selectedSprint, setSelectedSprint] = useState(null);
+  const navigate = useNavigate();
 
-  // Fetch stored sprints from localStorage when component mounts
   useEffect(() => {
     const storedSprints = JSON.parse(localStorage.getItem('sprints')) || [];
     setSprints(storedSprints);
   }, []);
 
-  // Update localStorage whenever sprints are modified
   const updateLocalStorage = (updatedSprints) => {
     localStorage.setItem('sprints', JSON.stringify(updatedSprints));
   };
 
-  // Handle creating a new sprint and updating the state and localStorage
   const handleCreateSprint = (newSprint) => {
     const updatedSprints = [...sprints, newSprint];
     setSprints(updatedSprints);
     updateLocalStorage(updatedSprints);
     setShowCreateModal(false);
+  };
+
+  const handleUpdateSprint = (updatedSprint) => {
+    const updatedSprints = sprints.map(sprint => 
+      sprint.id === updatedSprint.id ? updatedSprint : sprint
+    );
+    setSprints(updatedSprints);
+    updateLocalStorage(updatedSprints);
+    setShowSprintDetails(false);
+  };
+
+  const handleSprintClick = (sprint) => {
+    setSelectedSprint(sprint);
+    setShowSprintDetails(true);
+  };
+
+  const handleCloseSprintDetails = () => {
+    setShowSprintDetails(false);
+    setSelectedSprint(null);
   };
 
   return (
@@ -55,12 +74,17 @@ const SprintBoard = () => {
           ))}
         </tbody>
       </table>
-
-      {/* Show SprintModal when creating a new sprint */}
       {showCreateModal && (
         <SprintModal
           onSave={handleCreateSprint}
           onClose={() => setShowCreateModal(false)}
+        />
+      )}
+      {showSprintDetails && (
+        <SprintDetails
+          sprint={selectedSprint}
+          onClose={handleCloseSprintDetails}
+          onUpdate={handleUpdateSprint}
         />
       )}
     </div>

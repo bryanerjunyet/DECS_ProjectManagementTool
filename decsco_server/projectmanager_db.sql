@@ -84,6 +84,18 @@ CREATE TABLE HistoryEntryStatus(
     status_name VARCHAR(255) UNIQUE NOT NULL
 );
 
+-- Sprint tables
+CREATE TABLE Sprint(
+    sprint_id SERIAL PRIMARY KEY,
+    start_date TIMESTAMP NOT NULL,
+    end_date TIMESTAMP NOT NULL,
+    sprintstatus_id INT NOT NULL
+);
+
+CREATE TABLE SprintStatus(
+    sprintstatus_id SERIAL PRIMARY KEY,
+    status_name VARCHAR(255) UNIQUE NOT NULL
+);
 
 /**
     Foreign key assignments
@@ -142,6 +154,11 @@ ALTER TABLE JT_TaskHistory
         REFERENCES HistoryEntry (histentry_id)
             ON DELETE CASCADE;
 
+-- Sprints
+ALTER TABLE Sprint
+    ADD CONSTRAINT sprint_sprintstatus_fk FOREIGN KEY (sprintstatus_id)
+        REFERENCES SprintStatus (sprintstatus_id)
+            ON DELETE RESTRICT;
 
 /**
     Data insertion

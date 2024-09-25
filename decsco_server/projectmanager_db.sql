@@ -141,3 +141,46 @@ ALTER TABLE JT_TaskHistory
     ADD CONSTRAINT jt_taskhistory_histentry_fk FOREIGN KEY (histentry_id)
         REFERENCES HistoryEntry (histentry_id)
             ON DELETE CASCADE;
+
+
+/**
+    Data insertion
+**/
+-- Task priority
+INSERT INTO TaskPriority (priority_name)
+    VALUES
+        ('Low'),
+        ('Medium'),
+        ('High'),
+        ('Urgent');
+
+-- Task type
+INSERT INTO TaskType (type_name)
+    VALUES
+        ('Story'),
+        ('Bug');
+
+-- Task stage
+INSERT INTO TaskStage (stage_name)
+    VALUES
+        ('Planning'),
+        ('Development'),
+        ('Testing'),
+        ('Integration');
+
+-- Task status
+INSERT INTO TaskStatus (status_name)
+    VALUES
+        ('To Do'),
+        ('In Progress'),
+        ('Completed');
+
+-- Task tags
+INSERT INTO TaskTag (tag_name)
+    VALUES
+        ('Frontend'),
+        ('UI/UX'),
+        ('Backend'),
+        ('Database'),
+        ('Testing'),
+        ('API');

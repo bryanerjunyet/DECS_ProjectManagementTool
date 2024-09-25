@@ -201,3 +201,10 @@ INSERT INTO TaskTag (tag_name)
         ('Database'),
         ('Testing'),
         ('API');
+
+-- Sprint status
+INSERT INTO SprintStatus(status_name)
+    VALUES
+        ('Not Started'),
+        ('Started'),
+        ('Completed');

@@ -97,6 +97,19 @@ CREATE TABLE SprintStatus(
     status_name VARCHAR(255) UNIQUE NOT NULL
 );
 
+-- Sprint Backlog/Kanban Board tables
+CREATE TABLE JT_SprintTask(
+    jt_sprinttask_id SERIAL PRIMARY KEY,
+    sprint_id INT NOT NULL,
+    task_id INT UNIQUE NOT NULL,
+    kanbanstatus_id INT NOT NULL
+);
+
+CREATE TABLE KanbanStatus(
+    kanbanstatus_id SERIAL PRIMARY KEY,
+    status_name VARCHAR(255) UNIQUE NOT NULL
+);
+
 /**
     Foreign key assignments
 **/
@@ -160,6 +173,22 @@ ALTER TABLE Sprint
         REFERENCES SprintStatus (sprintstatus_id)
             ON DELETE RESTRICT;
 
+-- JT SprintTask (for Sprints)
+ALTER TABLE JT_SprintTask
+    ADD CONSTRAINT jt_sprinttask_sprint_fk FOREIGN KEY (sprint_id)
+        REFERENCES Sprint (sprint_id)
+            ON DELETE CASCADE;
+
+ALTER TABLE JT_SprintTask
+    ADD CONSTRAINT jt_sprinttask_task_fk FOREIGN KEY (task_id)
+        REFERENCES Task (task_id)
+            ON DELETE CASCADE;
+
+ALTER TABLE JT_SprintTask
+    ADD CONSTRAINT jt_sprinttask_status_fk FOREIGN KEY (kanbanstatus_id)
+        REFERENCES KanbanStatus (kanbanstatus_id)
+            ON DELETE RESTRICT;
+
 /**
     Data insertion
 **/
@@ -207,4 +236,11 @@ INSERT INTO SprintStatus(status_name)
     VALUES
         ('Not Started'),
         ('Started'),
+        ('Completed');
+
+-- Kanban status
+INSER INTO KanbanStatus(status_name)
+    VALUES
+        ('To Do'),
+        ('In Progress'),
         ('Completed');

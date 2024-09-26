@@ -11,10 +11,10 @@ CREATE DATABASE project_manager;
 /**
     Table creation
 **/
--- Member tables
-CREATE TABLE Member(
-    member_id SERIAL PRIMARY KEY,
-    display_name VARCHAR(255) NOT NULL,
+-- User tables
+CREATE TABLE SysUser(
+    user_id SERIAL PRIMARY KEY,
+    user_name VARCHAR(255) UNIQUE NOT NULL,
     full_name VARCHAR(255) NOT NULL,
     role_id INT NOT NULL,
     hashed_password VARCHAR(64) NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE Task(
     task_id SERIAL PRIMARY KEY,
     task_name VARCHAR(255) NOT NULL,
     description VARCHAR(1024),
-    member_id INT,
+    user_id INT,
     story_point INT NOT NULL CHECK (story_point >= 1 AND story_point <= 10),
     taskpriority_id INT NOT NULL,
     tasktype_id INT NOT NULL,
@@ -82,7 +82,7 @@ CREATE TABLE JT_TaskHistory(
 CREATE TABLE HistoryEntry(
     histentry_id SERIAL PRIMARY KEY,
     description VARCHAR(1024) NOT NULL,
-    member_id INT NOT NULL,
+    user_id INT,
     histentry_date TIMESTAMP NOT NULL,
     histentrystatus_id INT NOT NULL
 );
@@ -123,8 +123,8 @@ CREATE TABLE KanbanStatus(
 **/
 -- Task
 ALTER TABLE Task 
-    ADD CONSTRAINT task_member_fk FOREIGN KEY (member_id)
-        REFERENCES Member (member_id)
+    ADD CONSTRAINT task_sysuser_fk FOREIGN KEY (user_id)
+        REFERENCES SysUser (user_id)
             ON DELETE SET NULL;
 
 ALTER TABLE Task 
@@ -163,6 +163,11 @@ ALTER TABLE HistoryEntry
     ADD CONSTRAINT histentry_status_fk FOREIGN KEY (histentrystatus_id)
         REFERENCES HistoryEntryStatus (histentrystatus_id)
             ON DELETE RESTRICT;
+
+ALTER TABLE HistoryEntry
+    ADD CONSTRAINT histentry_sysuser_fk FOREIGN KEY (user_id)
+        REFERNCES SysUser(user_id)
+            ON DELETE SET NULL;
 
 -- JT TaskHistory (for Task)
 ALTER TABLE JT_TaskHistory
@@ -253,7 +258,7 @@ INSERT INTO KanbanStatus(status_name)
         ('In Progress'),
         ('Completed');
 
--- Member roles
+-- User roles
 INSERT INTO Role(role_name)
     VALUES
         ('Team Member'),

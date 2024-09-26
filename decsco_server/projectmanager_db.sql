@@ -15,7 +15,15 @@ CREATE DATABASE project_manager;
 CREATE TABLE Member(
     member_id SERIAL PRIMARY KEY,
     display_name VARCHAR(255) NOT NULL,
-    full_name VARCHAR(255) NOT NULL
+    full_name VARCHAR(255) NOT NULL,
+    role_id INT NOT NULL,
+    hashed_password VARCHAR(64) NOT NULL,
+    password_salt VARCHAR(32) NOT NULL
+);
+
+CREATE TABLE Role(
+    role_id SERIAL PRIMARY KEY,
+    role_name VARCHAR(255) NOT NULL
 );
 
 -- Task-related tables

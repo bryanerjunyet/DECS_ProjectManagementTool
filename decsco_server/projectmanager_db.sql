@@ -247,8 +247,14 @@ INSERT INTO SprintStatus(status_name)
         ('Completed');
 
 -- Kanban status
-INSER INTO KanbanStatus(status_name)
+INSERT INTO KanbanStatus(status_name)
     VALUES
         ('To Do'),
         ('In Progress'),
         ('Completed');
+
+-- Member roles
+INSERT INTO Role(role_name)
+    VALUES
+        ('Team Member'),
+        ('Admin');

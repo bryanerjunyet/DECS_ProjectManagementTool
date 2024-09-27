@@ -287,6 +287,19 @@ const SprintTaskDetails = ({ task, onSave, onClose }) => {
               readOnly
             />
           </div>
+
+          <div className="timer-controls">
+            {!isTimerRunning && editedTask.taskStatus !== 'COMPLETED' && (
+              <button type="button" onClick={startTimer} className="start-timer">Start Task</button>
+            )}
+            {isTimerRunning && (
+              <button type="button" onClick={pauseTimer} className="pause-timer">Pause Task</button>
+            )}
+            {editedTask.taskStatus !== 'COMPLETED' && (
+              <button type="button" onClick={completeTask} className="complete-task">Complete Task</button>
+            )}
+          </div>
+
           <div className="form-actions">
             <button type="submit" className="save-task">Save Task</button>
             <button type="button" className="cancel" onClick={onClose}>Cancel</button>

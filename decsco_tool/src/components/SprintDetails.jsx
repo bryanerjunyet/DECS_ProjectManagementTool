@@ -1,12 +1,21 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import TaskCardView from './TaskCardView';
 import SprintModal from './SprintModal';
 import './SprintDetails.css';
 
 const SprintDetails = ({ sprint, onClose, onUpdate }) => {
+  const {sprint_id} = useParams();
   const [isEditing, setIsEditing] = useState(false);
   const [currentSprint, setCurrentSprint] = useState(sprint);
+
+  useEffect(() => {
+    // Fetch sprint data when component mounts
+    const fetchSprint = async () => {
+      const response = await fetch(`/api/sprints/${sprint_id}`);
+      const data = await response.json();
+      setCurrentSprint(data);
+    };
 
   const handleEditClick = () => {
     setIsEditing(true);

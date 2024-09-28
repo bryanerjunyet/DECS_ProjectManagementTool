@@ -56,6 +56,92 @@ router.post('/users',
 );
 
 /*
+Retrieves user details
+- Can retrieve either a single user or all user details
+- For now, only can search by user ID (tokenized)
+*/
+router.get('/users',
+    // Body validation
+    query('user_token').optional().isString().withMessage('User token must be a string'),
+    async(req, res) => {
+        // Responds with validation error messages
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+        }
+
+        // Attempts to retrieve users from database
+        try {
+            // Assign query parameters to local variables
+            const { 
+                user_token = undefined
+            } = req.query;
+
+            const userToSearch = {
+                user_id: user_token
+            };
+            
+            console.log(user_token)
+            if (user_token != undefined) {
+                const decodedToken = decodeUserToken(userToSearch.user_id)?.user_id;
+                if (decodedToken === null) {
+                    return res.status(400).json({ message: "User token is invalid."});
+                };
+                userToSearch.user_id = decodedToken;
+            } 
+            console.log(userToSearch.user_id)
+            //!!! Temporary way to create query that can retrieve display names. Replace with more robust approach later !!!
+            // Removes undefined fields
+            const fields = Object.keys(userToSearch).filter(key => userToSearch[key] !== undefined);
+            // Adds the values to an array for the Pool query request
+            const values = fields.map(key => userToSearch[key]);
+            // Builds the WHERE clause
+            const whereClause = fields.length === 0 ? "" : " WHERE " + fields.map((field, index) => {
+                return values[index] === null 
+                    ? `SysUser.${field} IS NULL` 
+                    : `SysUser.${field} = $${index + 1}`;
+                }).join(' AND ');
+            // Builds query and sends to database
+            const response = await db_pool.query(
+                `SELECT 
+                    SysUser.user_id,
+                    SysUser.user_name,
+                    SysUser.full_name,
+                    Role.role_id,
+                    Role.role_name
+                FROM SysUser
+                JOIN Role ON SysUser.role_id = Role.role_id
+                ${whereClause}`,
+                values
+            );
+            console.log(whereClause)
+
+            for (let i = 0; i < response.rows.length; i++) {
+                // Tokenize user IDs
+                response.rows[i].user_id = generateUserToken(response.rows[i].user_id);
+            }
+        
+            if (response.rows.length === 0) {
+                res.status(204).json();
+            } else {
+                res.status(200).json(response);
+            }
+
+            // const { query, values } = searchQuery("SysUser", userToSearch);
+            // const response = await db_pool.query(query, values);
+
+            // if ()
+
+            // // const { query, values } = insertQuery("SysUser", newUser);
+            // // const response = await db_pool.query(query, values);
+        } catch (err) {
+            console.error(err.message);
+            res.status(500).json(err.message);
+        };
+    }
+);
+
+/*
     Retrieves the user's login token using login credentials
 */
 router.post('/login',

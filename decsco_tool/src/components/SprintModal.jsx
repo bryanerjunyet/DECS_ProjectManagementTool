@@ -46,12 +46,23 @@ const SprintModal = ({ sprint, onSave, onClose, isEditing = false }) => {
         if (!response.ok) { 
           throw new Error('Failed to update sprint');
         }
-        
-    onSave(updatedSprint);
-    onClose();
 
-    if (!isEditing) {
-      navigate(`/sprint/${updatedSprint.id}/backlog`);
+        onSave(updatedSprint);
+        onClose();
+      } else {
+        const response = await fetch(`/api/sprints`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            start_date: updatedSprint.startDate,
+            end_date: updatedSprint.endDate,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to create sprint');
     }
   };
 

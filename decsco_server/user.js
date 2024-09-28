@@ -6,8 +6,7 @@ const { insertQuery, searchQuery, deleteQuery, updateQuery } = require("./query-
 
 
 const db_pool = require("./database"); 
-const {generateUserToken, decodeUserToken} = require('./auth');
-
+const {generateUserToken, decodeUserToken, compareUserTokens} = require('./auth');
 
 /*
 Adds a new user
@@ -134,6 +133,35 @@ router.get('/users',
 
             // // const { query, values } = insertQuery("SysUser", newUser);
             // // const response = await db_pool.query(query, values);
+        } catch (err) {
+            console.error(err.message);
+            res.status(500).json(err.message);
+        };
+    }
+);
+
+/*
+    Compare user tokens
+*/
+router.get('/users/compare_tokens',
+    // Body validation
+    query('user_token_1').isString().withMessage('User tokens must be a string'),
+    query('user_token_2').isString().withMessage('User tokens must be a string'),
+    async(req, res) => {
+        // Responds with validation error messages
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+        }
+
+        const { 
+            user_token_1,
+            user_token_2
+        } = req.query;
+
+        try {
+            const result = compareUserTokens(user_token_1, user_token_2);
+            res.status(200).json({result});
         } catch (err) {
             console.error(err.message);
             res.status(500).json(err.message);

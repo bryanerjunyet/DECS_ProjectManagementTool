@@ -24,18 +24,37 @@ const SprintDetails = ({ onClose, onUpdate }) => {
   };
 
   const handleSave = async (updatedSprint) => {
-    const response = await fetch(`/api/sprints`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        sprint_id: updatedSprint.id,
-        start_date: updatedSprint.startDate,
-        end_date: updatedSprint.endDate,
-        status_id: updatedSprint.status,
-    }),
-  });
+    try{
+      const response = await fetch(`/api/sprints`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          sprint_id: updatedSprint.id,
+          start_date: updatedSprint.startDate,
+          end_date: updatedSprint.endDate,
+          status_id: updatedSprint.status,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to update sprint');
+    }
+    const data = await response.json();
+
+    // Update the current sprint state with the updated data
+    setCurrentSprint(data);
+
+    // Call the parent component's onUpdate method to update the sprint list
+    onUpdate(data);
+
+    // Close the modal
+    setIsEditing(false);
+  } catch (error) {
+    console.error('Error updating sprint:', error);
+  }
+};
 
   const handleCancel = () => {
     setIsEditing(false);

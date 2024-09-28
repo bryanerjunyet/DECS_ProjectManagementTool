@@ -21,41 +21,179 @@ const ProductBacklog = () => {
     applyFilters();
   }, [filters, tasks]);
 
-  const loadTasks = () => {
-    const storedTasks = JSON.parse(localStorage.getItem('tasks')) || [];
-    setTasks(storedTasks);
-    setFilteredTasks(storedTasks);
+  const loadTasks = async () => {
+    try {
+      // Retrieve tasks from database
+      const response = await fetch('http://localhost:3001/tasks', {
+        method: 'GET'
+      });
+
+      // Sets current tasks to empty if there are no tasks
+      if (response.status === 204) {
+        setTasks([]);
+        setFilteredTasks([]);
+        return;
+      } else if (!response.ok) {
+        throw new Error('Unable to retrieve tasks from database in Product Backlog.');
+      }
+      const jsonData = await response.json();
+
+      const storedTasks = jsonData.rows;
+      setTasks(storedTasks);
+      setFilteredTasks(storedTasks);
+    } catch (err) {
+      console.error('Error fetching tasks:', err);
+    }
   };
 
-  const addNewTask = (task) => {
-    const updatedTasks = [...tasks, task];
-    setTasks(updatedTasks);
-    localStorage.setItem('tasks', JSON.stringify(updatedTasks));
-    setShowNewTaskForm(false);
+  //>!!!
+  const addNewTask = async (task) => {
+    try {
+      // Add the task to the database
+      const response = await fetch('http://localhost:3001/tasks', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(task),
+      });
+  
+      if (!response.ok) {
+        throw new Error(response.message);
+      }
+      // Retrieve task ID of newly added task
+      let returnData = await response.json();
+      
+      // Assign task tags to task in the database
+      if (task.task_tags.length !== 0) {
+        const tagResponse = await fetch('http://localhost:3001/tasks/tags', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({task_id: returnData.rows[0].task_id,task_tags: task.task_tags}), // Convert the tag array to a JSON string
+        });
+    
+        if (!tagResponse.ok) {
+          throw new Error(tagResponse.message);
+        }
+      }
+
+
+      // Retrieve display data of newly added task
+      const getAddedTaskResponse = await fetch(`http://localhost:3001/tasks?task_id=${returnData.rows[0].task_id}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      returnData = await getAddedTaskResponse.json();
+      const addedTask = returnData.rows[0];
+      // Update the tasks state with the new task added
+      const updatedTasks = [...tasks, addedTask];
+      setTasks(updatedTasks);
+      setShowNewTaskForm(false);
+    } catch (err) {
+      console.error('Failed to add new task:', err);
+    }
   };
 
   const openTaskDetails = (task) => {
     setSelectedTask(task);
   };
 
-  const saveTaskDetails = (updatedTask) => {
-    const updatedTasks = tasks.map((t) => (t.id === updatedTask.id ? updatedTask : t));
-    setTasks(updatedTasks);
-    localStorage.setItem('tasks', JSON.stringify(updatedTasks));
-    setSelectedTask(null);
+  //!!!
+  const saveTaskDetails = async (updatedTask) => {
+    try {
+      const response = await fetch(`http://localhost:3001/tasks`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updatedTask),
+      });
+      if (!response.ok) {
+        throw new Error(response.message);
+      }
+
+      // Remove old tags
+      const deleteResponse = await fetch(`http://localhost:3001/tasks/tags?task_id=${updatedTask.task_id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+  
+      if (!deleteResponse.ok) {
+        throw new Error(deleteResponse.message);
+      }
+
+      // Assign updated tags
+      if (updatedTask.task_tags.length !== 0) {
+        const tagResponse = await fetch('http://localhost:3001/tasks/tags', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({task_id: updatedTask.task_id, task_tags: updatedTask.task_tags}), // Convert the tag array to a JSON string
+        });
+    
+        if (!tagResponse.ok) {
+          throw new Error(tagResponse.message);
+        }
+      }
+
+      // Retrieve display data of newly updated task
+      const getAddedTaskResponse = await fetch(`http://localhost:3001/tasks?task_id=${updatedTask.task_id}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const returnData = await getAddedTaskResponse.json();
+      const addedTask = returnData.rows[0];
+
+      // Filter out the old task from local state
+      let updatedTasks = tasks.filter((t) => t.task_id !== updatedTask.task_id);
+
+      // Update the tasks state with the updated task
+      updatedTasks = [...updatedTasks, addedTask];
+      setTasks(updatedTasks);
+      setSelectedTask(null);
+    } catch (error) {
+      console.error('Failed to update task:', error);
+    }
   };
 
-  const deleteTask = (taskId) => {
-    const updatedTasks = tasks.filter((t) => t.id !== taskId);
-    setTasks(updatedTasks);
-    localStorage.setItem('tasks', JSON.stringify(updatedTasks));
-    setSelectedTask(null);
+  //>!!!
+  const deleteTask = async (taskId) => {
+    try {
+      const response = await fetch(`http://localhost:3001/tasks?task_id=${taskId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+  
+      if (!response.ok) {
+        throw new Error(response.message);
+      }
+  
+      // Filter out the deleted task from local state
+      const updatedTasks = tasks.filter((t) => t.task_id !== taskId);
+      setTasks(updatedTasks);
+      setSelectedTask(null);
+    } catch (error) {
+      console.error('Failed to delete task:', error);
+    }
   };
 
   const closeTaskDetails = () => {
     setSelectedTask(null);
   };
 
+  //!!!
   const applyFilters = () => {
     let updatedTasks = tasks;
     if (filters.tags.length > 0) {
@@ -66,6 +204,7 @@ const ProductBacklog = () => {
     setFilteredTasks(updatedTasks);
   };
 
+  //!!!
   const handleTagFilterChange = (e) => {
     const { value, checked } = e.target;
     setFilters((prevFilters) => {
@@ -76,10 +215,12 @@ const ProductBacklog = () => {
     });
   };
 
+  //!!!
   const clearFilters = () => {
     setFilters({ tags: [] });
   };
 
+  //!!!
   const handleSort = (sortType) => {
     let sortedTasks = [...filteredTasks];
     switch (sortType) {
@@ -128,7 +269,7 @@ const ProductBacklog = () => {
       {/* Task Board */}
       <section className="task-board">
         {filteredTasks.map((task) => (
-          <TaskCardView key={task.id} task={task} onClick={() => openTaskDetails(task)} />
+          <TaskCardView key={task.task_id} task={task} onClick={() => openTaskDetails(task)} />
         ))}
       </section>
 

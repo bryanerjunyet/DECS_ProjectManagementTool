@@ -4,7 +4,7 @@ import TaskCardView from './TaskCardView';
 import SprintModal from './SprintModal';
 import './SprintDetails.css';
 
-const SprintDetails = ({ sprint, onClose, onUpdate }) => {
+const SprintDetails = ({ onClose, onUpdate }) => {
   const {sprint_id} = useParams();
   const [isEditing, setIsEditing] = useState(false);
   const [currentSprint, setCurrentSprint] = useState(sprint);
@@ -12,20 +12,30 @@ const SprintDetails = ({ sprint, onClose, onUpdate }) => {
   useEffect(() => {
     // Fetch sprint data when component mounts
     const fetchSprint = async () => {
-      const response = await fetch(`/api/sprints/${sprint_id}`);
+      const response = await fetch(`/api/sprints?sprint_id=${sprint_id}`);
       const data = await response.json();
       setCurrentSprint(data);
     };
+
+    fetchSprint();}, [sprint_id]);
 
   const handleEditClick = () => {
     setIsEditing(true);
   };
 
-  const handleSave = (updatedSprint) => {
-    setCurrentSprint(updatedSprint);
-    onUpdate(updatedSprint);
-    setIsEditing(false);
-  };
+  const handleSave = async (updatedSprint) => {
+    const response = await fetch(`/api/sprints`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        sprint_id: updatedSprint.id,
+        start_date: updatedSprint.startDate,
+        end_date: updatedSprint.endDate,
+        status_id: updatedSprint.status,
+    }),
+  });
 
   const handleCancel = () => {
     setIsEditing(false);

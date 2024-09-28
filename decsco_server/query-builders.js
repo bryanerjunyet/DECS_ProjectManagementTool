@@ -40,15 +40,20 @@ const searchQuery = (tableName, fieldData, selectedFields = []) => {
     const values = fields.map(key => fieldData[key]);
 
     // Builds the WHERE clause
-    const whereClause = fields.length === 0 ? "" : " WHERE " + fields.map((field, index) => `${field} = $${index + 1}`).join(' AND ');
-
+    // const whereClause = fields.length === 0 ? "" : " WHERE " + fields.map((field, index) => `${field} = $${index + 1}`).join(' AND ');
+    const whereClause = fields.length === 0 ? "" : " WHERE " + fields.map((field, index) => {
+        return values[index] === null 
+            ? `${field} IS NULL` 
+            : `${field} = $${index + 1}`;
+        }).join(' AND ');
     // Checks and adds fields that need to be retrieved by the query
     const selectFieldClause = selectedFields.length === 0 ? "*" : selectedFields.join(", ");
 
     // Builds the query
     const query = `SELECT ${selectFieldClause} FROM ${tableName}${whereClause}`;
 
-    return { query, values };
+    const filteredValues = values.filter(value => value !== null);
+    return { query, filteredValues };
 };
 
 /**
@@ -66,14 +71,18 @@ const deleteQuery = (tableName, fieldData) => {
     const fields = Object.keys(fieldData).filter(key => fieldData[key] !== undefined);
 
     // Adds the values to an array for the Pool query request
-    const values = fields.map(key => fieldData[key]);
+    let values = fields.map(key => fieldData[key]);
 
     // Builds the WHERE clause
-    const whereClause = " WHERE " + fields.map((field, index) => `${field} = $${index + 1}`).join(' AND ');
-
+    // const whereClause = " WHERE " + fields.map((field, index) => `${field} = $${index + 1}`).join(' AND ');
+    const whereClause = " WHERE " + fields.map((field, index) => {
+        return values[index] === null 
+            ? `${field} IS NULL` 
+            : `${field} = $${index + 1}`;
+    }).join(' AND ');
     // Builds the query
     const query = `DELETE FROM ${tableName}${whereClause}`;
-
+    values = values.filter(value => value !== null);
     return { query, values };
 };
 
@@ -89,8 +98,6 @@ const deleteQuery = (tableName, fieldData) => {
  *  values - the values to be used for the query
  */
 const updateQuery = (tableName, updateData, searchData) => {
-    console.log(updateData);
-    console.log(searchData);
     
     // Removes undefined fields (Use null instead if you are attempting to insert NULL values)
     const updateFields = Object.keys(updateData).filter(key => updateData[key] !== undefined && key !== 'task_id');
@@ -104,17 +111,19 @@ const updateQuery = (tableName, updateData, searchData) => {
     const setClause = " SET " + updateFields.map((field, index) => `${field} = $${index + 1}`).join(', ');
 
     // Builds the WHERE clause
-    const whereClause = " WHERE " + searchFields.map((field, index) => `${field} = $${index + 1 + updateFields.length}`).join(' AND ');
-    
+    // const whereClause = " WHERE " + searchFields.map((field, index) => `${field} = $${index + 1 + updateFields.length}`).join(' AND ');
+    const whereClause = " WHERE " + searchFields.map((field, index) => {
+        return searchValues[index] === null 
+            ? `${field} IS NULL` 
+            : `${field} = $${index + 1 + updateFields.length}`;
+    }).join(' AND ');
+
     // Builds the query
     const query = `UPDATE ${tableName} ${setClause} ${whereClause}`;
     
-    console.log(updateFields);
-    console.log(searchFields);
-    console.log(query);
-    const values = [...updateValues, ...searchValues];
+    const filteredSearchValues = searchValues.filter(value => value !== null);
+    const values = [...updateValues, ...filteredSearchValues];
 
-    console.log(values)
     return {query, values}
 };
 module.exports = {

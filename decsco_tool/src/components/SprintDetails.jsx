@@ -60,6 +60,10 @@ const SprintDetails = ({ onClose, onUpdate }) => {
     setIsEditing(false);
   };
 
+  if (!currentSprint) {
+    return <div>Loading...</div>;
+  }
+
   return (
     <div className="modal-overlay">
       <div className="modal-content sprint-details-modal">

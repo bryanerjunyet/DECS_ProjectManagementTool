@@ -28,6 +28,25 @@ const SprintModal = ({ sprint, onSave, onClose, isEditing = false }) => {
       tasks: isEditing ? sprint.tasks : []
     };
 
+    try {
+      if (isEditing) {
+        const response = await fetch(`/api/sprints`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            sprint_id: updatedSprint.id,
+            start_date: updatedSprint.startDate,
+            end_date: updatedSprint.endDate,
+            status_id: updatedSprint.status,
+          }),
+        });
+    
+        if (!response.ok) { 
+          throw new Error('Failed to update sprint');
+        }
+        
     onSave(updatedSprint);
     onClose();
 

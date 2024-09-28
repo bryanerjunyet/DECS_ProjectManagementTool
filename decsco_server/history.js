@@ -1,0 +1,98 @@
+const express = require('express');
+const router = express.Router();
+const { query, body, validationResult } = require('express-validator');
+const { insertQuery, searchQuery, deleteQuery, updateQuery } = require("./query-builders");
+
+const db_pool = require("./database"); 
+const {generateUserToken, decodeUserToken, compareUserTokens} = require('./auth');
+
+/*
+Adds a new task history entry for a specific task
+- Also assigns the task entry to the task when created
+- datetime must be in ISO 8601 format (YYYY-MM-DDTHH:MM:SSZ) with both date and time
+*/
+router.post("/tasks/history",
+    // Input validation
+    body('task_id').isInt().withMessage('Task ID must be an integer').notEmpty().withMessage('Task ID is required'),
+    body('description').isString().withMessage('History description must be a string').notEmpty().withMessage('History description is required'),
+    body('user_token').isString().withMessage('User token must be a string').notEmpty().withMessage('User token is required'),
+    body('datetime')
+        .optional()
+        .isISO8601({ strict: true })
+        .withMessage('DateTime be a valid ISO 8601 date and time')
+        .custom((value) => {
+        const date = new Date(value);
+        // Check if time is included
+        if (!value.includes('T')) {
+            throw new Error('DateTime include time in the format YYYY-MM-DDTHH:mm:ss');
+        }
+        if (isNaN(date.getTime())) {
+            throw new Error('DateTime is invalid');
+        }
+        return true;
+        })
+        .toDate(),
+    body('status_id').isInt().withMessage('History Status ID must be an integer').notEmpty().withMessage('History Status ID is required'),
+    async(req, res) => {
+        // Responds with validation error messages
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+        }
+
+        const client = await db_pool.connect();
+
+        // Attempts to send SQL query to database
+        try {
+            const { 
+                task_id,
+                description,
+                user_token,
+                datetime = undefined,
+                status_id
+            } = req.body;
+
+            // Decodes user token to user ID
+            let user_id = user_token;
+            user_id = decodeUserToken(user_token)?.user_id;
+            if (!user_id) {
+                return res.status(400).json({ message: "User token is invalid." });
+            }
+
+            const histAssign = {
+                task_id: parseInt(task_id, 10),
+            };
+
+            const histEntry = { 
+                description,
+                user_id: user_id,
+                histentry_date: datetime === undefined ? new Date().toISOString() : datetime,
+                histentrystatus_id: parseInt(status_id, 10)
+            };
+
+            await client.query('BEGIN');
+
+            // Saves history entry
+            const { query, values } = insertQuery("HistoryEntry", histEntry);
+            const response = await client.query(query + " RETURNING histentry_id", values);
+
+            // Assigns history entry to task
+            histAssign.histentry_id = response.rows[0].histentry_id;
+            const { query: assignQuery, values: assignValues } = insertQuery("JT_TaskHistory", histAssign);
+            await client.query(assignQuery, assignValues);
+
+            await client.query('COMMIT');
+
+            res.status(201).json({histentry_id: histAssign.histentry_id});
+        } catch (err) {
+            await client.query('ROLLBACK');
+            console.error(err.message);
+            res.status(500).json(err.message);
+        } finally {
+            if (client)
+                client.release();
+        };
+    }
+);
+
+module.exports = router;

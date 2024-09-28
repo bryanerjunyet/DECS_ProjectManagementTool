@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const db_pool = require("./database"); 
 const userRoutes = require('./user');
+const historyRoutes = require('./history')
 const { query, body, validationResult } = require('express-validator');
 const { insertQuery, searchQuery, deleteQuery, updateQuery } = require("./query-builders");
 const {generateUserToken, decodeUserToken} = require('./auth');
@@ -693,6 +694,7 @@ app.get('/tasks/status_lookup',
 );
 
 app.use('', userRoutes); 
+app.use('', historyRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);

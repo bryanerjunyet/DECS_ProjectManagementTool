@@ -4,6 +4,7 @@ const db_pool = require("./database");
 const userRoutes = require('./user');
 const { query, body, validationResult } = require('express-validator');
 const { insertQuery, searchQuery, deleteQuery, updateQuery } = require("./query-builders");
+const {generateUserToken, decodeUserToken} = require('./auth');
 
 const app = express();
 const PORT = 3001;
@@ -22,70 +23,73 @@ Query sent in fetch request:
   .../tasks?task_id=5&task_name=Search%20Query
 - This will search for a task with task_id 5 and a task_name of "Search Query"
 */
-app.get('/tasks/raw',
-  // Data validation
-  query('task_id').optional().isInt().withMessage('Task ID must be an integer'),
-  query('task_name').optional().isString().withMessage('Task Name must be a string'),
-  query('description').optional().isString().withMessage('Description must be a string'),
-  query('user_id').optional().isInt().withMessage('User ID must be an integer'),
-  query('story_point').optional().isInt().withMessage('Story Point must be an integer'),
-  query('taskpriority_id').optional().isInt().withMessage('Task Priority ID must be an integer'),
-  query('tasktype_id').optional().isInt().withMessage('Task Type ID must be an integer'),
-  query('taskstage_id').optional().isInt().withMessage('Task Stage ID must be an integer'),
-  query('taskstatus_id').optional().isInt().withMessage('Task Status ID must be an integer'),
-  async(req, res) => {
-    // Responds with validation error messages
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
-    }
-    // Attempts to send SQL query to database
-    try {
-      const { 
-        task_id = undefined,
-        task_name = undefined,
-        description = undefined,
-        user_id = undefined,
-        story_point = undefined,
-        taskpriority_id = undefined,
-        tasktype_id = undefined,
-        taskstage_id = undefined,
-        taskstatus_id = undefined
-      } = req.query;
+// Refactor later !!!
+// app.get('/tasks/raw',
+//   // Data validation
+//   query('task_id').optional().isInt().withMessage('Task ID must be an integer'),
+//   query('task_name').optional().isString().withMessage('Task Name must be a string'),
+//   query('description').optional().isString().withMessage('Description must be a string'),
+//   query('user_id').optional().isInt().withMessage('User ID must be an integer'),
+//   query('story_point').optional().isInt().withMessage('Story Point must be an integer'),
+//   query('taskpriority_id').optional().isInt().withMessage('Task Priority ID must be an integer'),
+//   query('tasktype_id').optional().isInt().withMessage('Task Type ID must be an integer'),
+//   query('taskstage_id').optional().isInt().withMessage('Task Stage ID must be an integer'),
+//   query('taskstatus_id').optional().isInt().withMessage('Task Status ID must be an integer'),
+//   async(req, res) => {
+//     // Responds with validation error messages
+//     const errors = validationResult(req);
+//     if (!errors.isEmpty()) {
+//       return res.status(400).json({ errors: errors.array() });
+//     }
+//     // Attempts to send SQL query to database
+//     try {
+//       const { 
+//         task_id = undefined,
+//         task_name = undefined,
+//         description = undefined,
+//         user_id = undefined,
+//         story_point = undefined,
+//         taskpriority_id = undefined,
+//         tasktype_id = undefined,
+//         taskstage_id = undefined,
+//         taskstatus_id = undefined
+//       } = req.query;
 
-      const tasks = { 
-        task_id: task_id == undefined ? undefined : parseInt(task_id, 10),
-        task_name,
-        description,
-        user_id: user_id == undefined ? undefined : parseInt(user_id, 10),
-        story_point: story_point == undefined ? undefined : parseInt(story_point, 10),
-        taskpriority_id: taskpriority_id == undefined ? undefined : parseInt(taskpriority_id, 10),
-        tasktype_id: tasktype_id == undefined ? undefined : parseInt(tasktype_id, 10),
-        taskstage_id: taskstage_id == undefined ? undefined : parseInt(taskstage_id, 10),
-        taskstatus_id: taskstatus_id == undefined ? undefined : parseInt(taskstatus_id, 10)
-      };
+//       const tasks = { 
+//         task_id: task_id == undefined ? undefined : parseInt(task_id, 10),
+//         task_name,
+//         description,
+//         user_id: user_id == undefined ? undefined : parseInt(user_id, 10),
+//         story_point: story_point == undefined ? undefined : parseInt(story_point, 10),
+//         taskpriority_id: taskpriority_id == undefined ? undefined : parseInt(taskpriority_id, 10),
+//         tasktype_id: tasktype_id == undefined ? undefined : parseInt(tasktype_id, 10),
+//         taskstage_id: taskstage_id == undefined ? undefined : parseInt(taskstage_id, 10),
+//         taskstatus_id: taskstatus_id == undefined ? undefined : parseInt(taskstatus_id, 10)
+//       };
 
-      // Builds query and sends to database
-      const { query, values } = searchQuery("Task", tasks);
-      const response = await db_pool.query(query, values);
+//       // Builds query and sends to database
+//       const { query, values } = searchQuery("Task", tasks);
+//       const response = await db_pool.query(query, values);
 
-      if (response.rows.length === 0) {
-        res.status(204).json(response);
-      } else {
-        res.status(200).json(response);
-      }
-    } catch (err) {
-      console.error(err.message);
-      res.status(500).json(err.message);        
-    };
-  }
-);
+//       if (response.rows.length === 0) {
+//         res.status(204).json(response);
+//       } else {
+//         res.status(200).json(response);
+//       }
+//     } catch (err) {
+//       console.error(err.message);
+//       res.status(500).json(err.message);        
+//     };
+//   }
+// );
 
 /* FULL DISPLAY
 Get all tasks or tasks based on provided URL search queries (for now it can only search for exact values)
+- Can only search for fields that are in Task table
 - Data will have appropriate display names alongside raw data
 - Leave the queries empty to get all tasks
 - Fields that do not exist in the table will be ignored
+- User IDs are tokenized
 
 --- Example usage for search parameters ---
 Query sent in fetch request:
@@ -97,7 +101,7 @@ app.get('/tasks',
   query('task_id').optional().isInt().withMessage('Task ID must be an integer'),
   query('task_name').optional().isString().withMessage('Task Name must be a string'),
   query('description').optional().isString().withMessage('Description must be a string'),
-  query('user_id').optional().isInt().withMessage('User ID must be an integer'),
+  query('user_token').optional().isString().withMessage('User ID must be a string'),
   query('story_point').optional().isInt().withMessage('Story Point must be an integer'),
   query('taskpriority_id').optional().isInt().withMessage('Task Priority ID must be an integer'),
   query('tasktype_id').optional().isInt().withMessage('Task Type ID must be an integer'),
@@ -115,7 +119,7 @@ app.get('/tasks',
         task_id = undefined,
         task_name = undefined,
         description = undefined,
-        user_id = undefined,
+        user_token = undefined,
         story_point = undefined,
         taskpriority_id = undefined,
         tasktype_id = undefined,
@@ -123,32 +127,40 @@ app.get('/tasks',
         taskstatus_id = undefined
       } = req.query;
 
+      const user_id = user_token == undefined ? undefined : decodeUserToken(user_token)?.user_id;
+      if (!user_id && user_token != undefined) {
+        return res.status(400).json({ message: "User token is invalid." });
+      }
+
       const tasks = { 
         task_id: task_id == undefined ? undefined : parseInt(task_id, 10),
         task_name,
         description,
-        user_id: user_id == undefined ? undefined : parseInt(user_id, 10),
+        user_id: user_id,
         story_point: story_point == undefined ? undefined : parseInt(story_point, 10),
         taskpriority_id: taskpriority_id == undefined ? undefined : parseInt(taskpriority_id, 10),
         tasktype_id: tasktype_id == undefined ? undefined : parseInt(tasktype_id, 10),
         taskstage_id: taskstage_id == undefined ? undefined : parseInt(taskstage_id, 10),
         taskstatus_id: taskstatus_id == undefined ? undefined : parseInt(taskstatus_id, 10)
       };
-
       //!!! Temporary way to create query that can retrieve display names. Replace with more robust approach later !!!
       // Removes undefined fields
       const fields = Object.keys(tasks).filter(key => tasks[key] !== undefined);
       // Adds the values to an array for the Pool query request
       const values = fields.map(key => tasks[key]);
       // Builds the WHERE clause
-      const whereClause = fields.length === 0 ? "" : " WHERE " + fields.map((field, index) => `${field} = $${index + 1}`).join(' AND ');
+      const whereClause = fields.length === 0 ? "" : " WHERE " + fields.map((field, index) => {
+        return values[index] === null 
+            ? `t.${field} IS NULL` 
+            : `t.${field} = $${index + 1}`;
+        }).join(' AND ');
       // Builds query and sends to database
       const response = await db_pool.query(
         `SELECT t.task_id,
         t.task_name,
         t.description,
         t.user_id,
-        m.display_name AS display_name,
+        m.user_name AS user_name,
         t.story_point,
         t.taskpriority_id,
         tp.priority_name AS priority_name,
@@ -159,7 +171,7 @@ app.get('/tasks',
         t.taskstatus_id,
         ts2.status_name AS status_name
         FROM Task t
-        LEFT JOIN User m ON t.user_id = m.user_id
+        LEFT JOIN SysUser m ON t.user_id = m.user_id
         LEFT JOIN TaskPriority tp ON t.taskpriority_id = tp.taskpriority_id
         LEFT JOIN TaskType tt ON t.tasktype_id = tt.tasktype_id
         LEFT JOIN TaskStage ts ON t.taskstage_id = ts.taskstage_id
@@ -168,8 +180,24 @@ app.get('/tasks',
         values
       );
 
+      for (let i = 0; i < response.rows.length; i++) {
+        // Retrieve task tags
+        const tagResponse = await db_pool.query(
+          `SELECT t.tasktag_id, t.tag_name
+            FROM JT_TaskTags j
+              JOIN TaskTag t ON j.tasktag_id = t.tasktag_id
+                WHERE j.task_id = $1;`,
+          [response.rows[i].task_id]
+        );
+        
+        response.rows[i].task_tags = tagResponse.rows
+
+        // Tokenize user IDs
+        response.rows[i].user_id = generateUserToken(response.rows[i].user_id);
+      }
+
       if (response.rows.length === 0) {
-        res.status(204).json(response);
+        res.status(204).json();
       } else {
         res.status(200).json(response);
       }
@@ -189,7 +217,12 @@ app.post("/tasks",
   // Data validation
   body('task_name').isString().withMessage('Task Name must be a string').notEmpty().withMessage('Task Name is required'),
   body('description').optional().isString().withMessage('Description must be a string'),
-  body('user_id').optional().isInt().withMessage('User ID must be an integer'),
+  body('user_token').optional().custom(value => {
+    if (value === null || typeof value === 'string') {
+      return true;
+    }
+    throw new Error('User token must be a string or null');
+  }),
   body('story_point').isInt().withMessage('Story Point must be an integer'),
   body('taskpriority_id').isInt().withMessage('Task Priority ID must be an integer'),
   body('tasktype_id').isInt().withMessage('Task Type ID must be an integer'),
@@ -207,7 +240,7 @@ app.post("/tasks",
       const { 
         task_name,
         description = undefined,
-        user_id = undefined,
+        user_token,
         story_point,
         taskpriority_id,
         tasktype_id,
@@ -215,10 +248,23 @@ app.post("/tasks",
         taskstatus_id
       } = req.body;
 
+      // const user_id = user_token == undefined ? undefined : decodeUserToken(user_token)?.user_id;
+      // if (!user_id && user_token != undefined) {
+      //   return res.status(400).json({ message: "User token is invalid." });
+      // }
+
+      let user_id = user_token;
+      if (user_id !== null) {
+        user_id = user_token == undefined ? undefined : decodeUserToken(user_token)?.user_id;
+        if (!user_id && user_token != undefined) {
+          return res.status(400).json({ message: "User token is invalid." });
+        }
+      }
+
       const newTask = { 
         task_name,
         description,
-        user_id: user_id == undefined ? undefined : parseInt(user_id, 10),
+        user_id: user_id,
         story_point: parseInt(story_point, 10),
         taskpriority_id: parseInt(taskpriority_id, 10),
         tasktype_id: parseInt(tasktype_id, 10),
@@ -228,7 +274,7 @@ app.post("/tasks",
 
       // Builds query and sends to database
       const { query, values } = insertQuery("Task", newTask);
-      const response = await db_pool.query(query, values);
+      const response = await db_pool.query(query + " RETURNING task_id", values);
 
       res.status(201).json(response);
     } catch (err) {
@@ -254,7 +300,12 @@ app.patch('/tasks',
   body('task_id').isInt().withMessage('Task ID must be an integer'),
   body('task_name').optional().isString().withMessage('Task Name must be a string'),
   body('description').optional().isString().withMessage('Description must be a string'),
-  body('user_id').optional().isInt().withMessage('User ID must be an integer'),
+  body('user_token').optional().custom(value => {
+    if (value === null || typeof value === 'string') {
+      return true;
+    }
+    throw new Error('User token must be a string or null');
+  }),
   body('story_point').optional().isInt().withMessage('Story Point must be an integer'),
   body('taskpriority_id').optional().isInt().withMessage('Task Priority ID must be an integer'),
   body('tasktype_id').optional().isInt().withMessage('Task Type ID must be an integer'),
@@ -273,7 +324,7 @@ app.patch('/tasks',
         task_id,
         task_name = undefined,
         description = undefined,
-        user_id = undefined,
+        user_token,
         story_point = undefined,
         taskpriority_id = undefined,
         tasktype_id = undefined,
@@ -281,11 +332,19 @@ app.patch('/tasks',
         taskstatus_id = undefined
       } = req.body;
 
+      let user_id = user_token;
+      if (user_id !== null) {
+        user_id = user_token == undefined ? undefined : decodeUserToken(user_token)?.user_id;
+        if (!user_id && user_token != undefined) {
+          return res.status(400).json({ message: "User token is invalid." });
+        }
+      }
+
       const taskToUpdate = { 
         task_id: parseInt(task_id, 10),
         task_name,
         description,
-        user_id: user_id == undefined ? undefined : parseInt(user_id, 10),
+        user_id: user_id,
         story_point: story_point == undefined ? undefined : parseInt(story_point, 10),
         taskpriority_id: taskpriority_id == undefined ? undefined : parseInt(taskpriority_id, 10),
         tasktype_id: tasktype_id == undefined ? undefined : parseInt(tasktype_id, 10),
@@ -323,12 +382,17 @@ Query sent in fetch request:
   }
 - This will search for and delete the tasks with task_id 5 and a task_name of "Delete Query"
 */
-app.delete('/tasks/',
+app.delete('/tasks',
   // Data validation
   query('task_id').optional().isInt().withMessage('Task ID must be an integer'),
   query('task_name').optional().isString().withMessage('Task Name must be a string'),
   query('description').optional().isString().withMessage('Description must be a string'),
-  query('user_id').optional().isInt().withMessage('User ID must be an integer'),
+  query('user_token').optional().custom(value => {
+    if (value === null || typeof value === 'string') {
+      return true;
+    }
+    throw new Error('User token must be a string or null');
+  }),
   query('story_point').optional().isInt().withMessage('Story Point must be an integer'),
   query('taskpriority_id').optional().isInt().withMessage('Task Priority ID must be an integer'),
   query('tasktype_id').optional().isInt().withMessage('Task Type ID must be an integer'),
@@ -346,7 +410,7 @@ app.delete('/tasks/',
         task_id = undefined,
         task_name = undefined,
         description = undefined,
-        user_id = undefined,
+        user_token,
         story_point = undefined,
         taskpriority_id = undefined,
         tasktype_id = undefined,
@@ -354,11 +418,19 @@ app.delete('/tasks/',
         taskstatus_id = undefined
       } = req.query;
 
+      let user_id = user_token == "null" ? null : user_token;
+      if (user_id !== null) {
+        user_id = user_token == undefined ? undefined : decodeUserToken(user_token)?.user_id;
+        if (!user_id && user_token != undefined) {
+          return res.status(400).json({ message: "User token is invalid." });
+        }
+      }
+
       const taskToDelete = { 
         task_id: task_id == undefined ? undefined : parseInt(task_id, 10),
         task_name,
         description,
-        user_id: user_id == undefined ? undefined : parseInt(user_id, 10),
+        user_id: user_id,
         story_point: story_point == undefined ? undefined : parseInt(story_point, 10),
         taskpriority_id: taskpriority_id == undefined ? undefined : parseInt(taskpriority_id, 10),
         tasktype_id: tasktype_id == undefined ? undefined : parseInt(tasktype_id, 10),
@@ -470,6 +542,13 @@ app.get('/tasks/tags',
       } else {
         res.status(200).json(response);
       }
+    } catch (err) {
+      console.error(err.message);
+      res.status(500).json(err.message);        
+    };
+  }
+);
+
     } catch (err) {
       console.error(err.message);
       res.status(500).json(err.message);        

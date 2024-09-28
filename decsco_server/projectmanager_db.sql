@@ -263,3 +263,10 @@ INSERT INTO Role(role_name)
     VALUES
         ('Team Member'),
         ('Admin');
+
+-- Task History status
+INSERT INTO HistoryEntryStatus(status_name)
+    VALUES
+        ('Created'),
+        ('Modified'),
+        ('Completed');

@@ -549,9 +549,39 @@ app.get('/tasks/tags',
   }
 );
 
+/*
+  Deletes all tags of task
+*/
+app.delete('/tasks/tags',
+  // Data validation
+  query('task_id').isInt().withMessage('Task ID must be an integer'),
+  async(req, res) => {
+    // Responds with validation error messages
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    // Attempts to send SQL query to database
+    try {
+      const { 
+        task_id,
+      } = req.query;
+
+      const tagsToDelete = { 
+        task_id: parseInt(task_id, 10),
+      };
+
+      // Builds query and sends to database
+      const { query, values } = deleteQuery("JT_TaskTags", tagsToDelete);
+      console.log(query)
+      console.log(task_id)
+      console.log(values)
+      const response = await db_pool.query(query, values);
+
+      res.status(204).json(response);
     } catch (err) {
       console.error(err.message);
-      res.status(500).json(err.message);        
+      res.status(500).json(err.message);
     };
   }
 );

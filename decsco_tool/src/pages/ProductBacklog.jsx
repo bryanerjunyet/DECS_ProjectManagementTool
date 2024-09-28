@@ -61,6 +61,7 @@ const ProductBacklog = () => {
       if (!response.ok) {
         throw new Error(response.message);
       }
+      
       // Retrieve task ID of newly added task
       let returnData = await response.json();
       
@@ -77,6 +78,24 @@ const ProductBacklog = () => {
         if (!tagResponse.ok) {
           throw new Error(tagResponse.message);
         }
+      }
+
+      // Logs task creation in task history
+      const histEntry = {
+        task_id: returnData.rows[0].task_id,
+        description: "Task created",
+        user_token: localStorage.getItem('user_token'),
+        status_id: 1  // HARD-CODED
+      }
+      const entryResponse = await fetch(`http://localhost:3001/tasks/history?task_id=${returnData.rows[0].task_id}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(histEntry)
+      });
+      if (!entryResponse.ok) {
+        throw new Error(entryResponse.message);
       }
 
 

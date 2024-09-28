@@ -191,7 +191,6 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose }) => {
   // Handle the form submission and save task
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log(editedTask);
     onSave({ ...editedTask,
       id: Date.now(),
       taskpriority_id: parseInt(editedTask.taskpriority_id, 10),

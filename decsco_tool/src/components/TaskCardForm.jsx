@@ -8,7 +8,7 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
     task_name: '',
     task_tags: [],
     description: '',
-    user_token: null,
+    user_token: '',
     user_name: '',
     taskpriority_id: '1',
     story_point: '1',
@@ -179,6 +179,7 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
     e.preventDefault();
     onSubmit({ ...task,
       id: Date.now(),
+      user_token: task.user_token === '' ? null : task.user_token,
       taskpriority_id: parseInt(task.taskpriority_id, 10),
       story_point: parseInt(task.story_point, 10),
       tasktype_id: parseInt(task.tasktype_id, 10),
@@ -187,33 +188,6 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
       task_tags: task.task_tags.map(tag => parseInt(tag, 10))
     });
   };
-
-  // Render the task based on the state of the data fetching process
-  const renderTask = () => {
-    if (loading) {
-      return <p>Loading tasks...</p>;
-    }
-
-    if (error) {
-      return <p className="error-message">{error}</p>;
-    }
-
-    if (task.length === 0) {
-      return <p>No tasks found. Add a new task to get started!</p>;
-    }
-
-    return task.map((task) => (
-      <TaskCard key={task.id} task={task} onEdit={handleEdit} 
-        priority={task.priority}
-        stage={task.stage}
-        assignee={task.assignee}
-        storyPoints={task.storyPoints}
-        tags={task.tag}
-        status={task.status}
-        description={task.description}/>
-    )); // Render the TaskCard component for each task
-  };
-
 
   return (
     <div className="task-card-form-overlay">
@@ -266,7 +240,7 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
             onChange={handleUserChange}
             className={`person-${task.user_name.toLowerCase()}`}
           >
-            <option value={null}>None</option>
+            <option value={""}>None</option>
             {availableUsers.map(user => (
               <option key={user.user_id} value={user.user_id}>{user.user_name}</option>
             ))}

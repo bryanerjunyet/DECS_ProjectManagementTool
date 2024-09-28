@@ -7,9 +7,21 @@ const db_pool = require("./database");
 const {generateUserToken, decodeUserToken, compareUserTokens} = require('./auth');
 
 /*
+Converts default ISO strings to UTC+8 timezone
+*/
+function convertToUTC8(isoString) {
+    const date = new Date(isoString);
+
+    // Convert to UTC+8 by adding 8 hours in milliseconds
+    const convertedDate = new Date(date.getTime() + (8 * 60 * 60 * 1000));
+
+    return convertedDate.toISOString();
+}
+/*
 Adds a new task history entry for a specific task
 - Also assigns the task entry to the task when created
 - datetime must be in ISO 8601 format (YYYY-MM-DDTHH:MM:SSZ) with both date and time
+- Default datetime follows UTC+8 timezone
 */
 router.post("/tasks/history",
     // Input validation
@@ -66,7 +78,7 @@ router.post("/tasks/history",
             const histEntry = { 
                 description,
                 user_id: user_id,
-                histentry_date: datetime === undefined ? new Date().toISOString() : datetime,
+                histentry_date: datetime === undefined ? convertToUTC8(new Date().toISOString()) : datetime,
                 histentrystatus_id: parseInt(status_id, 10)
             };
 

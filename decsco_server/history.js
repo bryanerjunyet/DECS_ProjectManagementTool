@@ -95,4 +95,59 @@ router.post("/tasks/history",
     }
 );
 
+/*
+Gets all history entries of a task
+*/
+router.get('/tasks/history',
+  // Input validation
+  query('task_id').isInt().withMessage('Task ID must be an integer'),
+  async(req, res) => {
+    // Responds with validation error messages
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    // Attempts to send SQL query to database
+    try {
+      const { 
+        task_id
+      } = req.query;
+
+      const taskToSearch = { 
+        task_id
+      };
+
+      // Retrieves full task history details
+      const response = await db_pool.query(
+        `SELECT 
+            h.task_id, 
+            he.histentry_id, 
+            he.description, 
+            he.user_id, 
+            he.histentry_date, 
+            hes.status_name
+        FROM JT_TaskHistory h
+            JOIN HistoryEntry he ON h.histentry_id = he.histentry_id
+            JOIN HistoryEntryStatus hes ON he.histentrystatus_id = hes.histentrystatus_id
+        WHERE h.task_id = $1`,
+        [taskToSearch.task_id]
+      );
+
+      for (let i = 0; i < response.rows.length; i++) {
+        // Tokenize user IDs
+        response.rows[i].user_id = generateUserToken(response.rows[i].user_id);
+      }
+
+      if (response.rows.length === 0) {
+        res.status(204).json();
+      } else {
+        res.status(200).json(response);
+      }
+    } catch (err) {
+      console.error(err.message);
+      res.status(500).json(err.message);        
+    };
+  }
+);
+
 module.exports = router;

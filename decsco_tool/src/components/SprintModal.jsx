@@ -18,7 +18,7 @@ const SprintModal = ({ sprint, onSave, onClose, isEditing = false }) => {
     }
   }, [isEditing, sprint]);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const updatedSprint = {
       ...(isEditing ? sprint : { id: Date.now().toString() }),
       name: sprintName,
@@ -61,8 +61,18 @@ const SprintModal = ({ sprint, onSave, onClose, isEditing = false }) => {
         }),
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to create sprint');
+        if (!response.ok) {
+          throw new Error('Failed to create sprint');
+      }
+
+        const newSprint = await response.json();
+        onSave(newSprint);
+        onClose();
+        navigate(`/sprint/${newSprint.id}/backlog`);
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    // display an error message to the user
     }
   };
 

@@ -51,6 +51,32 @@ In **Sprint 1**, our focus is on developing the **Product Backlog Page**. This c
 
 This is the foundational feature of our tool, marking the first step toward building a robust project management platform.
 
+## Sprint 2 Goal 1: Sprint Backlog Page
+In **Sprint 2**, one of our focus is on developing the **Sprint Backlog Page**. This crucial feature empowers users to:
+- **Create, View, Save, Edit and Delete sprints** with ease.
+- **Manually start and end sprints** for better control over workflow and coordination of resources.
+- Display the sprint backlog and product backlog **side-by-side** configuration and enable **drag and drop** task cards from product backlog to sprint backlog, vice versa, enhancing efficient task allocation and sprint organization.
+- Display sprints information in a **list layout**, providing a clear and structured format and also enhancing accessibility for user.
+- Display as a **default landing page**, optimizing user navigation and facilitating immediate access to essential project details.
+
+This is also the foundational feature of our tool, marking the second step towards building a robust project management platform.
+
+## Sprint 2 Goal 2: Kanban Board Page
+Furthermore, in **Sprint 2** our concentrate also on developing a comprehensive **Kanban Board Page**. This serve as a visual representation of the tasks workflow through:
+- Three stages in total to enable real-time tracking of task, **TO-DO**, **IN PROGRESS** and **DONE**.
+- **Drag and drop** functionality when managing task progress within different stages.
+
+This is a critical feature of our tool, establishing a solid base for the continued expansion and enhancement of our project management platform.
+
+## Sprint 2 Goal 3: Login Page
+In addition, in **Sprint 2** our initiative will also be developing a secure and user-friendly **Login Page**. This serve as a robust access control for our platform by:
+- Require user to key in their **username** and **password**.
+- Provide **security questions** as an altenative method for user who accidentally forgot their user details.
+
+## Sprint 2 Goal 4: Product Backlog Page Refinement
+Lastly, in **Sprint 2**, our focus will encompass the **refinement of Product Backlog Page** while concurrently advancing the initiatives and tasks that was transitioned from the preceding sprint.
+- **Refactor the existing codebase** to conform to the React framework, with the aim of optimizing the development workflow and ensuring    long-term scalability.
+
 ## How to Run the Project
 
 ### 1. Install Dependencies
@@ -73,9 +99,9 @@ The development server will start, and you can access the application in your br
 ## Key Features
 The DECS Project Management Tool will include the following main features:
 
-- **Product Backlog Management  [COMPLETION: 80%]**
+- **Product Backlog Management  [COMPLETION: 100%]**
   - Task creation, editing, deletion, and prioritization with tags and filters.
-- **Sprint Board                [COMPLETION: 0%]**
+- **Sprint Board                [COMPLETION: 60%]**
   - Management of sprint planning, sprint names, dates, and Kanban board integration.
 - **Team Board                  [COMPLETION: 0%]**
   - Team management, including task assignments and team effort monitoring.
@@ -95,3 +121,6 @@ This project is built using the PERN stack, which consists of:
 
 ## Contact Information
 For any further queries or support, please reach out to any of the DECS Co. members through their respective emails listed above.
+
+
+

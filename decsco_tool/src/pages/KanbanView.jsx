@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
+import axios from 'axios';
 import TaskCardView from '../components/TaskCardView';
 import SprintTaskDetails from '../components/SprintTaskDetails';
 import './KanbanView.css';
@@ -29,15 +30,28 @@ const KanbanView = () => {
     }
   };
 
-  const fetchSprint = () => {
-    const storedSprints = JSON.parse(localStorage.getItem('sprints')) || [];
-    const foundSprint = storedSprints.find(s => s.id === sprintId);
-    if (foundSprint) {
-      setSprint(foundSprint);
-      setSprintStatus(foundSprint.status || 'Not Started');
-      initializeTasks(foundSprint.tasks);
+  const fetchSprint = async () => {
+    try {
+      const response = await axios.get(`http://localhost:3001/sprints`, {
+        params: {
+          sprint_id: sprintId
+        }
+      });
+      const foundSprint = response.data[0];
+      if (foundSprint) {
+        setSprint(foundSprint);
+        setSprintStatus(foundSprint.status || 'Not Started');
+        initializeTasks(foundSprint.tasks);
+      }
+    } catch (error) {
+      console.error('Error fetching sprint: ', error);
     }
   };
+
+    // use for local storage
+    /* const storedSprints = JSON.parse(localStorage.getItem('sprints')) || [];  
+     const foundSprint = storedSprints.find(s => s.id === sprintId); */
+    
 
   const initializeTasks = (sprintTasks) => {
     const initialTasks = {
@@ -103,7 +117,13 @@ const KanbanView = () => {
     }
   };
 
-  const updateTaskStatus = (taskId, newStatus, updatedTasks) => {
+  const updateTaskStatus = async (taskId, newStatus, updatedTasks) => {
+    try {
+      await axios.patch(`http://localhost:3001/tasks`, {
+        task_id: taskId,
+        task_status: newStatus
+      });
+
     const storedSprints = JSON.parse(localStorage.getItem('sprints')) || [];
     const updatedSprints = storedSprints.map(s => {
       if (s.id === sprintId) {
@@ -115,6 +135,9 @@ const KanbanView = () => {
       return s;
     });
     localStorage.setItem('sprints', JSON.stringify(updatedSprints));
+    } catch (error) {
+      console.error('Error updating task status: ', error);
+    }
   };
 
   const handleStartSprint = () => {

@@ -10,20 +10,69 @@ const SprintDetails = ({ sprint, onClose, onUpdate }) => {
   const [currentSprint, setCurrentSprint] = useState(sprint);
   const [selectedTask, setSelectedTask] = useState(null);
 
+  useEffect(() => {
+    // Fetch sprint data when component mounts
+    const fetchSprint = async () => {
+      const response = await fetch(`/api/sprints?sprint_id=${sprint_id}`);
+      const data = await response.json();
+      setCurrentSprint(data);
+    };
+
+    fetchSprint();}, [sprint_id]);
+
+  useEffect(() => {
+    // Fetch sprint data when component mounts
+    const fetchSprint = async () => {
+      const response = await fetch(`/api/sprints?sprint_id=${sprint_id}`);
+      const data = await response.json();
+      setCurrentSprint(data);
+    };
+
+    fetchSprint();}, [sprint_id]);
+
   const handleEditClick = () => {
     setIsEditing(true);
   };
 
-  const handleSave = (updatedSprint) => {
-    setCurrentSprint(updatedSprint);
-    onUpdate(updatedSprint);
+  const handleSave = async (updatedSprint) => {
+    try{
+      const response = await fetch(`/api/sprints`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          sprint_id: updatedSprint.id,
+          start_date: updatedSprint.startDate,
+          end_date: updatedSprint.endDate,
+          status_id: updatedSprint.status,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to update sprint');
+    }
+    const data = await response.json();
+
+    // Update the current sprint state with the updated data
+    setCurrentSprint(data);
+
+    // Call the parent component's onUpdate method to update the sprint list
+    onUpdate(data);
+
+    // Close the modal
     setIsEditing(false);
-  };
+  } catch (error) {
+    console.error('Error updating sprint:', error);
+  }
+};
 
   const handleCancel = () => {
     setIsEditing(false);
   };
-
+  if (!currentSprint) {
+    return <div>Loading...</div>;
+  }
   const isSprintEditable = currentSprint.status !== 'Active' && currentSprint.status !== 'Completed';
 
   const handleTaskClick = (task) => {

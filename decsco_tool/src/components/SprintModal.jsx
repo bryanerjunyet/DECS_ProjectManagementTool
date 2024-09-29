@@ -18,7 +18,7 @@ const SprintModal = ({ sprint, onSave, onClose, isEditing = false }) => {
     }
   }, [isEditing, sprint]);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const updatedSprint = {
       ...(isEditing ? sprint : { id: Date.now().toString() }),
       name: sprintName,
@@ -28,11 +28,51 @@ const SprintModal = ({ sprint, onSave, onClose, isEditing = false }) => {
       tasks: isEditing ? sprint.tasks : []
     };
 
-    onSave(updatedSprint);
-    onClose();
+    try {
+      if (isEditing) {
+        const response = await fetch(`/api/sprints`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            sprint_id: updatedSprint.id,
+            start_date: updatedSprint.startDate,
+            end_date: updatedSprint.endDate,
+            status_id: updatedSprint.status,
+          }),
+        });
+    
+        if (!response.ok) { 
+          throw new Error('Failed to update sprint');
+        }
 
-    if (!isEditing) {
-      navigate(`/sprint/${updatedSprint.id}/backlog`);
+        onSave(updatedSprint);
+        onClose();
+      } else {
+        const response = await fetch(`/api/sprints`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            start_date: updatedSprint.startDate,
+            end_date: updatedSprint.endDate,
+        }),
+      });
+
+        if (!response.ok) {
+          throw new Error('Failed to create sprint');
+      }
+
+        const newSprint = await response.json();
+        onSave(newSprint);
+        onClose();
+        navigate(`/sprint/${newSprint.id}/backlog`);
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    // display an error message to the user
     }
   };
 

@@ -137,10 +137,12 @@ router.get('/tasks/history',
             he.description, 
             he.user_id, 
             he.histentry_date, 
-            hes.status_name
+            hes.status_name,
+            su.user_name
         FROM JT_TaskHistory h
             JOIN HistoryEntry he ON h.histentry_id = he.histentry_id
             JOIN HistoryEntryStatus hes ON he.histentrystatus_id = hes.histentrystatus_id
+            JOIN SysUser su ON he.user_id = su.user_id 
         WHERE h.task_id = $1`,
         [taskToSearch.task_id]
       );

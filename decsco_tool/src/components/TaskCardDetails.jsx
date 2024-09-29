@@ -195,19 +195,19 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly }) => {
     });
   };
 
-  useEffect(() => {
-    const applyDynamicClasses = (elementId, valueProperty, classPrefix) => {
-      const element = document.getElementById(elementId);
-      if (element) {
-        element.className = '';
-        element.classList.add(`${classPrefix}-${editedTask[valueProperty].toLowerCase().replace(' ', '')}`);
-      }
-    };
+  // useEffect(() => {
+  //   const applyDynamicClasses = (elementId, valueProperty, classPrefix) => {
+  //     const element = document.getElementById(elementId);
+  //     if (element) {
+  //       element.className = '';
+  //       element.classList.add(`${classPrefix}-${editedTask[valueProperty].toLowerCase().replace(' ', '')}`);
+  //     }
+  //   };
 
-    applyDynamicClasses('priority', 'priority', 'priority');
-    applyDynamicClasses('taskStatus', 'taskStatus', 'status');
-    applyDynamicClasses('personInCharge', 'personInCharge', 'person');
-  }, [editedTask]);
+  //   applyDynamicClasses('priority', 'priority', 'priority');
+  //   applyDynamicClasses('taskStatus', 'taskStatus', 'status');
+  //   applyDynamicClasses('personInCharge', 'personInCharge', 'person');
+  // }, [editedTask]);
 
   return (
     <div className="task-card-details-overlay">
@@ -408,7 +408,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly }) => {
       </div>
       {showHistory && (
         <TaskHistory
-          history={editedTask.history || []}
+          task_id={ task.task_id }
           onClose={() => setShowHistory(false)}
         />
       )}

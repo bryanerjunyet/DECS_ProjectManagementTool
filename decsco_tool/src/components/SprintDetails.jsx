@@ -6,18 +6,9 @@ import TaskCardDetails from './TaskCardDetails';
 import './SprintDetails.css';
 
 const SprintDetails = ({ sprint, onClose, onUpdate }) => {
-  const {sprint_id} = useParams();
   const [isEditing, setIsEditing] = useState(false);
   const [currentSprint, setCurrentSprint] = useState(sprint);
   const [selectedTask, setSelectedTask] = useState(null);
-
-  useEffect(() => {
-    // Fetch sprint data when component mounts
-    const fetchSprint = async () => {
-      const response = await fetch(`/api/sprints/${sprint_id}`);
-      const data = await response.json();
-      setCurrentSprint(data);
-    };
 
   const handleEditClick = () => {
     setIsEditing(true);

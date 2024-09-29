@@ -3,6 +3,7 @@ import TaskCardView from '../components/TaskCardView';
 import TaskCardForm from '../components/TaskCardForm';
 import TaskCardDetails from '../components/TaskCardDetails';
 import FilterSortControls from '../components/FilterSortControls';
+import {compareTokens} from '../helper/helper';
 import './ProductBacklog.css';
 
 const ProductBacklog = () => {
@@ -124,6 +125,27 @@ const ProductBacklog = () => {
   //!!!
   const saveTaskDetails = async (updatedTask) => {
     try {
+      // Retrieving old task details for history log comparison
+      const oldResponse = await fetch(`http://localhost:3001/tasks?task_id=${updatedTask.task_id}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+      if (!oldResponse.ok) {
+        throw new Error(oldResponse.message);
+      }
+
+      const oldTagRes = await fetch(`http://localhost:3001/tasks/tags?task_id=${updatedTask.task_id}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+      if (!oldTagRes.ok) {
+        throw new Error(oldTagRes.message);
+      }
+
       const response = await fetch(`http://localhost:3001/tasks`, {
         method: 'PATCH',
         headers: {
@@ -133,6 +155,94 @@ const ProductBacklog = () => {
       });
       if (!response.ok) {
         throw new Error(response.message);
+      }
+
+      // Retrieving old task data from fetch requests
+      const oldData = await oldResponse.json();
+      const oldTask = oldData.rows[0];
+
+      let oldTags = [];
+      if (oldTagRes.status == 200) {
+        const oldTagData = await oldTagRes.json();
+        oldTags = oldTagData.rows;
+
+      }
+
+      // Function for identifying changed attributes
+      const findChange = async (obj1, obj2, namingScheme = {}) => {
+        const changedAttributes = [];
+
+        for (const key in obj1) {
+          // Checks if user ID is changed
+          if (key === "user_token") {
+            const matchedIDs = await compareTokens(obj1["user_token"], obj2["user_id"]);
+            if (!matchedIDs) {
+              changedAttributes.push(namingScheme[key]);
+            }
+            continue; 
+          }
+    
+          // For all other attributes, checks if attributes are changed
+          if (namingScheme[key] && obj1[key] !== obj2[key]) {
+            changedAttributes.push(namingScheme[key]);
+          }
+        }
+        return changedAttributes;
+      };
+
+      const names = {
+        task_name: "name",
+        description: "description",
+        user_token: "person-in-charge",
+        story_point: "story point",
+        taskpriority_id: "priority",
+        tasktype_id: "type",
+        taskstage_id: "stage",
+        taskstatus_id: "status"
+      }
+
+      const changes = await findChange(updatedTask, oldTask, names);
+
+      // Checks for changed tags
+      let counter = 0;
+      for (const tag of oldTags) {
+        if (!updatedTask.task_tags.includes(tag.tasktag_id)) {
+          counter++;
+        }
+      }
+      if (oldTags.length < updatedTask.task_tags.length) {
+        counter += updatedTask.task_tags.length - oldTags.length
+      }
+      if (counter > 0) {
+        changes.push(`${counter} tag${counter > 1 ? 's' : ''}`);
+      }
+
+      // Logs changes in task history
+      let entryDesc = ""
+      if (changes.length > 0) {
+        if (changes.length === 1) {
+          entryDesc = `Changed ${changes[0]}`;
+        } else {
+            const last = changes.pop();
+            entryDesc = `Changed ${changes.join(', ')} and ${last}`;
+        }
+
+        const histEntry = {
+          task_id: updatedTask.task_id,
+          description: entryDesc,
+          user_token: localStorage.getItem('user_token'),
+          status_id: 2  // HARD-CODED
+        }
+        const entryResponse = await fetch(`http://localhost:3001/tasks/history?task_id=${updatedTask.task_id}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(histEntry)
+        });
+        if (!entryResponse.ok) {
+          throw new Error(entryResponse.message);
+        }
       }
 
       // Remove old tags

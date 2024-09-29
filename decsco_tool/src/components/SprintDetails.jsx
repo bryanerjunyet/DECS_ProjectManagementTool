@@ -2,12 +2,24 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import TaskCardView from './TaskCardView';
 import SprintModal from './SprintModal';
+import TaskCardDetails from './TaskCardDetails';
 import './SprintDetails.css';
 
 const SprintDetails = ({ onClose, onUpdate }) => {
   const {sprint_id} = useParams();
   const [isEditing, setIsEditing] = useState(false);
   const [currentSprint, setCurrentSprint] = useState(sprint);
+  const [selectedTask, setSelectedTask] = useState(null);
+
+  useEffect(() => {
+    // Fetch sprint data when component mounts
+    const fetchSprint = async () => {
+      const response = await fetch(`/api/sprints?sprint_id=${sprint_id}`);
+      const data = await response.json();
+      setCurrentSprint(data);
+    };
+
+    fetchSprint();}, [sprint_id]);
 
   useEffect(() => {
     // Fetch sprint data when component mounts
@@ -59,10 +71,28 @@ const SprintDetails = ({ onClose, onUpdate }) => {
   const handleCancel = () => {
     setIsEditing(false);
   };
-
   if (!currentSprint) {
     return <div>Loading...</div>;
   }
+  const isSprintEditable = currentSprint.status !== 'Active' && currentSprint.status !== 'Completed';
+
+  const handleTaskClick = (task) => {
+    setSelectedTask(task);
+  };
+
+  const handleTaskClose = () => {
+    setSelectedTask(null);
+  };
+
+  const handleTaskSave = (updatedTask) => {
+    const updatedTasks = currentSprint.tasks.map(task => 
+      task.id === updatedTask.id ? updatedTask : task
+    );
+    const updatedSprint = { ...currentSprint, tasks: updatedTasks };
+    setCurrentSprint(updatedSprint);
+    onUpdate(updatedSprint);
+    setSelectedTask(null);
+  };
 
   return (
     <div className="modal-overlay">
@@ -71,26 +101,40 @@ const SprintDetails = ({ onClose, onUpdate }) => {
         <p>Start Date: {currentSprint.startDate}</p>
         <p>End Date: {currentSprint.endDate}</p>
         <p>Status: {currentSprint.status}</p>
-        <button className="edit-sprint-button" onClick={handleEditClick}>Edit Sprint</button>
+        {isSprintEditable && (
+          <button className="edit-sprint-button" onClick={handleEditClick}>Edit Sprint</button>
+        )}
         <h3 className="tasks-heading">Tasks</h3>
         <div className="task-grid">
           {currentSprint.tasks && currentSprint.tasks.map(task => (
-            <TaskCardView key={task.id} task={task} />
+            <div key={task.id} onClick={() => handleTaskClick(task)}>
+              <TaskCardView task={task} />
+            </div>
           ))}
         </div>
         <div className="modal-actions">
-          <Link to={`/sprint/${currentSprint.id}/backlog`} className="edit-sprint-link">
-            Edit Backlog
-          </Link>
+          {isSprintEditable && (
+            <Link to={`/sprint/${currentSprint.id}/backlog`} className="edit-sprint-link">
+              Edit Backlog
+            </Link>
+          )}
           <button onClick={onClose}>Close</button>
         </div>
       </div>
-      {isEditing && (
+      {isEditing && isSprintEditable && (
         <SprintModal
           sprint={currentSprint}
           onSave={handleSave}
           onClose={handleCancel}
           isEditing={true}
+        />
+      )}
+      {selectedTask && (
+        <TaskCardDetails
+          task={selectedTask}
+          onSave={handleTaskSave}
+          onClose={handleTaskClose}
+          readOnly={true}
         />
       )}
     </div>

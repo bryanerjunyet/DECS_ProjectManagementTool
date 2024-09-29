@@ -4,10 +4,9 @@ import 'choices.js/public/assets/styles/choices.min.css';
 import './TaskCardDetails.css';
 import TaskHistory from './TaskHistory';
 
-const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, currentUser }) => {
+const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly }) => {
   const [editedTask, setEditedTask] = useState(task);
   const [showHistory, setShowHistory] = useState(false);
-  const tagsRef = useRef(null);
 
   const tagsRef = useRef(null); // Reference for the tags select element
 
@@ -129,15 +128,6 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, currentUse
     setEditedTask(task);
 
     if (tagsRef.current && !readOnly) {
-      const allTags = [
-        { value: 'Frontend', label: 'FRONTEND' },
-        { value: 'UI/UX', label: 'UI/UX' },
-        { value: 'Backend', label: 'BACKEND' },
-        { value: 'Database', label: 'DATABASE' },
-        { value: 'Testing', label: 'TESTING' },
-        { value: 'API', label: 'API' },
-      ];
-
       const choices = new Choices(tagsRef.current, {
         removeItemButton: true,
         duplicateItemsAllowed: false,
@@ -166,7 +156,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, currentUse
         choices.destroy();
       };
     }
-  }, [task, availableTags]);
+  }, [task, availableTags, readOnly]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -244,17 +234,21 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, currentUse
 
           <div className="form-field">
             <label htmlFor="tags">Tags:</label>
-            <select
-              id="tags"
-              name="tags"
-              ref={tagsRef}
-              className="choices-multiple"
-              multiple={true} // Set this to true to allow multiple selections
-            >
-              {availableTags.map(tag => (
-                <option key={tag.tasktag_id} value={tag.tasktag_id}>{tag.tag_name}</option>
-              ))}
-            </select>
+            {readOnly ? (
+              <div>{editedTask.task_tags.join(', ')}</div>
+            ) : (
+              <select
+                id="tags"
+                name="tags"
+                ref={tagsRef}
+                className="choices-multiple"
+                multiple={true} // Set this to true to allow multiple selections
+              >
+                {availableTags.map(tag => (
+                  <option key={tag.tasktag_id} value={tag.tasktag_id}>{tag.tag_name}</option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div className="form-field">
@@ -270,105 +264,145 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, currentUse
 
           <div className="form-field">
             <label htmlFor="personInCharge">Person in Charge:</label>
-            <select
-              id="personInCharge"
-              name="user_token"
-              value={editedTask.user_token}
-              onChange={handleUserChange}
-              className={`person-${editedTask.user_name ? editedTask.user_name.toLowerCase() : 'none'}`}
-            >
-              <option value={null}>None</option>
-              {availableUsers.map(user => (
-                <option key={user.user_id} value={user.user_id}>{user.user_name}</option>
-              ))}
-            </select>
+            {readOnly ? (
+              <div id="personInCharge" className={`person-${editedTask.user_name ? editedTask.user_name.toLowerCase() : 'none'}`}>
+                {editedTask.user_name}
+              </div>
+            ) : (
+              <select
+                id="personInCharge"
+                name="user_token"
+                value={editedTask.user_token}
+                onChange={handleUserChange}
+                className={`person-${editedTask.user_name ? editedTask.user_name.toLowerCase() : 'none'}`}
+              >
+                <option value={null}>None</option>
+                {availableUsers.map(user => (
+                  <option key={user.user_id} value={user.user_id}>{user.user_name}</option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div className="form-field">
             <label htmlFor="priority">Priority:</label>
-            <select
-              id="priority"
-              name="taskpriority_id"
-              value={editedTask.taskpriority_id}
-              onChange={handleChange}
-              className={`priority-${editedTask.taskpriority_id}`}
-            >
-              {availablePriorities.map(priority => (
-                <option key={priority.taskpriority_id} value={priority.taskpriority_id}>{priority.priority_name}</option>
-              ))}
-            </select>
+            {readOnly ? (
+              <div id="priority" className={`priority-${editedTask.taskpriority_id}`}>
+                {editedTask.priority_name}
+              </div>
+            ) : (
+              <select
+                id="priority"
+                name="taskpriority_id"
+                value={editedTask.taskpriority_id}
+                onChange={handleChange}
+                className={`priority-${editedTask.taskpriority_id}`}
+              >
+                {availablePriorities.map(priority => (
+                  <option key={priority.taskpriority_id} value={priority.taskpriority_id}>{priority.priority_name}</option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div className="form-field">
             <label htmlFor="storyPoint">Story Point:</label>
-            <input
-              type="range"
-              id="storyPoint"
-              name="story_point"
-              min="1"
-              max="10"
-              value={editedTask.story_point}
-              onChange={handleChange}
-              className="slider"
-            />
-            <div className="slider-labels">
-              {[...Array(10)].map((_, i) => (
-                <span key={i}>{i + 1}</span>
-              ))}
-            </div>
+            {readOnly ? (
+              <div>{editedTask.story_point}</div>
+            ) : (
+              <>
+                <input
+                  type="range"
+                  id="storyPoint"
+                  name="story_point"
+                  min="1"
+                  max="10"
+                  value={editedTask.story_point}
+                  onChange={handleChange}
+                  className="slider"
+                />
+                <div className="slider-labels">
+                  {[...Array(10)].map((_, i) => (
+                    <span key={i}>{i + 1}</span>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           <div className="form-field">
             <label>Type of Task:</label>
-            <div className="type-of-task">
-              {availableTypes.map((type) => (
-                <label key={type.tasktype_id}>
-                  <input
-                    type="radio"
-                    name="tasktype_id"
-                    value={type.tasktype_id}
-                    checked={editedTask.tasktype_id === type.tasktype_id.toString()}
-                    onChange={handleChange}
-                  />{' '}
-                  {type.type_name}
-                </label>
-              ))}
-            </div>
+            {readOnly ? (
+              <div>{editedTask.type_name}</div>
+            ) : (
+              <div className="type-of-task">
+                {availableTypes.map((type) => (
+                  <label key={type.tasktype_id}>
+                    <input
+                      type="radio"
+                      name="tasktype_id"
+                      value={type.tasktype_id}
+                      checked={editedTask.tasktype_id === type.tasktype_id.toString()}
+                      onChange={handleChange}
+                    />{' '}
+                    {type.type_name}
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="form-field">
             <label htmlFor="stageOfTask">Stage of Task:</label>
-            <select
-              id="stageOfTask"
-              name="taskstage_id"
-              value={editedTask.taskstage_id}
-              onChange={handleChange}
-              className={`stage-${editedTask.taskstage_id}`}
-            >
-              {availableStages.map(stage => (
-                <option key={stage.taskstage_id} value={stage.taskstage_id}>{stage.stage_name}</option>
-              ))}
-            </select>
+            {readOnly ? (
+              <div className={`stage-${editedTask.taskstage_id}`}>
+                {editedTask.stage_name}
+              </div>
+            ) : (
+              <select
+                id="stageOfTask"
+                name="taskstage_id"
+                value={editedTask.taskstage_id}
+                onChange={handleChange}
+                className={`stage-${editedTask.taskstage_id}`}
+              >
+                {availableStages.map(stage => (
+                  <option key={stage.taskstage_id} value={stage.taskstage_id}>{stage.stage_name}</option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div className="form-field">
             <label htmlFor="taskStatus">Task Status:</label>
-            <select
-              id="taskStatus"
-              name="taskstatus_id"
-              value={editedTask.taskstatus_id}
-              onChange={handleChange}
-              className={`status-${editedTask.taskstatus_id}`}
-            >
-              {availableStatuses.map(status => (
-                <option key={status.taskstatus_id} value={status.taskstatus_id}>{status.status_name}</option>
-              ))}
-            </select>
+            {readOnly ? (
+              <div id="taskStatus" className={`status-${editedTask.taskstatus_id}`}>
+                {editedTask.status_name}
+              </div>
+            ) : (
+              <select
+                id="taskStatus"
+                name="taskstatus_id"
+                value={editedTask.taskstatus_id}
+                onChange={handleChange}
+                className={`status-${editedTask.taskstatus_id}`}
+              >
+                {availableStatuses.map(status => (
+                  <option key={status.taskstatus_id} value={status.taskstatus_id}>{status.status_name}</option>
+                ))}
+              </select>
+            )}
           </div>
           <div className="form-actions">
-            <button type="submit" className="save-task">Save Task</button>
-            <button type="button" className="delete-task" onClick={() => onDelete(editedTask.task_id)}>Delete Task</button>
-            <button type="button" className="cancel" onClick={onClose}>Cancel</button>
+            {!readOnly && (
+              <>
+                <button type="submit" className="save-task">Save Task</button>
+                <button type="button" className="delete-task" onClick={() => onDelete(editedTask.task_id)}>Delete Task</button>
+              </>
+            )}
+            <button type="button" className="cancel" onClick={onClose}>
+              {readOnly ? 'Close' : 'Cancel'}
+            </button>
           </div>
         </form>
       </div>

@@ -533,9 +533,9 @@ app.get('/tasks/tags',
       const task = { 
         task_id: parseInt(task_id, 10),
       };
-
+      
       // Builds query and sends to database
-      const { query, values } = searchQuery("jt_tasktags", task);
+      const { query, filteredValues: values } = searchQuery("jt_tasktags", task);
       const response = await db_pool.query(query, values);
 
       if (response.rows.length === 0) {

@@ -1,8 +1,13 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './NavigationSidebar.css';
 
 function NavigationSidebar({ username, onLogout }) {
+  const handleLogout = () => {
+    localStorage.removeItem('user');
+    onLogout()
+  }
+
   return (
     <div className="navigation_sidebar">
       <div className="logo">
@@ -19,7 +24,7 @@ function NavigationSidebar({ username, onLogout }) {
       </nav>
       <div className="user-info">
         <p>Good day, {username}</p>
-        <button className="logout" onClick={onLogout}>Log out</button>
+        <button className="logout" onClick={handleLogout}>Log out</button>
       </div>
     </div>
   );

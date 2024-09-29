@@ -27,7 +27,6 @@ function App() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('user');
     setUser(null);
   };
 

@@ -2,9 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import Choices from 'choices.js';
 import 'choices.js/public/assets/styles/choices.min.css';
 import './TaskCardDetails.css';
+import TaskHistory from './TaskHistory';
 
-const TaskCardDetails = ({ task, onSave, onDelete, onClose }) => {
+const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, currentUser }) => {
   const [editedTask, setEditedTask] = useState(task);
+  const [showHistory, setShowHistory] = useState(false);
+  const tagsRef = useRef(null);
+
   const tagsRef = useRef(null); // Reference for the tags select element
 
   const [availableTags, setAvailableTags] = useState([]);
@@ -124,29 +128,26 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose }) => {
   useEffect(() => {
     setEditedTask(task);
 
-    if (tagsRef.current) {
-      // Define all available tags
-      // const allTags = [
-      //   { value: 'Frontend', label: 'FRONTEND' },
-      //   { value: 'UI/UX', label: 'UI/UX' },
-      //   { value: 'Backend', label: 'BACKEND' },
-      //   { value: 'Database', label: 'DATABASE' },
-      //   { value: 'Testing', label: 'TESTING' },
-      //   { value: 'API', label: 'API' },
-      // ];
+    if (tagsRef.current && !readOnly) {
+      const allTags = [
+        { value: 'Frontend', label: 'FRONTEND' },
+        { value: 'UI/UX', label: 'UI/UX' },
+        { value: 'Backend', label: 'BACKEND' },
+        { value: 'Database', label: 'DATABASE' },
+        { value: 'Testing', label: 'TESTING' },
+        { value: 'API', label: 'API' },
+      ];
 
-      // Initialize Choices.js on the select element
       const choices = new Choices(tagsRef.current, {
-        removeItemButton: true, // Allows removing tags
-        duplicateItemsAllowed: false, // No duplicate tags
-        searchEnabled: true, // Enable searching for tags
-        shouldSort: false, // Do not sort tags
-        placeholderValue: 'Select tags', // Placeholder for the dropdown
-        maxItemCount: -1, // Allow selecting unlimited tags
+        removeItemButton: true,
+        duplicateItemsAllowed: false,
+        searchEnabled: true,
+        shouldSort: false,
+        placeholderValue: 'Select tags',
+        maxItemCount: -1,
       });
 
-      // Pre-select the tags and make all available tags selectable
-      choices.clearStore(); // Clear any previous selections
+      choices.clearStore();
 
       const choicesList = availableTags.map(tag => ({
         value: tag.tasktag_id,
@@ -154,24 +155,19 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose }) => {
         selected: task.task_tags.some(tagObj => tagObj.tasktag_id === tag.tasktag_id), // Mark selected if present in task.tags
       }));
 
-      // Set choices in Choices.js (both selected and unselected)
       choices.setChoices(choicesList, 'value', 'label', false);
 
-      // Update the React state when tags change in Choices.js
       tagsRef.current.addEventListener('change', function () {
         const selectedTags = choices.getValue(true); // Get the selected tags
         setEditedTask((prevTask) => ({ ...prevTask, task_tags: selectedTags })); // Update the task's tags in state
       });
 
-
-      // Cleanup on component unmount
       return () => {
         choices.destroy();
       };
     }
   }, [task, availableTags]);
 
-  // Handle changes for other fields
   const handleChange = (e) => {
     const { name, value } = e.target;
     setEditedTask(prevTask => ({ ...prevTask, [name]: value }));
@@ -188,7 +184,6 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose }) => {
     }));
   };
 
-  // Handle the form submission and save task
   const handleSubmit = (e) => {
     e.preventDefault();
     onSave({ ...editedTask,
@@ -210,44 +205,29 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose }) => {
     });
   };
 
-  // Dynamic class changes for priority, task status, and person in charge
-  // useEffect(() => {
-  //   const prioritySelect = document.getElementById('priority');
-  //   const statusSelect = document.getElementById('taskStatus');
-  //   const personSelect = document.getElementById('personInCharge');
+  useEffect(() => {
+    const applyDynamicClasses = (elementId, valueProperty, classPrefix) => {
+      const element = document.getElementById(elementId);
+      if (element) {
+        element.className = '';
+        element.classList.add(`${classPrefix}-${editedTask[valueProperty].toLowerCase().replace(' ', '')}`);
+      }
+    };
 
-  //   // Apply class for priority based on selection
-  //   if (prioritySelect) {
-  //     prioritySelect.addEventListener('change', () => {
-  //       prioritySelect.className = ''; // Reset class
-  //       prioritySelect.classList.add(`priority-${prioritySelect.value.toLowerCase()}`);
-  //     });
-  //     prioritySelect.dispatchEvent(new Event('change')); // Trigger initial styling
-  //   }
-
-  //   // Apply class for task status based on selection
-  //   if (statusSelect) {
-  //     statusSelect.addEventListener('change', () => {
-  //       statusSelect.className = ''; // Reset class
-  //       statusSelect.classList.add(`status-${statusSelect.value.toLowerCase().replace(' ', '')}`);
-  //     });
-  //     statusSelect.dispatchEvent(new Event('change')); // Trigger initial styling
-  //   }
-
-  //   // Apply class for person in charge based on selection
-  //   if (personSelect) {
-  //     personSelect.addEventListener('change', () => {
-  //       personSelect.className = ''; // Reset class
-  //       personSelect.classList.add(`person-${personSelect.value.toLowerCase()}`);
-  //     });
-  //     personSelect.dispatchEvent(new Event('change')); // Trigger initial styling
-  //   }
-  // }, []);
+    applyDynamicClasses('priority', 'priority', 'priority');
+    applyDynamicClasses('taskStatus', 'taskStatus', 'status');
+    applyDynamicClasses('personInCharge', 'personInCharge', 'person');
+  }, [editedTask]);
 
   return (
     <div className="task-card-details-overlay">
       <div className="task-card-details">
-        <h1>Task Details</h1>
+        <div className="task-card-header">
+          <h1>
+            Task Details
+          </h1>
+          <button className="history-button" onClick={() => setShowHistory(true)}>History</button>
+        </div>
         <form onSubmit={handleSubmit}>
           <div className="form-field">
             <label htmlFor="name">Task Name:</label>
@@ -258,6 +238,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose }) => {
               value={editedTask.task_name}
               onChange={handleChange}
               required
+              readOnly={readOnly}
             />
           </div>
 
@@ -283,6 +264,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose }) => {
               name="description"
               value={editedTask.description}
               onChange={handleChange}
+              readOnly={readOnly}
             />
           </div>
 
@@ -383,7 +365,6 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose }) => {
               ))}
             </select>
           </div>
-
           <div className="form-actions">
             <button type="submit" className="save-task">Save Task</button>
             <button type="button" className="delete-task" onClick={() => onDelete(editedTask.task_id)}>Delete Task</button>
@@ -391,10 +372,14 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose }) => {
           </div>
         </form>
       </div>
+      {showHistory && (
+        <TaskHistory
+          history={editedTask.history || []}
+          onClose={() => setShowHistory(false)}
+        />
+      )}
     </div>
   );
 };
 
 export default TaskCardDetails;
-
-

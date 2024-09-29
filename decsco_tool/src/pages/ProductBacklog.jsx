@@ -6,12 +6,11 @@ import FilterSortControls from '../components/FilterSortControls';
 import {compareTokens} from '../helper/helper';
 import './ProductBacklog.css';
 
-const ProductBacklog = () => {
+const ProductBacklog = ({ currentUser }) => {
   const [tasks, setTasks] = useState([]);
   const [filteredTasks, setFilteredTasks] = useState([]);
   const [showNewTaskForm, setShowNewTaskForm] = useState(false);
   const [selectedTask, setSelectedTask] = useState(null);
-
   const [filters, setFilters] = useState({ tags: [] });
 
   useEffect(() => {
@@ -386,7 +385,6 @@ const ProductBacklog = () => {
         </button>
       </header>
 
-      {/* Filter and Sort Controls */}
       <FilterSortControls
         filters={filters}
         setFilters={setFilters}
@@ -395,7 +393,6 @@ const ProductBacklog = () => {
         handleSort={handleSort}
       />
 
-      {/* Task Board */}
       <section className="task-board">
         {filteredTasks.map((task) => (
           <TaskCardView key={task.task_id} task={task} onClick={() => openTaskDetails(task)} />
@@ -412,6 +409,7 @@ const ProductBacklog = () => {
           onSave={saveTaskDetails}
           onDelete={deleteTask}
           onClose={closeTaskDetails}
+          currentUser={currentUser}
         />
       )}
     </div>

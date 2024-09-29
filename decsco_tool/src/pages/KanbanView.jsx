@@ -117,7 +117,13 @@ const KanbanView = () => {
     }
   };
 
-  const updateTaskStatus = (taskId, newStatus, updatedTasks) => {
+  const updateTaskStatus = async (taskId, newStatus, updatedTasks) => {
+    try {
+      await axios.patch(`http://localhost:3001/tasks`, {
+        task_id: taskId,
+        task_status: newStatus
+      });
+
     const storedSprints = JSON.parse(localStorage.getItem('sprints')) || [];
     const updatedSprints = storedSprints.map(s => {
       if (s.id === sprintId) {
@@ -129,6 +135,9 @@ const KanbanView = () => {
       return s;
     });
     localStorage.setItem('sprints', JSON.stringify(updatedSprints));
+    } catch (error) {
+      console.error('Error updating task status: ', error);
+    }
   };
 
   const handleStartSprint = () => {

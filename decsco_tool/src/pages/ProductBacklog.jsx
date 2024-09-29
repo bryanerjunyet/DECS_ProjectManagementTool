@@ -6,7 +6,7 @@ import FilterSortControls from '../components/FilterSortControls';
 import {compareTokens} from '../helper/helper';
 import './ProductBacklog.css';
 
-const ProductBacklog = ({ currentUser }) => {
+const ProductBacklog = ({ }) => {
   const [tasks, setTasks] = useState([]);
   const [filteredTasks, setFilteredTasks] = useState([]);
   const [showNewTaskForm, setShowNewTaskForm] = useState(false);
@@ -409,7 +409,6 @@ const ProductBacklog = ({ currentUser }) => {
           onSave={saveTaskDetails}
           onDelete={deleteTask}
           onClose={closeTaskDetails}
-          currentUser={currentUser}
         />
       )}
     </div>

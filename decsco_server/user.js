@@ -194,12 +194,12 @@ router.post('/login',
                 password
             };
 
-            const {query, values} = searchQuery("SysUser", {user_name});
+            const {query, filteredValues: values} = searchQuery("SysUser", {user_name});
             const response = await db_pool.query(query, values);
 
             // Checks if user exists
             if (response.rows.length === 0) {
-                return res.status(400).json({ error: 'User does not exist.' });
+                return res.status(401).json({ error: 'Username is invalid.' });
             }
 
             // Checks if password is correct

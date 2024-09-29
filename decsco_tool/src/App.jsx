@@ -24,13 +24,13 @@ function App() {
 
   const handleLogin = (loggedInUser) => {
     setUser(loggedInUser);
-    localStorage.setItem('user', JSON.stringify(loggedInUser));
   };
 
   const handleLogout = () => {
     localStorage.removeItem('user');
     setUser(null);
   };
+
 
   return (
     <Router>
@@ -41,7 +41,7 @@ function App() {
             <main className="main-content">
               <Routes>
                 <Route path="/" element={<Navigate to="/sprint-board" />} />
-                <Route path="/product-backlog" element={<ProductBacklog currentUser={user} />} />
+                <Route path="/product-backlog" element={<ProductBacklog />} />
                 <Route path="/task-card-form" element={<TaskCardForm />} />
                 <Route path="/sprint-board" element={<SprintBoard />} />
                 <Route path="/sprint/:sprintId" element={<SprintDetails />} />

@@ -111,12 +111,7 @@ CREATE TABLE JT_SprintTask(
     jt_sprinttask_id SERIAL PRIMARY KEY,
     sprint_id INT NOT NULL,
     task_id INT UNIQUE NOT NULL,
-    kanbanstatus_id INT NOT NULL
-);
-
-CREATE TABLE KanbanStatus(
-    kanbanstatus_id SERIAL PRIMARY KEY,
-    status_name VARCHAR(255) UNIQUE NOT NULL
+    time_taken INT
 );
 
 /**
@@ -198,11 +193,6 @@ ALTER TABLE JT_SprintTask
         REFERENCES Task (task_id)
             ON DELETE CASCADE;
 
-ALTER TABLE JT_SprintTask
-    ADD CONSTRAINT jt_sprinttask_status_fk FOREIGN KEY (kanbanstatus_id)
-        REFERENCES KanbanStatus (kanbanstatus_id)
-            ON DELETE RESTRICT;
-
 /**
     Data insertion
 **/
@@ -250,13 +240,6 @@ INSERT INTO SprintStatus(status_name)
     VALUES
         ('Not Started'),
         ('Started'),
-        ('Completed');
-
--- Kanban status
-INSERT INTO KanbanStatus(status_name)
-    VALUES
-        ('To Do'),
-        ('In Progress'),
         ('Completed');
 
 -- User roles

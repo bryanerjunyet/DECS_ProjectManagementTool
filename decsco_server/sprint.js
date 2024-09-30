@@ -193,6 +193,40 @@ router.patch('/sprints',
       };
     }
 );
+
+/*
+Removes a specified sprint
+*/
+router.delete('/sprints',
+    // Data validation
+    query('sprint_id').isInt().withMessage('Sprint ID must be an integer'),
+    async(req, res) => {
+      // Responds with validation error messages
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+      }
+      // Attempts to send SQL query to database
+      try {
+        const { 
+          sprint_id
+        } = req.query;
+  
+        const sprintToDelete = { 
+          sprint_id
+        };
+  
+        // Builds query and sends to database
+        const { query, values } = deleteQuery("Sprint", sprintToDelete);
+        const response = await db_pool.query(query, values);
+  
+        res.status(204).json(response);
+      } catch (err) {
+        console.error(err.message);
+        res.status(500).json(err.message);
+      };
+    }
+);
         if (response.rows.length === 0) {
             res.status(204).json();
         } else {

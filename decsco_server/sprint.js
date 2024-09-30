@@ -385,4 +385,51 @@ router.delete('/sprints/tasks',
     };
   }
 );
+
+/*
+Updates sprint task details
+- Use this to reassign task to a different sprint without using backlog or update the timer
+*/
+router.patch('/sprints/tasks',
+    body('task_id').isInt().withMessage('Task ID must be an integer'),
+    body('sprint_id').optional().isInt().withMessage('Sprint ID must be an integer'),
+    body('time_taken').optional().isInt().withMessage('Sprint ID must be an integer'),
+    async(req, res) => {
+      // Responds with validation error messages
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+      }
+  
+      // Attempts to send SQL query to database
+      try {
+        const { 
+            task_id,
+            sprint_id = undefined,
+            time_taken = undefined
+        } = req.body;
+  
+        const taskToUpdate = { 
+            task_id,
+            sprint_id: sprint_id ? parseInt(sprint_id, 10) : undefined,
+            time_taken: time_taken ? parseInt(time_taken, 10) : undefined
+        };
+  
+        // Checks if there are any valid changes
+        if (Object.keys(taskToUpdate).length == 1) {
+          res.status(400).json("No valid fields to change.")
+        }
+  
+        // Builds and sends query to database
+        const { query, values} = updateQuery("JT_SprintTask", taskToUpdate, { "task_id" : taskToUpdate.task_id });
+        const response = await db_pool.query(query, values);
+  
+        res.status(200).json(response);
+      } catch (err) {
+        console.error(err.message);
+        res.status(500).json(err.message);
+      };
+    }
+);
+
 module.exports = router;

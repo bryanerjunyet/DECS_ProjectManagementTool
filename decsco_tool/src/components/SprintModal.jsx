@@ -5,6 +5,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import './SprintModal.css';
 
 const SprintModal = ({ sprint, onSave, onClose, isEditing = false }) => {
+  const [sprintID, setSprintID] = useState('');
   const [sprintName, setSprintName] = useState('');
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(new Date());
@@ -12,69 +13,28 @@ const SprintModal = ({ sprint, onSave, onClose, isEditing = false }) => {
 
   useEffect(() => {
     if (isEditing && sprint) {
-      setSprintName(sprint.name);
-      setStartDate(new Date(sprint.startDate));
-      setEndDate(new Date(sprint.endDate));
+      setSprintID(sprint.sprint_id)
+      setSprintName(sprint.sprint_name);
+      setStartDate(new Date(sprint.start_date));
+      setEndDate(new Date(sprint.end_date));
     }
   }, [isEditing, sprint]);
 
-  const handleSave = async () => {
-    const updatedSprint = {
-      ...(isEditing ? sprint : { id: Date.now().toString() }),
-      name: sprintName,
-      startDate: startDate.toISOString().split('T')[0],
-      endDate: endDate.toISOString().split('T')[0],
-      status: isEditing ? sprint.status : 'Not started',
-      tasks: isEditing ? sprint.tasks : []
-    };
 
-    try {
-      if (isEditing) {
-        const response = await fetch(`/api/sprints`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            sprint_id: updatedSprint.id,
-            start_date: updatedSprint.startDate,
-            end_date: updatedSprint.endDate,
-            status_id: updatedSprint.status,
-          }),
-        });
-    
-        if (!response.ok) { 
-          throw new Error('Failed to update sprint');
+  const handleSave = () => {
+    const updatedSprint = {
+      sprint_id: sprintID,
+      sprint_name: sprintName,
+      start_date: startDate,
+      end_date: endDate,
+      sprintstatus_id: isEditing ? sprint.sprintstatus_id : 1,
+      isEditing: isEditing
         }
 
         onSave(updatedSprint);
         onClose();
-      } else {
-        const response = await fetch(`/api/sprints`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            start_date: updatedSprint.startDate,
-            end_date: updatedSprint.endDate,
-        }),
-      });
+  }
 
-        if (!response.ok) {
-          throw new Error('Failed to create sprint');
-      }
-
-        const newSprint = await response.json();
-        onSave(newSprint);
-        onClose();
-        navigate(`/sprint/${newSprint.id}/backlog`);
-    }
-  } catch (error) {
-    console.error('Error:', error);
-    // display an error message to the user
-    }
-  };
 
   return (
     <div className="modal-overlay">

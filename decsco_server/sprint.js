@@ -48,8 +48,8 @@ router.get("/sprints",
         const sprints = { 
             sprint_id: sprint_id == undefined ? undefined : parseInt(sprint_id, 10),
             sprint_name,
-            start_date: start_date ? new Date(start_date) : undefined,
-            end_date: end_date ? new Date(end_date) : undefined,
+            start_date: start_date ? start_date.split('Z')[0] : undefined,
+            end_date: end_date ? end_date.split('Z')[0] : undefined,
             sprintstatus_id: sprintstatus_id == undefined ? undefined : parseInt(sprintstatus_id, 10),
         };
         //!!! Temporary way to create query that can retrieve display names. Replace with more robust approach later !!!
@@ -140,6 +140,57 @@ router.post("/sprints",
             console.error(err.message);
             res.status(500).json(err.message);
         }
+    }
+);
+
+/*
+Updates the sprint details of a specified sprint
+*/
+router.patch('/sprints',
+    body('sprint_id').isInt().withMessage('Sprint ID must be an integer'),
+    body('sprint_name').optional().isString().withMessage('Sprint Name must be a string'),
+    body('start_date').optional().isISO8601({ strict: true }).withMessage('Start date must be a valid ISO 8601 date and time'),
+    body('end_date').optional().isISO8601({ strict: true }).withMessage('End date must be a valid ISO 8601 date and time'),
+    body('sprintstatus_id').optional().isInt().withMessage('Sprint status ID must be an integer'),
+    async(req, res) => {
+      // Responds with validation error messages
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+      }
+  
+      // Attempts to send SQL query to database
+      try {
+        const { 
+          sprint_id,
+          sprint_name = undefined,
+          start_date = undefined,
+          end_date = undefined,
+          sprintstatus_id = undefined
+        } = req.body;
+  
+        const sprintToUpdate = { 
+          sprint_id: parseInt(sprint_id, 10),
+          sprint_name,
+          start_date: start_date ? convertToUTC8(start_date) : undefined,
+          end_date: end_date ? convertToUTC8(end_date) : undefined,
+          sprintstatus_id: !sprintstatus_id ? undefined : parseInt(sprintstatus_id, 10),
+        };
+
+        // Checks if there are any valid changes
+        if (Object.keys(sprintToUpdate).length == 1) {
+          res.status(400).json("No valid fields to change.")
+        }
+  
+        // Builds and sends query to database
+        const { query, values} = updateQuery("Sprint", sprintToUpdate, { "sprint_id" : sprintToUpdate.sprint_id });
+        const response = await db_pool.query(query, values);
+  
+        res.status(200).json(response);
+      } catch (err) {
+        console.error(err.message);
+        res.status(500).json(err.message);
+      };
     }
 );
         if (response.rows.length === 0) {

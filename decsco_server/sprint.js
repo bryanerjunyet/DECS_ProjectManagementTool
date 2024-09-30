@@ -1,0 +1,93 @@
+const express = require('express');
+const router = express.Router();
+const { query, body, validationResult } = require('express-validator');
+const { insertQuery, searchQuery, deleteQuery, updateQuery } = require("./query-builders");
+
+const db_pool = require("./database"); 
+const {generateUserToken, decodeUserToken, compareUserTokens} = require('./auth');
+
+/*
+Converts default ISO strings to UTC+8 timezone
+*/
+function convertToUTC8(isoString) {
+    const date = new Date(isoString);
+
+    // Convert to UTC+8 by adding 8 hours in milliseconds
+    const convertedDate = new Date(date.getTime() + (8 * 60 * 60 * 1000));
+
+    return convertedDate.toISOString();
+}
+
+/*
+Retrieves full sprint details
+*/
+router.get("/sprints",
+    // Data validation
+    query('sprint_id').optional().isInt().withMessage('Sprint ID must be an integer'),
+    query('sprint_name').optional().isString().withMessage('Sprint Name must be a string'),
+    query('start_date').optional().isISO8601().withMessage('Start date must be in ISO 8601 format'),
+    query('end_date').optional().isISO8601().withMessage('End date must be in ISO 8601 format'),
+    query('sprintstatus_id').optional().isInt().withMessage('Status ID must be an integer'),
+    async(req, res) => {
+        // Responds with validation error messages
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+        }
+
+        // Attempts to send SQL query to database
+        try {
+        const { 
+            sprint_id = undefined,
+            sprint_name = undefined,
+            start_date = undefined,
+            end_date = undefined,
+            sprintstatus_id = undefined,
+        } = req.query;
+    
+        const sprints = { 
+            sprint_id: sprint_id == undefined ? undefined : parseInt(sprint_id, 10),
+            sprint_name,
+            start_date: start_date ? new Date(start_date) : undefined,
+            end_date: end_date ? new Date(end_date) : undefined,
+            sprintstatus_id: sprintstatus_id == undefined ? undefined : parseInt(sprintstatus_id, 10),
+        };
+        //!!! Temporary way to create query that can retrieve display names. Replace with more robust approach later !!!
+        // Removes undefined fields
+        const fields = Object.keys(sprints).filter(key => sprints[key] !== undefined);
+        // Adds the values to an array for the Pool query request
+        const values = fields.map(key => sprints[key]);
+        // Builds the WHERE clause
+        const whereClause = fields.length === 0 ? "" : " WHERE " + fields.map((field, index) => {
+            return values[index] === null 
+                ? `s.${field} IS NULL` 
+                : `s.${field} = $${index + 1}`;
+            }).join(' AND ');
+        // Builds query and sends to database
+        const response = await db_pool.query(
+            `SELECT 
+                s.sprint_id,
+                s.sprint_name,
+                s.start_date,
+                s.end_date,
+                s.sprintstatus_id,
+                ss.status_name
+            FROM 
+                Sprint s
+            JOIN SprintStatus ss ON s.sprintstatus_id = ss.sprintstatus_id
+            ${whereClause}`,
+            values
+        );
+    
+        if (response.rows.length === 0) {
+            res.status(204).json();
+        } else {
+            res.status(200).json(response);
+        }
+        } catch (err) {
+        console.error(err.message);
+        res.status(500).json(err.message);        
+        };
+    }
+);
+module.exports = router;

@@ -227,9 +227,79 @@ router.delete('/sprints',
       };
     }
 );
+
+/*
+Retrieves all sprint tasks of a sprint
+*/
+router.get('/sprints/tasks',
+    // Input validation
+    query('sprint_id').isInt().withMessage('Sprint ID must be an integer').notEmpty().withMessage('Sprint ID is required'),
+    async(req, res) => {
+        // Responds with validation error messages
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+        }
+
+        // Attempts to send SQL query to database
+        try {
+        const { 
+            sprint_id
+        } = req.query;
+    
+        const sprintTasks = { 
+            sprint_id: sprint_id,
+        };
+
+        //!!! Temporary way to create query that can retrieve display names. Replace with more robust approach later !!!
+        // Removes undefined fields
+        const fields = Object.keys(sprintTasks).filter(key => sprintTasks[key] !== undefined);
+        // Adds the values to an array for the Pool query request
+        const values = fields.map(key => sprintTasks[key]);
+        // Builds the WHERE clause
+        const whereClause = fields.length === 0 ? "" : " WHERE " + fields.map((field, index) => {
+            return values[index] === null 
+                ? `jst.${field} IS NULL` 
+                : `jst.${field} = $${index + 1}`;
+            }).join(' AND ');
+        // Builds query and sends to database
+        const response = await db_pool.query(
+            `SELECT t.task_id,
+                t.task_name,
+                t.description,
+                t.user_id,
+                m.user_name AS user_name,
+                t.story_point,
+                t.taskpriority_id,
+                tp.priority_name AS priority_name,
+                t.tasktype_id,
+                tt.type_name AS type_name,
+                t.taskstage_id,
+                ts.stage_name AS stage_name,
+                t.taskstatus_id,
+                ts2.status_name AS status_name,
+                jst.sprint_id,
+                jst.jt_sprinttask_id,
+                jst.time_taken
+            FROM Task t
+            LEFT JOIN SysUser m ON t.user_id = m.user_id
+            LEFT JOIN TaskPriority tp ON t.taskpriority_id = tp.taskpriority_id
+            LEFT JOIN TaskType tt ON t.tasktype_id = tt.tasktype_id
+            LEFT JOIN TaskStage ts ON t.taskstage_id = ts.taskstage_id
+            LEFT JOIN TaskStatus ts2 ON t.taskstatus_id = ts2.taskstatus_id
+            LEFT JOIN JT_SprintTask jst ON t.task_id = jst.task_id
+            ${whereClause}`,
+            values
+        );
         if (response.rows.length === 0) {
             res.status(204).json();
         } else {
+            // for (const i in response.rows) {
+            //     response.rows[i] = {...response.rows[i],
+            //         display_start_date: convertToUTC8(response.rows[i].start_date.toISOString()).replace("T", " ").replace("Z", "").split(".")[0],
+            //         display_end_date: convertToUTC8(response.rows[i].end_date.toISOString()).replace("T", " ").replace("Z", "").split(".")[0]
+            //     }
+            // }
             res.status(200).json(response);
         }
         } catch (err) {

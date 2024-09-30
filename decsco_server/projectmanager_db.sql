@@ -95,6 +95,7 @@ CREATE TABLE HistoryEntryStatus(
 -- Sprint tables
 CREATE TABLE Sprint(
     sprint_id SERIAL PRIMARY KEY,
+    sprint_name VARCHAR(255) NOT NULL,
     start_date TIMESTAMP NOT NULL,
     end_date TIMESTAMP NOT NULL,
     sprintstatus_id INT NOT NULL

@@ -124,7 +124,7 @@ const SprintBoard = () => {
     setSelectedSprint(null);
   };
 
-  const handleSprintAction = (sprint) => navigate(`/kanban-view/${sprint.id}`);
+  const handleSprintAction = (sprint) => navigate(`/kanban-view/${sprint.sprint_id}`);
 
   const toggleDeleteButtons = () => {
     setShowDeleteButtons(!showDeleteButtons);

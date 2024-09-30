@@ -29,23 +29,87 @@ const SprintBoard = () => {
     updateLocalStorage(updatedSprints);
   };
 
-  const updateLocalStorage = (updatedSprints) => {
-    localStorage.setItem('sprints', JSON.stringify(updatedSprints));
+  const loadSprints = async() => {
+    try {
+      // Retrieve sprints from database
+      const response = await fetch('http://localhost:3001/sprints', {
+        method: 'GET'
+      });
+
+      // Sets current sprints to empty if there are no tasks
+      if (response.status === 204) {
+        setSprints([]);
+        return;
+      } else if (!response.ok) {
+        throw new Error('Unable to retrieve sprints from database in Sprint Board.');
+      }
+      const jsonData = await response.json();
+
+      const storedSprints = jsonData.rows;
+
+      // Automatically updates the sprint status to match start and end date
+      const today = new Date();
+      for (const sprint of storedSprints) {
+        const startDate = new Date(sprint.start_date);
+        const endDate = new Date(sprint.end_date);
+        if (sprint.sprintstatus_id === 1 && startDate <= today) {
+          await updateSprintStatus(sprint, 2);
+        } else if (sprint.sprintstatus_id === 2 && endDate > today) {
+          await updateSprintStatus(sprint, 3);
+        }
+      }
+
+      setSprints(storedSprints);
+    } catch (err) {
+      console.error('Error fetching sprints:', err);
+    }
   };
 
-  const handleCreateSprint = (newSprint) => {
-    const updatedSprints = [...sprints, newSprint];
-    setSprints(updatedSprints);
-    updateLocalStorage(updatedSprints);
+  const updateSprintStatus = async (sprint, status_id) => {
+    try {
+      const updateRes = await fetch('http://localhost:3001/sprints', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({sprint_id: sprint.sprint_id, sprintstatus_id: status_id}),
+      });
+      if (!updateRes.ok) {
+        throw new Error(updateRes.message);
+      }
+    } catch (err) {
+      console.error('Error automatically updating sprint status:', err);
+    }
+  };
+
+  const handleCreateSprint = async(newSprint) => {
+    // Adds the sprint to the database
+    try {
+      const response = await fetch('http://localhost:3001/sprints', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(newSprint),
+      });
+
+      if (!response.ok) {
+        throw new Error(response.message);
+      }
+
+      if (!newSprint.isEditing) {
+        const resData = response.json();
+        // navigate(`/sprint/${resData.sprint_id}/backlog`); !!!!
+      }
+    } catch (err) {
+      console.error('Failed to add new sprint:', err);
+    }
+    loadSprints();
     setShowCreateModal(false);
   };
 
   const handleUpdateSprint = (updatedSprint) => {
-    const updatedSprints = sprints.map(sprint =>
-      sprint.id === updatedSprint.id ? updatedSprint : sprint
-    );
-    setSprints(updatedSprints);
-    updateLocalStorage(updatedSprints);
+    loadSprints();
     setShowSprintDetails(false);
     setSelectedSprint(null);
   };
@@ -71,9 +135,23 @@ const SprintBoard = () => {
     setSprints(updatedSprints);
     updateLocalStorage(updatedSprints);
 
-    const storedTasks = JSON.parse(localStorage.getItem('tasks')) || [];
-    const updatedTasks = storedTasks.filter(task => task.sprintId !== sprintId);
-    localStorage.setItem('tasks', JSON.stringify(updatedTasks));
+
+  const handleDeleteSprint = async (sprintId) => {
+    // Deletes sprint from database
+    try {
+      const response = await fetch(`http://localhost:3001/sprints?sprint_id=${sprintId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+      if (!response.ok) {
+        throw new Error(response.message);
+      }
+    } catch (err) {
+      console.error('Failed to add new sprint:', err);
+    }
+    loadSprints();
   };
 
   return (
@@ -99,20 +177,20 @@ const SprintBoard = () => {
           </thead>
           <tbody>
             {sprints.map((sprint) => (
-              <tr key={sprint.id}>
-                <td onClick={() => handleSprintClick(sprint)}>{sprint.name}</td>
-                <td>{sprint.startDate}</td>
-                <td>{sprint.endDate}</td>
-                <td>{sprint.status}</td>
+              <tr key={sprint.sprint_id}>
+                <td onClick={() => handleSprintClick(sprint)}>{sprint.sprint_name}</td>
+                <td>{sprint.display_start_date}</td>
+                <td>{sprint.display_end_date}</td>
+                <td>{sprint.status_name}</td>
                 <td>
                   <button 
-                    className={sprint.status === 'Active' || sprint.status === 'Completed' ? 'view-sprint-btn' : 'ready-sprint-btn'}
+                    className={sprint.sprintstatus_id !== 1 ? 'view-sprint-btn' : 'ready-sprint-btn'}
                     onClick={() => handleSprintAction(sprint)}
                   >
-                    {sprint.status === 'Active' || sprint.status === 'Completed' ? 'VIEW SPRINT' : 'READY SPRINT'}
+                    {sprint.sprintstatus_id !== 1 ? 'VIEW SPRINT' : 'READY SPRINT'}
                   </button>
-                  {showDeleteButtons && sprint.status === 'Completed' && (
-                    <button className="delete-sprint-round-btn" onClick={() => handleDeleteSprint(sprint.id)}>
+                  {showDeleteButtons && (
+                    <button className="delete-sprint-round-btn" onClick={() => handleDeleteSprint(sprint.sprint_id)}>
                       -
                     </button>
                   )}

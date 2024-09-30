@@ -22,11 +22,11 @@ function convertToUTC8(isoString) {
 Retrieves full sprint details
 */
 router.get("/sprints",
-    // Data validation
+    // Input validation
     query('sprint_id').optional().isInt().withMessage('Sprint ID must be an integer'),
     query('sprint_name').optional().isString().withMessage('Sprint Name must be a string'),
-    query('start_date').optional().isISO8601().withMessage('Start date must be in ISO 8601 format'),
-    query('end_date').optional().isISO8601().withMessage('End date must be in ISO 8601 format'),
+    query('start_date').optional().isISO8601({ strict: true }).withMessage('Start date must be in ISO 8601 format'),
+    query('end_date').optional().isISO8601({ strict: true }).withMessage('End date must be in ISO 8601 format'),
     query('sprintstatus_id').optional().isInt().withMessage('Status ID must be an integer'),
     async(req, res) => {
         // Responds with validation error messages
@@ -78,7 +78,70 @@ router.get("/sprints",
             ${whereClause}`,
             values
         );
-    
+        if (response.rows.length === 0) {
+            res.status(204).json();
+        } else {
+            for (const i in response.rows) {
+                response.rows[i] = {...response.rows[i],
+                    // display_start_date: convertToUTC8(response.rows[i].start_date.toISOString()).replace("T", " ").replace("Z", "").split(".")[0],
+                    // display_end_date: convertToUTC8(response.rows[i].end_date.toISOString()).replace("T", " ").replace("Z", "").split(".")[0]
+                    display_start_date: convertToUTC8(response.rows[i].start_date.toISOString()).replace("T", " ").replace("Z", "").split(".")[0],
+                    display_end_date: convertToUTC8(response.rows[i].end_date.toISOString()).replace("T", " ").replace("Z", "").split(".")[0]
+                }
+            }
+            res.status(200).json(response);
+        }
+        } catch (err) {
+        console.error(err.message);
+        res.status(500).json(err.message);        
+        };
+    }
+);
+
+/*
+Adds a new sprint
+- start_date and end_date must be in ISO 8601 format (YYYY-MM-DDTHH:MM:SSZ)
+*/
+router.post("/sprints",
+    // Input validation
+    body('sprint_name').isString().withMessage('Sprint name must be a string').notEmpty().withMessage('Sprint name is required'),
+    body('start_date').isISO8601({ strict: true }).withMessage('Start date must be a valid ISO 8601 date and time').notEmpty().withMessage('Start date is required'),
+    body('end_date').isISO8601({ strict: true }).withMessage('End date must be a valid ISO 8601 date and time').notEmpty().withMessage('End date is required'),
+    body('sprintstatus_id').isInt().withMessage('Sprint status ID must be an integer').notEmpty().withMessage('Sprint status ID is required'),
+    async(req, res) => {
+        // Responds with validation error messages
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+        }
+
+        // Attempts to send SQL query to database
+        try {
+            const { 
+                sprint_name,
+                start_date,
+                end_date,
+                sprintstatus_id
+            } = req.body;
+
+            const newSprint = { 
+                sprint_name,
+                start_date: convertToUTC8(start_date),
+                end_date: convertToUTC8(end_date),
+                sprintstatus_id: parseInt(sprintstatus_id, 10)
+            };
+
+            // Saves the sprint
+            const { query, values } = insertQuery("Sprint", newSprint);
+            const response = await db_pool.query(query + " RETURNING sprint_id", values);
+
+            res.status(201).json(response.rows[0]);
+        } catch (err) {
+            console.error(err.message);
+            res.status(500).json(err.message);
+        }
+    }
+);
         if (response.rows.length === 0) {
             res.status(204).json();
         } else {

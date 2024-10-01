@@ -110,8 +110,15 @@ CREATE TABLE SprintStatus(
 CREATE TABLE JT_SprintTask(
     jt_sprinttask_id SERIAL PRIMARY KEY,
     sprint_id INT NOT NULL,
-    task_id INT UNIQUE NOT NULL,
-    time_taken INT
+    task_id INT UNIQUE NOT NULL
+);
+
+CREATE TABLE JT_UserTime(
+    jt_usertime_id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL,
+    task_id INT NOT NULL,
+    time_taken INT,
+    UNIQUE(user_id, task_id)
 );
 
 /**
@@ -190,6 +197,17 @@ ALTER TABLE JT_SprintTask
 
 ALTER TABLE JT_SprintTask
     ADD CONSTRAINT jt_sprinttask_task_fk FOREIGN KEY (task_id)
+        REFERENCES Task (task_id)
+            ON DELETE CASCADE;
+
+-- JT_UserTime
+ALTER TABLE JT_UserTime
+    ADD CONSTRAINT jt_usertime_user_fk FOREIGN KEY (user_id)
+        REFERENCES SysUser (user_id)
+            ON DELETE CASCADE;
+
+ALTER TABLE JT_UserTime
+    ADD CONSTRAINT jt_usertime_task_fk FOREIGN KEY (task_id)
         REFERENCES Task (task_id)
             ON DELETE CASCADE;
 

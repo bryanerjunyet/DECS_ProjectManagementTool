@@ -85,8 +85,8 @@ router.get("/sprints",
                 response.rows[i] = {...response.rows[i],
                     // display_start_date: convertToUTC8(response.rows[i].start_date.toISOString()).replace("T", " ").replace("Z", "").split(".")[0],
                     // display_end_date: convertToUTC8(response.rows[i].end_date.toISOString()).replace("T", " ").replace("Z", "").split(".")[0]
-                    display_start_date: convertToUTC8(response.rows[i].start_date.toISOString()).replace("T", " ").replace("Z", "").split(".")[0],
-                    display_end_date: convertToUTC8(response.rows[i].end_date.toISOString()).replace("T", " ").replace("Z", "").split(".")[0]
+                    display_start_date: convertToUTC8(response.rows[i].start_date.toISOString()).split("T")[0],
+                    display_end_date: convertToUTC8(response.rows[i].end_date.toISOString()).split("T")[0],
                 }
             }
             res.status(200).json(response);
@@ -417,7 +417,6 @@ Updates sprint task details
 router.patch('/sprints/tasks',
     body('task_id').isInt().withMessage('Task ID must be an integer'),
     body('sprint_id').optional().isInt().withMessage('Sprint ID must be an integer'),
-    body('time_taken').optional().isInt().withMessage('Sprint ID must be an integer'),
     async(req, res) => {
       // Responds with validation error messages
       const errors = validationResult(req);
@@ -430,13 +429,11 @@ router.patch('/sprints/tasks',
         const { 
             task_id,
             sprint_id = undefined,
-            time_taken = undefined
         } = req.body;
   
         const taskToUpdate = { 
             task_id,
             sprint_id: sprint_id ? parseInt(sprint_id, 10) : undefined,
-            time_taken: time_taken ? parseInt(time_taken, 10) : undefined
         };
   
         // Checks if there are any valid changes
@@ -446,6 +443,52 @@ router.patch('/sprints/tasks',
   
         // Builds and sends query to database
         const { query, values} = updateQuery("JT_SprintTask", taskToUpdate, { "task_id" : taskToUpdate.task_id });
+router.get('/sprints/tasks/time',
+    // Input validation
+    query('user_token').isString().withMessage('User token must be a string'),
+    query('task_id').isInt().withMessage('Task ID must be an integer'),
+    async(req, res) => {
+        // Responds with validation error messages
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+        }
+
+        // Attempts to send SQL query to database
+        try {
+            const { 
+                user_token,
+                task_id
+            } = req.query;
+        
+            const userTime = { 
+                user_id: user_token,
+                task_id: parseInt(task_id, 10)
+            };
+
+            if (user_token != undefined) {
+                const decodedToken = decodeUserToken(userTime.user_id)?.user_id;
+                if (decodedToken === null) {
+                    return res.status(400).json({ message: "User token is invalid."});
+                };
+                userTime.user_id = decodedToken;
+            } 
+
+            // Builds query and sends to database
+            const { query, filteredValues: values } = searchQuery("jt_usertime", userTime);
+            const response = await db_pool.query(query, values);
+
+            if (response.rows.length === 0) {
+                res.status(204).json(response);
+            } else {
+                res.status(200).json(response);
+            }
+        } catch (err) {
+        console.error(err.message);
+        res.status(500).json(err.message);        
+        };
+    }
+);
         const response = await db_pool.query(query, values);
   
         res.status(200).json(response);

@@ -142,7 +142,7 @@ const SprintBoard = () => {
       case 2:
         return '#e3c93a'; // Yellow (using orange for better visibility)
       default:
-        return '#348fb9'; // Black for any other status
+        return '#A9A9A9'; // Dark gray for any other status
     }
   };
 
@@ -174,7 +174,7 @@ const SprintBoard = () => {
                 <td>{sprint.display_start_date}</td>
                 <td>{sprint.display_end_date}</td>
                 <td style={{ backgroundColor: getStatusColor(sprint.sprintstatus_id), color: 'white', fontWeight: 'bold' }}>
-                  {sprint.status}
+                  {sprint.status_name}
                 </td>
                 <td>
                   <button 

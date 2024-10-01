@@ -16,19 +16,6 @@ const SprintBoard = () => {
     loadSprints();
   }, []);
 
-  const loadSprints = () => {
-    const storedSprints = JSON.parse(localStorage.getItem('sprints')) || [];
-    const updatedSprints = storedSprints.map(sprint => {
-      const today = new Date().toISOString().split('T')[0];
-      if (sprint.status !== 'Completed' && sprint.startDate <= today) {
-        return { ...sprint, status: 'Active' };
-      }
-      return sprint;
-    });
-    setSprints(updatedSprints);
-    updateLocalStorage(updatedSprints);
-  };
-
   const loadSprints = async() => {
     try {
       // Retrieve sprints from database
@@ -129,12 +116,6 @@ const SprintBoard = () => {
   const toggleDeleteButtons = () => {
     setShowDeleteButtons(!showDeleteButtons);
   };
-
-  const handleDeleteSprint = (sprintId) => {
-    const updatedSprints = sprints.filter(sprint => sprint.id !== sprintId);
-    setSprints(updatedSprints);
-    updateLocalStorage(updatedSprints);
-
 
   const handleDeleteSprint = async (sprintId) => {
     // Deletes sprint from database

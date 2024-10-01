@@ -234,6 +234,7 @@ Retrieves all sprint tasks of a sprint
 router.get('/sprints/tasks',
     // Input validation
     query('sprint_id').isInt().withMessage('Sprint ID must be an integer').notEmpty().withMessage('Sprint ID is required'),
+    query('taskstatus_id').optional().isInt().withMessage('Task status ID must be an integer'),
     async(req, res) => {
         // Responds with validation error messages
         const errors = validationResult(req);
@@ -244,11 +245,13 @@ router.get('/sprints/tasks',
         // Attempts to send SQL query to database
         try {
         const { 
-            sprint_id
+            sprint_id,
+            taskstatus_id = undefined
         } = req.query;
     
         const sprintTasks = { 
             sprint_id: sprint_id,
+            taskstatus_id: taskstatus_id ? parseInt(taskstatus_id, 10) : undefined
         };
 
         //!!! Temporary way to create query that can retrieve display names. Replace with more robust approach later !!!
@@ -258,10 +261,17 @@ router.get('/sprints/tasks',
         const values = fields.map(key => sprintTasks[key]);
         // Builds the WHERE clause
         const whereClause = fields.length === 0 ? "" : " WHERE " + fields.map((field, index) => {
+            if (field.startsWith('task')) {
+                return values[index] === null 
+                    ? `t.${field} IS NULL` 
+                    : `t.${field} = $${index + 1}`;
+            } else {
             return values[index] === null 
                 ? `jst.${field} IS NULL` 
                 : `jst.${field} = $${index + 1}`;
+            }
             }).join(' AND ');
+
         // Builds query and sends to database
         const response = await db_pool.query(
             `SELECT t.task_id,
@@ -279,8 +289,7 @@ router.get('/sprints/tasks',
                 t.taskstatus_id,
                 ts2.status_name AS status_name,
                 jst.sprint_id,
-                jst.jt_sprinttask_id,
-                jst.time_taken
+                jst.jt_sprinttask_id
             FROM Task t
             LEFT JOIN SysUser m ON t.user_id = m.user_id
             LEFT JOIN TaskPriority tp ON t.taskpriority_id = tp.taskpriority_id

@@ -5,65 +5,135 @@ import './TaskCardForm.css';
 
 const TaskCardForm = ({ onSubmit, onCancel }) => {
   const [task, setTask] = useState({
-    name: '',
-    tags: [],
+    task_name: '',
+    task_tags: [],
     description: '',
-    personInCharge: 'Alvin',
-    priority: 'LOW',
-    storyPoint: 1,
-    typeOfTask: 'Story',
-    stageOfTask: 'PLANNING',
-    taskStatus: 'TO DO',
+    user_token: '',
+    user_name: '',
+    taskpriority_id: '1',
+    story_point: '1',
+    tasktype_id: '1',
+    taskstage_id: '1',
+    taskstatus_id: '1',
   });
+
+  const [availableTags, setAvailableTags] = useState([]);
+  const [availablePriorities, setAvailablePriorities] = useState([]);
+  const [availableTypes, setAvailableTypes] = useState([]);
+  const [availableStages, setAvailableStages] = useState([]);
+  const [availableStatuses, setAvailableStatuses] = useState([]);
+  const [availableUsers, setAvailableUsers] = useState([]);
 
   // Ref for the tags select element
   const tagsRef = useRef(null);
 
-  const [loading, setLoading] = useState(false); // Loading state for form submission
-  const [error, setError] = useState(null); // Error state for form submission
-
-    // Retreve the task details
-    const getTasks = async () => {
-      try{
-        const response = await fetch('http://localhost:3001/tasks',{
-        method: 'GET',      // GET request to fetch tasks
-        headers: {
-          'Content-Type': 'application/json', // Specify the content type
+  // Fetch available task options from the database
+  useEffect(() => {
+    const fetchTags = async () => {
+      try {
+        // Fetches tag data from database
+        const response = await fetch('http://localhost:3001/tasks/tag_lookup');
+        if (!response.ok) {
+          throw new Error(response.message);
         }
-      });
 
-      if (!response.ok) {
-        throw new Error('Failed to fetch tasks');
+        const jsonData = await response.json();
+        if (jsonData.rows) {
+          setAvailableTags(jsonData.rows); // Store fetched tags
+        }
+      } catch (error) {
+        console.error('Error fetching tags:', error);
       }
-      const data = await response.json();
-      
-      const formattedTasks = data.map((task => ({
-        id: task.task_id,
-        name: task.task_name,
-        description: task.description,
-        priority: task.priority_name,
-        tag: task.tag_name,
-        type: task.type_name,
-        stage: task.stage_name,
-        status: task.status_name,
-        storyPoints: task.story_point,
-        assignee: task.display_name,
-      })));
-  
-      getTasks(formattedTasks); // Set the tasks in state
-      } catch (error) { // Catch any errors and log them to the console
-        setError(error);
-      }finally{ // Set loading to false regardless of success or failure
-        setLoading(false);
+    };
+    const fetchPriority = async () => {
+      try {
+        // Fetches priority data from database
+        const response = await fetch('http://localhost:3001/tasks/priority_lookup');
+        if (!response.ok) {
+          throw new Error(response.message);
+        }
+
+        const jsonData = await response.json();
+        if (jsonData.rows) {
+          setAvailablePriorities(jsonData.rows); // Store fetched priorities
+        }
+      } catch (error) {
+        console.error('Error fetching priorities:', error);
+      }
+    };
+    const fetchType = async () => {
+      try {
+        // Fetches type data from database
+        const response = await fetch('http://localhost:3001/tasks/type_lookup');
+        if (!response.ok) {
+          throw new Error(response.message);
+        }
+
+        const jsonData = await response.json();
+        if (jsonData.rows) {
+          setAvailableTypes(jsonData.rows); // Store fetched types
+        }
+      } catch (error) {
+        console.error('Error fetching types:', error);
+      }
+    };
+    const fetchStage = async () => {
+      try {
+        // Fetches stage data from database
+        const response = await fetch('http://localhost:3001/tasks/stage_lookup');
+        if (!response.ok) {
+          throw new Error(response.message);
+        }
+
+        const jsonData = await response.json();
+        if (jsonData.rows) {
+          setAvailableStages(jsonData.rows); // Store fetched stages
+        }
+      } catch (error) {
+        console.error('Error fetching stages:', error);
+      }
+    };
+    const fetchStatus = async () => {
+      try {
+        // Fetches status data from database
+        const response = await fetch('http://localhost:3001/tasks/status_lookup');
+        if (!response.ok) {
+          throw new Error(response.message);
+        }
+
+        const jsonData = await response.json();
+        if (jsonData.rows) {
+          setAvailableStatuses(jsonData.rows); // Store fetched statuses
+        }
+      } catch (error) {
+        console.error('Error fetching statuses:', error);
       }
     };
 
-  // Fetch the tasks when the component mounts
-  useEffect(() => {
-    setLoading(true); // Set loading to true when fetching tasks
-    getTasks(); // Fetch the tasks
+    const fetchUser = async () => {
+      try {
+        // Fetches user data from database
+        const response = await fetch('http://localhost:3001/users');
+        if (!response.ok) {
+          throw new Error(response.message);
+        }
+
+        const jsonData = await response.json();
+        if (jsonData.rows) {
+          setAvailableUsers(jsonData.rows); // Store fetched users
+        }
+      } catch (error) {
+        console.error('Error fetching users:', error);
+      }
+    };
+    fetchTags();
+    fetchPriority();
+    fetchType();
+    fetchStage();
+    fetchStatus();
+    fetchUser();
   }, []);
-      
+
   // Initialize Choices.js on the tags select field
   useEffect(() => {
     if (tagsRef.current) {
@@ -79,7 +149,7 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
       // Sync choices with React state
       tagsRef.current.addEventListener('change', function () {
         const selectedTags = choices.getValue(true); // Get values of the selected tags
-        setTask((prevTask) => ({ ...prevTask, tags: selectedTags }));
+        setTask((prevTask) => ({ ...prevTask, task_tags: selectedTags }));
       });
 
       // Cleanup Choices.js instance on component unmount
@@ -87,44 +157,37 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
         choices.destroy();
       };
     }
-  }, []);
+  }, [availableTags]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setTask((prevTask) => ({ ...prevTask, [name]: value }));
   };
 
+  const handleUserChange = (e) => {
+    const userToken = e.target.value; // Get the selected user ID
+    const selectedUser = availableUsers.find(user => user.user_id === userToken); // Find the selected user
+  
+    setTask((prevTask) => ({
+      ...prevTask,
+      user_token: userToken,
+      user_name: selectedUser ? selectedUser.user_name : ''
+    }));
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit({ ...task, id: Date.now() });
+    onSubmit({ ...task,
+      id: Date.now(),
+      user_token: task.user_token === '' ? null : task.user_token,
+      taskpriority_id: parseInt(task.taskpriority_id, 10),
+      story_point: parseInt(task.story_point, 10),
+      tasktype_id: parseInt(task.tasktype_id, 10),
+      taskstage_id: parseInt(task.taskstage_id, 10),
+      taskstatus_id: parseInt(task.taskstatus_id, 10),
+      task_tags: task.task_tags.map(tag => parseInt(tag, 10))
+    });
   };
-
-  // Render the task based on the state of the data fetching process
-  const renderTask = () => {
-    if (loading) {
-      return <p>Loading tasks...</p>;
-    }
-
-    if (error) {
-      return <p className="error-message">{error}</p>;
-    }
-
-    if (task.length === 0) {
-      return <p>No tasks found. Add a new task to get started!</p>;
-    }
-
-    return task.map((task) => (
-      <TaskCard key={task.id} task={task} onEdit={handleEdit} 
-        priority={task.priority}
-        stage={task.stage}
-        assignee={task.assignee}
-        storyPoints={task.storyPoints}
-        tags={task.tag}
-        status={task.status}
-        description={task.description}/>
-    )); // Render the TaskCard component for each task
-  };
-
 
   return (
     <div className="task-card-form-overlay">
@@ -136,8 +199,8 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
           <input
             type="text"
             id="name"
-            name="name"
-            value={task.name}
+            name="task_name"
+            value={task.task_name}
             onChange={handleChange}
             required
           />
@@ -147,17 +210,14 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
           <label htmlFor="tags">Tags:</label>
           <select
             id="tags"
-            name="tags"
+            name="task_tags"
             ref={tagsRef}
             className="choices-multiple"
             multiple={true} // Set this to true to allow multiple selections
           >
-            <option value="Frontend">FRONTEND</option>
-            <option value="UI/UX">UI/UX</option>
-            <option value="Backend">BACKEND</option>
-            <option value="Database">DATABASE</option>
-            <option value="Testing">TESTING</option>
-            <option value="API">API</option>
+            {availableTags.map(tag => (
+              <option key={tag.tasktag_id} value={tag.tasktag_id}>{tag.tag_name}</option>
+            ))}
           </select>
         </div>
 
@@ -175,15 +235,15 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
           <label htmlFor="personInCharge">Person in Charge:</label>
           <select
             id="personInCharge"
-            name="personInCharge"
-            value={task.personInCharge}
-            onChange={handleChange}
-            className={`person-${task.personInCharge.toLowerCase()}`}
+            name="user_token"
+            value={task.user_token}
+            onChange={handleUserChange}
+            className={`person-${task.user_name.toLowerCase()}`}
           >
-            <option value="Alvin">ALVIN</option>
-            <option value="Bryan">BRYAN</option>
-            <option value="Joey">JOEY</option>
-            <option value="Shelly">SHELLY</option>
+            <option value={""}>None</option>
+            {availableUsers.map(user => (
+              <option key={user.user_id} value={user.user_id}>{user.user_name}</option>
+            ))}
           </select>
         </div>
 
@@ -191,15 +251,14 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
           <label htmlFor="priority">Priority:</label>
           <select
             id="priority"
-            name="priority"
-            value={task.priority}
+            name="taskpriority_id"
+            value={task.taskpriority_id}
             onChange={handleChange}
-            className={`priority-${task.priority.toLowerCase()}`}
+            className={`priority-${task.taskpriority_id}`}
           >
-            <option value="LOW">LOW</option>
-            <option value="MEDIUM">MEDIUM</option>
-            <option value="HIGH">HIGH</option>
-            <option value="URGENT">URGENT</option>
+            {availablePriorities.map(priority => (
+              <option key={priority.taskpriority_id} value={priority.taskpriority_id}>{priority.priority_name}</option>
+            ))}
           </select>
         </div>
 
@@ -208,10 +267,10 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
           <input
             type="range"
             id="storyPoint"
-            name="storyPoint"
+            name="story_point"
             min="1"
             max="10"
-            value={task.storyPoint}
+            value={task.story_point}
             onChange={handleChange}
             className="slider"
           />
@@ -225,26 +284,18 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
         <div className="form-field">
           <label>Type of Task:</label>
           <div className="type-of-task">
-            <label>
-              <input
-                type="radio"
-                name="typeOfTask"
-                value="Story"
-                checked={task.typeOfTask === 'Story'}
-                onChange={handleChange}
-              />{' '}
-              Story
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="typeOfTask"
-                value="Bug"
-                checked={task.typeOfTask === 'Bug'}
-                onChange={handleChange}
-              />{' '}
-              Bug
-            </label>
+            {availableTypes.map((type) => (
+              <label key={type.tasktype_id}>
+                <input
+                  type="radio"
+                  name="tasktype_id"
+                  value={type.tasktype_id}
+                  checked={task.tasktype_id === type.tasktype_id.toString()}
+                  onChange={handleChange}
+                />{' '}
+                {type.type_name}
+              </label>
+            ))}
           </div>
         </div>
 
@@ -252,15 +303,14 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
           <label htmlFor="stageOfTask">Stage of Task:</label>
           <select
             id="stageOfTask"
-            name="stageOfTask"
-            value={task.stageOfTask}
+            name="taskstage_id"
+            value={task.taskstage_id}
             onChange={handleChange}
-            className={`stage-${task.stageOfTask.toLowerCase()}`}
+            className={`stage-${task.taskstage_id}`}
           >
-            <option value="PLANNING">PLANNING</option>
-            <option value="DEVELOPMENT">DEVELOPMENT</option>
-            <option value="TESTING">TESTING</option>
-            <option value="INTEGRATION">INTEGRATION</option>
+            {availableStages.map(stage => (
+              <option key={stage.taskstage_id} value={stage.taskstage_id}>{stage.stage_name}</option>
+            ))}
           </select>
         </div>
 
@@ -268,14 +318,14 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
           <label htmlFor="taskStatus">Task Status:</label>
           <select
             id="taskStatus"
-            name="taskStatus"
-            value={task.taskStatus}
+            name="taskstatus_id"
+            value={task.taskstatus_id}
             onChange={handleChange}
-            className={`status-${task.taskStatus.toLowerCase().replace(' ', '')}`}
+            className={`status-${task.taskstatus_id}`}
           >
-            <option value="TO DO">TO DO</option>
-            <option value="IN PROGRESS">IN PROGRESS</option>
-            <option value="COMPLETED">COMPLETED</option>
+            {availableStatuses.map(status => (
+              <option key={status.taskstatus_id} value={status.taskstatus_id}>{status.status_name}</option>
+            ))}
           </select>
         </div>
 

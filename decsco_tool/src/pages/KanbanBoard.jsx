@@ -1,36 +1,40 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import './KanbanBoard.css';
 
 const KanbanBoard = () => {
   const [activeSprints, setActiveSprints] = useState([]);
   const navigate = useNavigate();
 
-  /*
-  // use for local storage
   useEffect(() => {
-    const storedSprints = JSON.parse(localStorage.getItem('sprints')) || [];
-    const active = storedSprints.filter(sprint => sprint.status === 'Active');
-    setActiveSprints(active);
-  }, []);
-  */
 
-  useEffect(() => {
-    const fetchSprints = async () => {
-      try {
-        const response = await axios.get('http://localhost:3001/sprints', {
-         params: {
-          status: 'Active'}
-         });
-        setActiveSprints(response.data);
-      } catch (error) {
-        console.error('Error fetching sprints: ', error);
-      }
-    };
 
     fetchSprints();
   }, []);
+
+  const fetchSprints = async () => {
+    try {
+      // Retrieve active sprints from database
+      const response = await fetch('http://localhost:3001/sprints?sprintstatus_id=2', {
+        method: 'GET'
+      });
+
+      // Sets active sprints to empty if there are no active sprints
+      if (response.status === 204) {
+        setActiveSprints([]);
+        return;
+      } else if (!response.ok) {
+        throw new Error(response.message);
+      }
+      const jsonData = await response.json();
+
+      const storedSprints = jsonData.rows;
+
+      setActiveSprints(storedSprints);
+    } catch (err) {
+      console.error('Error fetching sprints:', err);
+    }
+  }
 
   const handleSprintClick = (sprintId) => {
     navigate(`/kanban-view/${sprintId}`);
@@ -38,12 +42,12 @@ const KanbanBoard = () => {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Completed':
+      case 3:
         return '#489848'; // Green
-      case 'Active':
+      case 2:
         return '#e3c93a'; // Yellow (using orange for better visibility)
       default:
-        return '#348fb9'; // Black for any other status
+        return '#A6A6A6'; // Dark gray for any other status
     }
   };
 
@@ -67,10 +71,10 @@ const KanbanBoard = () => {
           </thead>
           <tbody>
             {activeSprints.map((sprint) => (
-              <tr key={sprint.id} onClick={() => handleSprintClick(sprint.id)}>
-                <td>{sprint.name}</td>
-                <td>{sprint.startDate}</td>
-                <td>{sprint.endDate}</td>
+              <tr key={sprint.sprint_id} onClick={() => handleSprintClick(sprint.sprint_id)}>
+                <td>{sprint.sprint_name}</td>
+                <td>{sprint.display_start_date}</td>
+                <td>{sprint.display_end_date}</td>
                 <td style={{ 
                   backgroundColor: getStatusColor(sprint.status), 
                   color: 'white', 
@@ -78,7 +82,7 @@ const KanbanBoard = () => {
                   padding: '8px',
                   borderRadius: '4px'
                 }}>
-                  {sprint.status}
+                  {sprint.status_name}
                 </td>
               </tr>
             ))}

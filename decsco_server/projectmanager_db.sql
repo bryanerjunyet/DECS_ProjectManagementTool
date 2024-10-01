@@ -11,11 +11,19 @@ CREATE DATABASE project_manager;
 /**
     Table creation
 **/
--- Member tables
-CREATE TABLE Member(
-    member_id SERIAL PRIMARY KEY,
-    display_name VARCHAR(255) NOT NULL,
-    full_name VARCHAR(255) NOT NULL
+-- User tables
+CREATE TABLE SysUser(
+    user_id SERIAL PRIMARY KEY,
+    user_name VARCHAR(255) UNIQUE NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
+    role_id INT NOT NULL,
+    hashed_password VARCHAR(64) NOT NULL,
+    password_salt VARCHAR(32) NOT NULL
+);
+
+CREATE TABLE Role(
+    role_id SERIAL PRIMARY KEY,
+    role_name VARCHAR(255) NOT NULL
 );
 
 -- Task-related tables
@@ -23,7 +31,7 @@ CREATE TABLE Task(
     task_id SERIAL PRIMARY KEY,
     task_name VARCHAR(255) NOT NULL,
     description VARCHAR(1024),
-    member_id INT,
+    user_id INT,
     story_point INT NOT NULL CHECK (story_point >= 1 AND story_point <= 10),
     taskpriority_id INT NOT NULL,
     tasktype_id INT NOT NULL,
@@ -74,7 +82,7 @@ CREATE TABLE JT_TaskHistory(
 CREATE TABLE HistoryEntry(
     histentry_id SERIAL PRIMARY KEY,
     description VARCHAR(1024) NOT NULL,
-    member_id INT NOT NULL,
+    user_id INT,
     histentry_date TIMESTAMP NOT NULL,
     histentrystatus_id INT NOT NULL
 );
@@ -84,14 +92,42 @@ CREATE TABLE HistoryEntryStatus(
     status_name VARCHAR(255) UNIQUE NOT NULL
 );
 
+-- Sprint tables
+CREATE TABLE Sprint(
+    sprint_id SERIAL PRIMARY KEY,
+    sprint_name VARCHAR(255) NOT NULL,
+    start_date TIMESTAMP NOT NULL,
+    end_date TIMESTAMP NOT NULL,
+    sprintstatus_id INT NOT NULL
+);
+
+CREATE TABLE SprintStatus(
+    sprintstatus_id SERIAL PRIMARY KEY,
+    status_name VARCHAR(255) UNIQUE NOT NULL
+);
+
+-- Sprint Backlog/Kanban Board tables
+CREATE TABLE JT_SprintTask(
+    jt_sprinttask_id SERIAL PRIMARY KEY,
+    sprint_id INT NOT NULL,
+    task_id INT UNIQUE NOT NULL
+);
+
+CREATE TABLE JT_UserTime(
+    jt_usertime_id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL,
+    task_id INT NOT NULL,
+    time_taken INT,
+    UNIQUE(user_id, task_id)
+);
 
 /**
     Foreign key assignments
 **/
 -- Task
 ALTER TABLE Task 
-    ADD CONSTRAINT task_member_fk FOREIGN KEY (member_id)
-        REFERENCES Member (member_id)
+    ADD CONSTRAINT task_sysuser_fk FOREIGN KEY (user_id)
+        REFERENCES SysUser (user_id)
             ON DELETE SET NULL;
 
 ALTER TABLE Task 
@@ -131,6 +167,11 @@ ALTER TABLE HistoryEntry
         REFERENCES HistoryEntryStatus (histentrystatus_id)
             ON DELETE RESTRICT;
 
+ALTER TABLE HistoryEntry
+    ADD CONSTRAINT histentry_sysuser_fk FOREIGN KEY (user_id)
+        REFERNCES SysUser(user_id)
+            ON DELETE SET NULL;
+
 -- JT TaskHistory (for Task)
 ALTER TABLE JT_TaskHistory
     ADD CONSTRAINT jt_taskhistory_task_fk FOREIGN KEY (task_id)
@@ -141,3 +182,93 @@ ALTER TABLE JT_TaskHistory
     ADD CONSTRAINT jt_taskhistory_histentry_fk FOREIGN KEY (histentry_id)
         REFERENCES HistoryEntry (histentry_id)
             ON DELETE CASCADE;
+
+-- Sprints
+ALTER TABLE Sprint
+    ADD CONSTRAINT sprint_sprintstatus_fk FOREIGN KEY (sprintstatus_id)
+        REFERENCES SprintStatus (sprintstatus_id)
+            ON DELETE RESTRICT;
+
+-- JT SprintTask (for Sprints)
+ALTER TABLE JT_SprintTask
+    ADD CONSTRAINT jt_sprinttask_sprint_fk FOREIGN KEY (sprint_id)
+        REFERENCES Sprint (sprint_id)
+            ON DELETE CASCADE;
+
+ALTER TABLE JT_SprintTask
+    ADD CONSTRAINT jt_sprinttask_task_fk FOREIGN KEY (task_id)
+        REFERENCES Task (task_id)
+            ON DELETE CASCADE;
+
+-- JT_UserTime
+ALTER TABLE JT_UserTime
+    ADD CONSTRAINT jt_usertime_user_fk FOREIGN KEY (user_id)
+        REFERENCES SysUser (user_id)
+            ON DELETE CASCADE;
+
+ALTER TABLE JT_UserTime
+    ADD CONSTRAINT jt_usertime_task_fk FOREIGN KEY (task_id)
+        REFERENCES Task (task_id)
+            ON DELETE CASCADE;
+
+/**
+    Data insertion
+**/
+-- Task priority
+INSERT INTO TaskPriority (priority_name)
+    VALUES
+        ('Low'),
+        ('Medium'),
+        ('High'),
+        ('Urgent');
+
+-- Task type
+INSERT INTO TaskType (type_name)
+    VALUES
+        ('Story'),
+        ('Bug');
+
+-- Task stage
+INSERT INTO TaskStage (stage_name)
+    VALUES
+        ('Planning'),
+        ('Development'),
+        ('Testing'),
+        ('Integration');
+
+-- Task status
+INSERT INTO TaskStatus (status_name)
+    VALUES
+        ('To Do'),
+        ('In Progress'),
+        ('Completed');
+
+-- Task tags
+INSERT INTO TaskTag (tag_name)
+    VALUES
+        ('Frontend'),
+        ('UI/UX'),
+        ('Backend'),
+        ('Database'),
+        ('Testing'),
+        ('API');
+
+-- Sprint status
+INSERT INTO SprintStatus(status_name)
+    VALUES
+        ('Not Started'),
+        ('Started'),
+        ('Completed');
+
+-- User roles
+INSERT INTO Role(role_name)
+    VALUES
+        ('Team Member'),
+        ('Admin');
+
+-- Task History status
+INSERT INTO HistoryEntryStatus(status_name)
+    VALUES
+        ('Created'),
+        ('Modified'),
+        ('Completed');

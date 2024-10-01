@@ -3,14 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import './LoginPage.css';
 import logo from '../utils/decs_logo.png';
 
-const validUsers = [
-  { username: 'ErJunYet', password: 'ILoveMonash1' },
-  { username: 'IrdeenaIxora', password: 'ILoveMonash2' },
-  { username: 'ChongSuSuen', password: 'ILoveMonash3' },
-  { username: 'BooYeuRou', password: 'ILoveMonash4' },
-  { username: 'DylanWong', password: 'ILoveMonash5' },
-];
-
 function LoginPage({ onLogin }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -20,23 +12,45 @@ function LoginPage({ onLogin }) {
   useEffect(() => {
     const user = localStorage.getItem('user');
     if (user) {
-      onLogin(JSON.parse(user));
+      onLogin(user);
       navigate('/sprint-board');
     }
   }, [navigate, onLogin]);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    const user = validUsers.find(
-      (u) => u.username === username && u.password === password
-    );
-    if (user) {
-      const userInfo = { username: user.username };
-      localStorage.setItem('user', JSON.stringify(userInfo));
-      onLogin(userInfo);
-      navigate('/sprint-board');
-    } else {
-      setError('Invalid username or password');
+
+    // Verifies username and password
+    try {
+      // Checks if username and password are valid
+      const loginRes = await fetch(`http://localhost:3001/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          user_name: username,
+          password: password
+        }),
+      });
+
+      if (loginRes.status === 200) {
+        const loginData = await loginRes.json();
+        const user = {
+          username: username,
+          user_token: loginData.user_token
+        }
+        localStorage.setItem('user', JSON.stringify(user));
+        onLogin(user);
+        navigate('/sprint-board');
+      } else if (loginRes.status === 401) {
+        setError('Invalid username or password');
+      } else {
+        setError('An error occurred during login. Please try again or contact support.');
+        throw new Error(loginRes.message);
+      }
+    } catch (error) {
+      console.error('Failed to verify login:', error);
     }
   };
 

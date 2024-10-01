@@ -58,7 +58,7 @@
   color: white;
 }
 
-.status-active { 
+.status-started { 
   background-color: #e3c93a;
   color: black;
 }
@@ -131,6 +131,12 @@
   min-width: 100px;
   text-align: center;
   color: white;
+}
+
+.kanban-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* Three equal columns */
+  gap: 10px;
 }
 
 .kanban-columns {

@@ -443,6 +443,18 @@ router.patch('/sprints/tasks',
   
         // Builds and sends query to database
         const { query, values} = updateQuery("JT_SprintTask", taskToUpdate, { "task_id" : taskToUpdate.task_id });
+        const response = await db_pool.query(query, values);
+  
+        res.status(200).json(response);
+      } catch (err) {
+        console.error(err.message);
+        res.status(500).json(err.message);
+      };
+    }
+);
+
+
+
 router.get('/sprints/tasks/time',
     // Input validation
     query('user_token').isString().withMessage('User token must be a string'),
@@ -534,6 +546,41 @@ router.post('/sprints/tasks/time',
     }
 );
 
+router.patch('/sprints/tasks/time',
+    body('user_token').isString().withMessage('User token must be a string'),
+    body('task_id').isInt().withMessage('Task ID must be an integer'),
+    body('time_taken').isInt().withMessage('Time taken must be an integer'),
+    async(req, res) => {
+        // Responds with validation error messages
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ errors: errors.array() });
+        }
+    
+        // Attempts to send SQL query to database
+        try {
+            const { 
+                user_token,
+                task_id,
+                time_taken,
+            } = req.body;
+    
+            const userTime = { 
+                user_id: user_token,
+                task_id: parseInt(task_id, 10),
+                time_taken: parseInt(time_taken, 10)
+            };
+
+            if (user_token != undefined) {
+                const decodedToken = decodeUserToken(userTime.user_id)?.user_id;
+                if (decodedToken === null) {
+                    return res.status(400).json({ message: "User token is invalid."});
+                };
+                userTime.user_id = decodedToken;
+            } 
+    
+            // Builds and sends query to database
+            const { query, values} = updateQuery("JT_UserTime", {"time_taken": userTime.time_taken}, { "task_id" : userTime.task_id, "user_id" : userTime.user_id });
         const response = await db_pool.query(query, values);
   
         res.status(200).json(response);

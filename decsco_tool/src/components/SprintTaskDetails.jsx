@@ -10,9 +10,23 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
   const [elapsedTime, setElapsedTime] = useState(task.completionTime || 0);
   const [showHistory, setShowHistory] = useState(false);
   const [taskHistory, setTaskHistory] = useState(task.history || []);
+  const [message, setMessage] = useState('');
   const tagsRef = useRef(null);
   const timerRef = useRef(null);
   const startTimeRef = useRef(null);
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'TO DO':
+        return '#2196F3';
+      case 'IN PROGRESS':
+        return '#FFA500';
+      case 'COMPLETED':
+        return '#4CAF50';
+      default:
+        return '#000000'; // Default color
+    }
+  };
 
   useEffect(() => {
     setEditedTask(task);
@@ -66,6 +80,10 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
         select.addEventListener('change', () => {
           select.className = '';
           select.classList.add(`${classPrefix}-${select.value.toLowerCase().replace(' ', '')}`);
+          if (selectId === 'taskStatus') {
+            select.style.backgroundColor = getStatusColor(select.value);
+            select.style.color = 'white';
+          }
         });
         select.dispatchEvent(new Event('change'));
       }
@@ -88,6 +106,11 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setEditedTask(prevTask => ({ ...prevTask, [name]: value }));
+    if (name === 'taskStatus') {
+      const select = e.target;
+      select.style.backgroundColor = getStatusColor(value);
+      select.style.color = 'white';
+    }
   };
 
   const addHistoryEntry = useCallback((activity) => {
@@ -138,6 +161,9 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
     if (isTimerRunning) {
       clearInterval(timerRef.current);
       setIsTimerRunning(false);
+      const timeLogged = formatTime(elapsedTime - (task.completionTime || 0));
+      setMessage(`You have successfully logged ${timeLogged} of time spent.`);
+      setTimeout(() => setMessage(''), 5000); // Clear message after 5 seconds
     }
   };
 
@@ -149,8 +175,23 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
 
   const completeTask = () => {
     pauseTimer();
-    setEditedTask(prevTask => ({ ...prevTask, taskStatus: 'COMPLETED' }));
+    setEditedTask(prevTask => {
+      const updatedTask = { ...prevTask, taskStatus: 'COMPLETED' };
+      // Force immediate update of the select element
+      setTimeout(() => {
+        const taskStatusSelect = document.getElementById('taskStatus');
+        if (taskStatusSelect) {
+          taskStatusSelect.value = 'COMPLETED';
+          taskStatusSelect.style.backgroundColor = getStatusColor('COMPLETED');
+          taskStatusSelect.style.color = 'white';
+        }
+      }, 0);
+      return updatedTask;
+    });
     addHistoryEntry('Completed');
+    const timeLogged = formatTime(elapsedTime);
+    setMessage(`Task completed! Total time logged: ${timeLogged}`);
+    setTimeout(() => setMessage(''), 5000); // Clear message after 5 seconds
   };
 
   const formatTime = (ms) => {
@@ -163,10 +204,9 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
   return (
     <div className="sprint-task-details-overlay">
       <div className="sprint-task-details">
-        <h2>
-          Task Details
-        </h2>
+        <h2>Task Details</h2>
         <button className="history-button" onClick={() => setShowHistory(true)}>History</button>
+        {message && <div className="message">{message}</div>}
         <form onSubmit={handleSubmit}>
           <div className="form-field">
             <label htmlFor="name">Task Name:</label>
@@ -303,6 +343,10 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
               name="taskStatus"
               value={editedTask.taskStatus}
               onChange={handleChange}
+              style={{
+                backgroundColor: getStatusColor(editedTask.taskStatus),
+                color: 'white'
+              }}
             >
               <option value="TO DO">TO DO</option>
               <option value="IN PROGRESS">IN PROGRESS</option>

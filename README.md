@@ -79,12 +79,17 @@ Lastly, in **Sprint 2**, our focus will encompass the **refinement of Product Ba
 
 ## How to Run the Project
 
-### 1. Install Dependencies
+### 1. Navigate to the Relative Path
+To run the development server, change directory to the relative path by running the command:
+```bash
+cd decsco_tool
+```
+### 2. Install Dependencies
 Make sure you have **Node.js** installed. Then run the following command to install the necessary packages:
 ```bash
 npm install
 ```
-### 2. Run the Development Server
+### 3. Run the Development Server
 To start the development server and view the project locally, run the following command:
 ```bash
 npm run dev
@@ -101,7 +106,7 @@ The DECS Project Management Tool will include the following main features:
 
 - **Product Backlog Management  [COMPLETION: 100%]**
   - Task creation, editing, deletion, and prioritization with tags and filters.
-- **Sprint Board                [COMPLETION: 60%]**
+- **Sprint Board                [COMPLETION: 100%]**
   - Management of sprint planning, sprint names, dates, and Kanban board integration.
 - **Team Board                  [COMPLETION: 0%]**
   - Team management, including task assignments and team effort monitoring.
@@ -114,10 +119,6 @@ This project is built using the PERN stack, which consists of:
 - **Express.js** (Backend Framework)
 - **React.js** (Frontend Framework)
 - **Node.js** (Runtime Environment)
-
-## Additional Information
-- **Version Control**: Git is used for version control. Follow the standard Git workflow (pull, commit, push) and ensure you work on your own individual branches.
-- **Documentation**: This project follows a strict documentation policy, ensuring all code, features, and updates are thoroughly documented for future reference.
 
 ## Contact Information
 For any further queries or support, please reach out to any of the DECS Co. members through their respective emails listed above.

@@ -489,6 +489,51 @@ router.get('/sprints/tasks/time',
         };
     }
 );
+
+router.post('/sprints/tasks/time',
+    body('user_token').isString().withMessage('User token must be a string'),
+    body('task_id').isInt().withMessage('Task ID must be an integer'),
+    body('time_taken').isInt().withMessage('Time taken must be an integer'),
+    async(req, res) => {
+        // Responds with validation error messages
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+        }
+
+        try {
+            // Assign body parameters to local variables
+            const { 
+                user_token,
+                task_id,
+                time_taken
+            } = req.body;
+
+            const userTime = { 
+                user_id: user_token,
+                task_id: parseInt(task_id, 10),
+                time_taken: parseInt(time_taken, 10)
+            };
+
+            if (user_token != undefined) {
+                const decodedToken = decodeUserToken(userTime.user_id)?.user_id;
+                if (decodedToken === null) {
+                    return res.status(400).json({ message: "User token is invalid."});
+                };
+                userTime.user_id = decodedToken;
+            } 
+
+            const { query, values } = insertQuery("JT_UserTime", userTime);
+            const response = await db_pool.query(query + " RETURNING jt_usertime_id", values);
+
+            res.status(201).json(response);
+        } catch (err) {
+            console.error(err.message);
+            res.status(500).json(err.message);
+        }        
+    }
+);
+
         const response = await db_pool.query(query, values);
   
         res.status(200).json(response);

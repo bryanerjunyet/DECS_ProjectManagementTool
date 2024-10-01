@@ -266,11 +266,11 @@ router.get('/sprints/tasks',
                     ? `t.${field} IS NULL` 
                     : `t.${field} = $${index + 1}`;
             } else {
-            return values[index] === null 
-                ? `jst.${field} IS NULL` 
-                : `jst.${field} = $${index + 1}`;
+                return values[index] === null 
+                    ? `jst.${field} IS NULL` 
+                    : `jst.${field} = $${index + 1}`;
             }
-            }).join(' AND ');
+        }).join(' AND ');
 
         // Builds query and sends to database
         const response = await db_pool.query(
@@ -581,13 +581,13 @@ router.patch('/sprints/tasks/time',
     
             // Builds and sends query to database
             const { query, values} = updateQuery("JT_UserTime", {"time_taken": userTime.time_taken}, { "task_id" : userTime.task_id, "user_id" : userTime.user_id });
-        const response = await db_pool.query(query, values);
-  
-        res.status(200).json(response);
-      } catch (err) {
-        console.error(err.message);
-        res.status(500).json(err.message);
-      };
+            const response = await db_pool.query(query, values);
+    
+            res.status(200).json(response);
+        } catch (err) {
+            console.error(err.message);
+            res.status(500).json(err.message);
+        };
     }
 );
 

@@ -85,8 +85,8 @@ const SprintBoard = () => {
       }
 
       if (!newSprint.isEditing) {
-        const resData = response.json();
-        // navigate(`/sprint/${resData.sprint_id}/backlog`); !!!!
+        const resData = await response.json();
+        navigate(`/sprint/${resData.sprint_id}/backlog`);
       }
     } catch (err) {
       console.error('Failed to add new sprint:', err);
@@ -130,7 +130,7 @@ const SprintBoard = () => {
         throw new Error(response.message);
       }
     } catch (err) {
-      console.error('Failed to add new sprint:', err);
+      console.error('Failed to delete sprint:', err);
     }
     loadSprints();
   };

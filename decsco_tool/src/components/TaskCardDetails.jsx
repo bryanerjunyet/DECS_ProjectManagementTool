@@ -235,7 +235,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly }) => {
           <div className="form-field">
             <label htmlFor="tags">Tags:</label>
             {readOnly ? (
-              <div>{editedTask.task_tags.join(', ')}</div>
+              <div>{editedTask.task_tags.map(tag => tag.tag_name).join(', ')}</div>
             ) : (
               <select
                 id="tags"

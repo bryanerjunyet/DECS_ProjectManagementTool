@@ -49,6 +49,9 @@ const ProductBacklog = ({ }) => {
   //>!!!
   const addNewTask = async (task) => {
     try {
+      if (!JSON.parse(localStorage.getItem('user')).user_token) {
+        throw new Error("Invalid user token.");
+      }
       // Add the task to the database
       const response = await fetch('http://localhost:3001/tasks', {
         method: 'POST',
@@ -84,9 +87,10 @@ const ProductBacklog = ({ }) => {
       const histEntry = {
         task_id: returnData.rows[0].task_id,
         description: "Task created",
-        user_token: localStorage.getItem('user_token'),
+        user_token: JSON.parse(localStorage.getItem('user')).user_token,
         status_id: 1  // HARD-CODED
       }
+
       const entryResponse = await fetch(`http://localhost:3001/tasks/history?task_id=${returnData.rows[0].task_id}`, {
         method: 'POST',
         headers: {
@@ -229,7 +233,7 @@ const ProductBacklog = ({ }) => {
         const histEntry = {
           task_id: updatedTask.task_id,
           description: entryDesc,
-          user_token: localStorage.getItem('user_token'),
+          user_token: JSON.parse(localStorage.getItem('user')).user_token,
           status_id: 2  // HARD-CODED
         }
         const entryResponse = await fetch(`http://localhost:3001/tasks/history?task_id=${updatedTask.task_id}`, {

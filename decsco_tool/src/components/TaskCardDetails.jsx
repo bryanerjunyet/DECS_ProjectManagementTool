@@ -4,7 +4,7 @@ import 'choices.js/public/assets/styles/choices.min.css';
 import './TaskCardDetails.css';
 import TaskHistory from './TaskHistory';
 
-const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly }) => {
+const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint = false }) => {
   const [editedTask, setEditedTask] = useState(task);
   const [showHistory, setShowHistory] = useState(false);
 
@@ -16,8 +16,18 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly }) => {
   const [availableStages, setAvailableStages] = useState([]);
   const [availableStatuses, setAvailableStatuses] = useState([]);
   const [availableUsers, setAvailableUsers] = useState([]);
+
+  const [isTimerRunning, setIsTimerRunning] = useState(false);
+  const [elapsedTime, setElapsedTime] = useState(0);
+  const [previousTime, setPreviousTime] = useState(null);
+  const [userToken, SetUserToken] = useState(null);
+
+  const timerRef = useRef(null);
+  const startTimeRef = useRef(null);
   // Fetch available task options from the database
   useEffect(() => {
+    setElapsedTime(0);
+    SetUserToken(JSON.parse(localStorage.getItem('user')).user_token);
     const fetchTags = async () => {
       try {
         // Fetches tag data from database
@@ -176,6 +186,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    saveTimer();
     onSave({ ...editedTask,
       id: Date.now(),
       taskpriority_id: parseInt(editedTask.taskpriority_id, 10),
@@ -193,6 +204,78 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly }) => {
         return null;
       })
     });
+  };
+
+  const saveTimer = () => {
+
+  }
+  const startTimer = () => {
+    if (!isTimerRunning) {
+      setIsTimerRunning(true);
+      startTimeRef.current = Date.now() - elapsedTime;
+      timerRef.current = setInterval(() => {
+        setElapsedTime(Date.now() - startTimeRef.current);
+      }, 1000);
+    }
+  };
+
+  const pauseTimer = () => {
+    if (isTimerRunning) {
+      clearInterval(timerRef.current);
+      setIsTimerRunning(false);
+      const timeLogged = formatTime(elapsedTime - (previousTime || 0));
+      setMessage(`You have successfully logged ${timeLogged} of time spent.`);
+      setTimeout(() => setMessage(''), 5000); // Clear message after 5 seconds
+    }
+  };
+  const completeTask = async () => {
+    try {
+      const response = await fetch(`http://localhost:3001/tasks`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          task_id: task.task_id,
+          taskstatus_id: 3
+        }),
+      });
+      if (!response.ok) {
+        throw new Error(response.message);
+      }
+
+      // Logs changes in task history
+      const histEntry = {
+        task_id: task.task_id,
+        description: "Task completed",
+        user_token: JSON.parse(localStorage.getItem('user')).user_token,
+        status_id: 3  // HARD-CODED
+      }
+      const entryResponse = await fetch(`http://localhost:3001/tasks/history?task_id=${updatedTask.task_id}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(histEntry)
+      });
+      if (!entryResponse.ok) {
+        throw new Error(entryResponse.message);
+      }
+
+      pauseTimer();
+      const timeLogged = formatTime(elapsedTime);
+      setMessage(`Task completed! Total time logged: ${timeLogged}`);
+      setTimeout(() => setMessage(''), 5000); // Clear message after 5 seconds
+    } catch (error) {
+      console.error('Failed to update task:', error);
+    }
+  };
+
+  const formatTime = (ms) => {
+    const seconds = Math.floor(ms / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    return `${hours.toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
   };
 
   // useEffect(() => {
@@ -393,6 +476,30 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly }) => {
               </select>
             )}
           </div>
+
+          {isSprint && (<div className="form-field">
+            <label htmlFor="completionTime">Completion Time:</label>
+            <input
+              type="text"
+              id="completionTime"
+              name="completionTime"
+              value={formatTime(elapsedTime)}
+              readOnly
+            />
+          </div>)}
+
+          {isSprint && (<div className="timer-controls">
+            {!isTimerRunning && editedTask.taskstatus_id !== 3 && (
+              <button type="button" onClick={startTimer} className="start-timer">Start Task</button>
+            )}
+            {isTimerRunning && (
+              <button type="button" onClick={pauseTimer} className="pause-timer">Pause Task</button>
+            )}
+            {editedTask.taskstatus_id !== 3 && (
+              <button type="button" onClick={completeTask} className="complete-task">Complete Task</button>
+            )}
+          </div>)}
+
           <div className="form-actions">
             {!readOnly && (
               <>

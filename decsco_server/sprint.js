@@ -291,6 +291,21 @@ router.get('/sprints/tasks',
             ${whereClause}`,
             values
         );
+
+        for (let i = 0; i < response.rows.length; i++) {
+            // Retrieve task tags
+            const tagResponse = await db_pool.query(
+              `SELECT t.tasktag_id, t.tag_name
+                FROM JT_TaskTags j
+                  JOIN TaskTag t ON j.tasktag_id = t.tasktag_id
+                    WHERE j.task_id = $1;`,
+              [response.rows[i].task_id]
+            );
+            
+            response.rows[i].task_tags = tagResponse.rows
+        }    
+
+
         if (response.rows.length === 0) {
             res.status(204).json();
         } else {
@@ -357,7 +372,7 @@ Removes all sprint assignments from task
 */
 router.delete('/sprints/tasks',
   // Data validation
-  query('sprint_id').isInt().withMessage('Sprint ID must be an integer'),
+  query('task_id').isInt().withMessage('Task ID must be an integer'),
   async(req, res) => {
     // Responds with validation error messages
     const errors = validationResult(req);
@@ -367,11 +382,11 @@ router.delete('/sprints/tasks',
     // Attempts to send SQL query to database
     try {
       const { 
-        sprint_id
+        task_id
       } = req.query;
 
       const assignToDelete = { 
-        sprint_id
+        task_id
       };
 
       // Builds query and sends to database

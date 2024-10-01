@@ -24,7 +24,7 @@ const ProductBacklog = ({ }) => {
   const loadTasks = async () => {
     try {
       // Retrieve tasks from database
-      const response = await fetch('http://localhost:3001/tasks', {
+      const response = await fetch('http://localhost:3001/product_backlog', {
         method: 'GET'
       });
 

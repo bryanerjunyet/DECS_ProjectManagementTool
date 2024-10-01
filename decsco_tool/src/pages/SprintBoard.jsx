@@ -137,9 +137,9 @@ const SprintBoard = () => {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Completed':
+      case 3:
         return '#489848'; // Green
-      case 'Active':
+      case 2:
         return '#e3c93a'; // Yellow (using orange for better visibility)
       default:
         return '#348fb9'; // Black for any other status
@@ -169,11 +169,11 @@ const SprintBoard = () => {
           </thead>
           <tbody>
             {sprints.map((sprint) => (
-              <tr key={sprint.id}>
-                <td onClick={() => handleSprintClick(sprint)}>{sprint.name}</td>
-                <td>{sprint.startDate}</td>
-                <td>{sprint.endDate}</td>
-                <td style={{ backgroundColor: getStatusColor(sprint.status), color: 'white', fontWeight: 'bold' }}>
+              <tr key={sprint.sprint_id}>
+                <td onClick={() => handleSprintClick(sprint)}>{sprint.sprint_name}</td>
+                <td>{sprint.display_start_date}</td>
+                <td>{sprint.display_end_date}</td>
+                <td style={{ backgroundColor: getStatusColor(sprint.sprintstatus_id), color: 'white', fontWeight: 'bold' }}>
                   {sprint.status}
                 </td>
                 <td>

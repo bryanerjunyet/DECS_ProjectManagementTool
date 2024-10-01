@@ -8,6 +8,7 @@ import './SprintDetails.css';
 const SprintDetails = ({ sprint, onClose, onUpdate }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [currentSprint, setCurrentSprint] = useState(sprint);
+  const [sprintTasks, setSprintTasks] = useState([]);
   const [selectedTask, setSelectedTask] = useState(null);
 
   useEffect(() => {
@@ -120,10 +121,10 @@ const SprintDetails = ({ sprint, onClose, onUpdate }) => {
   return (
     <div className="modal-overlay">
       <div className="modal-content sprint-details-modal">
-        <h2>{currentSprint.name}</h2>
-        <p>Start Date: {currentSprint.startDate}</p>
-        <p>End Date: {currentSprint.endDate}</p>
-        <p>Status: <StatusBadge status={currentSprint.status} /></p>
+        <h2>{currentSprint.sprint_name}</h2>
+        <p>Start Date: {currentSprint.display_start_date}</p>
+        <p>End Date: {currentSprint.display_end_date}</p>
+        <p>Status: <StatusBadge status={currentSprint.status_name} /></p>
         {isSprintEditable && (
           <button className="edit-sprint-button" onClick={handleEditClick}>Edit Sprint</button>
         )}

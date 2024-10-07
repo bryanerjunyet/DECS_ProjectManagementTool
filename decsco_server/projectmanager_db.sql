@@ -116,8 +116,8 @@ CREATE TABLE JT_UserTime(
     jt_usertime_id SERIAL PRIMARY KEY,
     user_id INT NOT NULL,
     task_id INT NOT NULL,
-    time_taken INT,
-    UNIQUE(user_id, task_id)
+    time_taken INT NOT NULL,
+    datetime TIMESTAMP NOT NULL
 );
 
 /**

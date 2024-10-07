@@ -146,14 +146,68 @@ router.get('/users',
             } else {
                 res.status(200).json(response);
             }
+        } catch (err) {
+            console.error(err.message);
+            res.status(500).json(err.message);
+        };
+    }
+);
 
-            // const { query, values } = searchQuery("SysUser", userToSearch);
-            // const response = await db_pool.query(query, values);
+/*
+Deletes a user
+- Prevents deletion if user has assigned tasks
 
-            // if ()
+--- Input ---
+user_token (String): User token used to represent user_id in the frontend
 
-            // // const { query, values } = insertQuery("SysUser", newUser);
-            // // const response = await db_pool.query(query, values);
+--- Output ---
+Status 204: Deletion was successful
+    Returns: Nothing
+Status 409: Deletion prevented; user still has assigned tasks
+    Returns: Array of user tasks (includes task details)
+*/
+router.delete('/users', 
+    // Body validation
+    query('user_token').isString().withMessage('User token must be a string'),
+    async(req, res) => {
+        // Responds with validation error messages
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+        }
+
+        // Attempts to delete user from database
+        try {
+            // Assign query parameters to local variables
+            const { 
+                user_token = undefined
+            } = req.query;
+
+            const userToSearch = {
+                user_id: user_token
+            };
+            
+            console.log(user_token)
+            if (user_token != undefined) {
+                const decodedToken = decodeUserToken(userToSearch.user_id)?.user_id;
+                if (decodedToken === null) {
+                    return res.status(400).json({ message: "User token is invalid."});
+                };
+                userToSearch.user_id = decodedToken;
+            } 
+            
+            // Gets any tasks related to user for reassignment
+            let {query, filteredValues: values} = searchQuery("Task", userToSearch);
+            const taskRes = await db_pool.query(query, values);
+            
+            // Sends back user's tasks if there are any
+            if (taskRes.rows.length > 0) {
+               return res.status(409).json(taskRes.rows);
+            }
+
+            ({query, values} = deleteQuery("SysUser", userToSearch));
+            await db_pool.query(query, values);
+            return res.status(204).json();
         } catch (err) {
             console.error(err.message);
             res.status(500).json(err.message);

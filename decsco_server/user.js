@@ -70,6 +70,15 @@ router.post('/users',
 Retrieves user details
 - Can retrieve either a single user or all user details
 - For now, only can search by user ID (tokenized)
+
+--- Input ---
+user_token (String): User token used to represent user_id in the frontend
+
+--- Output ---
+Status 204: No user found with token
+    Returns: Nothing
+Status 200: Users found
+    Returns: Array of users
 */
 router.get('/users',
     // Body validation

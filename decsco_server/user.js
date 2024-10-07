@@ -30,7 +30,6 @@ router.post('/users',
             const { 
                 user_name,
                 password,
-                full_name,
                 role_id
             } = req.body;
             
@@ -38,7 +37,6 @@ router.post('/users',
 
             const newUser = { 
                 user_name,
-                full_name,
                 role_id: parseInt(role_id, 10),
                 hashed_password: crypto.createHash('sha256').update(password + salt).digest('hex'),
                 password_salt: salt

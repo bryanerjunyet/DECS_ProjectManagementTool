@@ -15,7 +15,6 @@ CREATE DATABASE project_manager;
 CREATE TABLE SysUser(
     user_id SERIAL PRIMARY KEY,
     user_name VARCHAR(255) UNIQUE NOT NULL,
-    full_name VARCHAR(255) NOT NULL,
     role_id INT NOT NULL,
     hashed_password VARCHAR(64) NOT NULL,
     password_salt VARCHAR(32) NOT NULL

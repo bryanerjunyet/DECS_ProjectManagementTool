@@ -10,12 +10,21 @@ const {generateUserToken, decodeUserToken, compareUserTokens} = require('./auth'
 
 /*
 Adds a new user
+- Password will be hashed in database
+
+--- Input ---
+user_name (String): Username of user
+password (String): Password of user
+role_id (Int): Role ID of user role
+
+--- Output ---
+Status 201: User creation successful
+    Returns: {user_token} - user_token has user token of newly created user. Use this to refer to the new user
 */
 router.post('/users',
     // Body validation
     body('user_name').isString().withMessage('Username must be a string').notEmpty().withMessage('Username is required'),
     body('password').isString().withMessage('Password must be a string').notEmpty().withMessage('Password is required'),
-    body('full_name').isString().withMessage('Full name must be a string').notEmpty().withMessage('Full name is required'),
     body('role_id').isInt().withMessage('Role ID must be an integer').notEmpty().withMessage('Role is required'),
     async(req, res) => {
         // Responds with validation error messages
@@ -43,8 +52,13 @@ router.post('/users',
             };
 
             const { query, values } = insertQuery("SysUser", newUser);
-            const response = await db_pool.query(query, values);
-            res.status(201).json(response);
+            const response = await db_pool.query(query + " RETURNING user_id", values);
+            
+            // Tokenizes the user_id return
+            response.rows[0].user_token = generateUserToken(response.rows[0].user_id);
+            delete response.rows[0].user_id;
+
+            res.status(201).json(response.rows[0]);
         } catch (err) {
             console.error(err.message);
             res.status(500).json(err.message);

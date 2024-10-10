@@ -13,13 +13,16 @@ Adds a new user
 - Password will be hashed in database
 
 --- Input ---
-user_name (String): Username of user
-password (String): Password of user
-role_id (Int): Role ID of user role
+user_name (String) [Required]: Username of user
+password (String) [Required]: Password of user
+role_id (Int) [Required]: Role ID of user role
 
 --- Output ---
 Status 201: User creation successful
-    Returns: {user_token} - user_token has user token of newly created user. Use this to refer to the new user
+    Returns: {user_token: user token of newly created user. Use this to refer to the new user}
+
+Status 400: Incorrect format for some input
+    Returns: Object -> {errors: tells you what input is incorrect}
 */
 router.post('/users',
     // Body validation
@@ -72,16 +75,20 @@ Retrieves user details
 - For now, only can search by user ID (tokenized)
 
 --- Input ---
-user_token (String): User token used to represent user_id in the frontend
+user_token (String) [Optional]: User token used to represent user_id in the frontend
 
 --- Output ---
-Status 204: No user found with token
-    Returns: Nothing
 Status 200: Users found
     Returns: Array of users
+
+Status 204: No user found with token
+    Returns: Nothing
+
+Status 400: Incorrect format for some input
+    Returns: Object -> {errors: tells you what input is incorrect}
 */
 router.get('/users',
-    // Body validation
+    // Query validation
     query('user_token').optional().isString().withMessage('User token must be a string'),
     async(req, res) => {
         // Responds with validation error messages
@@ -101,7 +108,6 @@ router.get('/users',
                 user_id: user_token
             };
             
-            console.log(user_token)
             if (user_token != undefined) {
                 const decodedToken = decodeUserToken(userToSearch.user_id)?.user_id;
                 if (decodedToken === null) {
@@ -158,13 +164,17 @@ Deletes a user
 - Prevents deletion if user has assigned tasks
 
 --- Input ---
-user_token (String): User token used to represent user_id in the frontend
+user_token (String) [Required]: User token used to represent user_id in the frontend
 
 --- Output ---
 Status 204: Deletion was successful
     Returns: Nothing
-Status 409: Deletion prevented; user still has assigned tasks
-    Returns: Array of user tasks (includes task details)
+
+Status 409: Deletion was not successful; user still has assigned tasks
+    Returns: Array of user's assigned tasks (includes task details)
+
+Status 400: Incorrect format for some input
+    Returns: Object -> {errors: tells you what input is incorrect}
 */
 router.delete('/users', 
     // Body validation
@@ -187,7 +197,6 @@ router.delete('/users',
                 user_id: user_token
             };
             
-            console.log(user_token)
             if (user_token != undefined) {
                 const decodedToken = decodeUserToken(userToSearch.user_id)?.user_id;
                 if (decodedToken === null) {

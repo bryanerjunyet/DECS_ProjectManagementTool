@@ -216,6 +216,83 @@ router.delete('/users',
 );
 
 /*
+Updates a user's details
+
+--- Input ---
+user_token (String) [Required]: The user to modify
+user_name (String) [Optional]: User name to change to
+password (String) [Optional]: Password to change to
+role_id (Int) [Optional]: Role to change to
+
+--- Output ---
+Status 200: Successful modification
+    Returns: Nothing
+
+Status 400: Incorrect format for some input
+    Returns: Object -> {errors: tells you what input is incorrect}
+*/
+router.patch('/users',
+    // Body validation
+    body('user_token').isString().withMessage('User token must be a string').notEmpty().withMessage('User token is required'),
+    body('user_name').optional().isString().withMessage('Username must be a string'),
+    body('password').optional().isString().withMessage('Password must be a string'),
+    body('role_id').optional().isInt().withMessage('Role ID must be an integer'),
+    async(req, res) => {
+        // Responds with validation error messages
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+        }
+
+        // Attempts to modify user in database
+        try {
+            // Assign body parameters to local variables
+            const { 
+                user_token,
+                user_name = undefined,
+                password = undefined,
+                role_id = undefined
+            } = req.body;
+
+            const userToUpdate = { 
+                user_id: user_token,
+                user_name,
+                password,
+                role_id: role_id == undefined ? undefined : parseInt(role_id, 10),
+            };
+
+            // Checks if there are any valid changes
+            if (Object.keys(userToUpdate).filter(key => userToUpdate[key] !== undefined).length <= 1) {
+                return res.status(400).json({ message: "No valid fields to change."})
+            }
+            
+            // Decodes user token to user ID
+            const decodedToken = decodeUserToken(userToUpdate.user_id)?.user_id;
+            if (decodedToken === null) {
+                return res.status(400).json({ message: "User token is invalid."});
+            };
+            userToUpdate.user_id = decodedToken;
+
+            if (password != undefined) {
+                const salt = crypto.randomBytes(16).toString('hex');
+                userToUpdate.hashed_password = crypto.createHash('sha256').update(userToUpdate.password + salt).digest('hex');
+                userToUpdate.password_salt = salt;
+                delete userToUpdate.password;
+            }
+
+            // Builds and sends query to database
+            const { query, values} = updateQuery("SysUser", userToUpdate, { "user_id" : userToUpdate.user_id });
+            const response = await db_pool.query(query, values);
+
+            res.status(200).json();
+        } catch (err) {
+            console.error(err.message);
+            res.status(500).json(err.message);
+        };
+    }
+);
+
+/*
     Compare user tokens
 */
 router.get('/users/compare_tokens',

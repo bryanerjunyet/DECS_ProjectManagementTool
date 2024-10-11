@@ -39,10 +39,10 @@ const SprintBoard = () => {
       for (const sprint of storedSprints) {
         const startDate = new Date(sprint.start_date);
         const endDate = new Date(sprint.end_date);
-        if (sprint.sprintstatus_id === 1 && startDate <= today) {
-          await updateSprintStatus(sprint, 2);
-        } else if (sprint.sprintstatus_id === 2 && endDate > today) {
-          await updateSprintStatus(sprint, 3);
+        if (sprint.sprintstatus_id === 1 && startDate <= today && today <= endDate) {
+          await updateSprintStatus(sprint, 2); // Set to Active
+        } else if (sprint.sprintstatus_id !== 3 && endDate < today) {
+          await updateSprintStatus(sprint, 3); // Set to Completed
         }
       }
 
@@ -64,6 +64,12 @@ const SprintBoard = () => {
       if (!updateRes.ok) {
         throw new Error(updateRes.message);
       }
+      // Update the local state to reflect the change
+      setSprints(prevSprints => 
+        prevSprints.map(s => 
+          s.sprint_id === sprint.sprint_id ? {...s, sprintstatus_id: status_id} : s
+        )
+      );
     } catch (err) {
       console.error('Error automatically updating sprint status:', err);
     }
@@ -111,7 +117,20 @@ const SprintBoard = () => {
     setSelectedSprint(null);
   };
 
-  const handleSprintAction = (sprint) => navigate(`/kanban-view/${sprint.sprint_id}`);
+  const handleSprintAction = async (sprint) => {
+    // Check and update sprint status before navigating
+    const today = new Date();
+    const startDate = new Date(sprint.start_date);
+    const endDate = new Date(sprint.end_date);
+
+    if (sprint.sprintstatus_id === 1 && startDate <= today && today <= endDate) {
+      await updateSprintStatus(sprint, 2); // Set to Active
+    } else if (sprint.sprintstatus_id !== 3 && endDate < today) {
+      await updateSprintStatus(sprint, 3); // Set to Completed
+    }
+
+    navigate(`/kanban-view/${sprint.sprint_id}`);
+  };
 
   const toggleDeleteButtons = () => {
     setShowDeleteButtons(!showDeleteButtons);

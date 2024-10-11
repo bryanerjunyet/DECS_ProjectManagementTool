@@ -32,7 +32,7 @@ const insertQuery = (tableName, fieldData) => {
  *  query - the constructed SQL query
  *  values - the values to be used for the query
  */
-const searchQuery = (tableName, fieldData, selectedFields = []) => {
+const searchQuery = (tableName, fieldData = {}, selectedFields = []) => {
     // Removes undefined fields (Use null instead if you are attempting to insert NULL values)
     const fields = Object.keys(fieldData).filter(key => fieldData[key] !== undefined);
 
@@ -51,7 +51,7 @@ const searchQuery = (tableName, fieldData, selectedFields = []) => {
 
     // Builds the query
     const query = `SELECT ${selectFieldClause} FROM ${tableName}${whereClause}`;
-
+    
     const filteredValues = values.filter(value => value !== null);
     return { query, filteredValues };
 };

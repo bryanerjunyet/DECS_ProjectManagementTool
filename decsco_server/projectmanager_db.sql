@@ -275,4 +275,4 @@ INSERT INTO HistoryEntryStatus(status_name)
 -- Admin account
 INSERT INTO SysUser(user_name, role_id, hashed_password, password_salt)
     VALUES
-        ('Admin', 1, 'd33ee5cb28906f7ab1b9001aa6e28debc27ce59d3e64f0ad58054062d032c25d', '59eb2a63b7723435045a4f9bdddf5522');
+        ('Admin', 2, 'd33ee5cb28906f7ab1b9001aa6e28debc27ce59d3e64f0ad58054062d032c25d', '59eb2a63b7723435045a4f9bdddf5522');

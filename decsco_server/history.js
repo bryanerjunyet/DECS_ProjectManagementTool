@@ -164,4 +164,63 @@ router.get('/tasks/history',
   }
 );
 
+/*
+Gets the creation date of a task
+
+--- Input ---
+user_token (Int) [Required]: Used to specify which task's creation date you want to retrieve
+
+--- Output ---
+Status 200: Creation date retrieved successfully
+    Returns: {creation_date: creation date of the task, in ISO string format}
+
+Status 204: No creation log for this task
+    Returns: Nothing
+
+Status 400: Incorrect format for some input
+    Returns: Object -> {errors: tells you what input is incorrect}
+
+*/
+router.get('/tasks/history/creation_date',
+  // Input validation
+  query('task_id').isInt().withMessage('Task ID must be an integer'),
+  async(req, res) => {
+    // Responds with validation error messages
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    // Attempts to send SQL query to database
+    try {
+      const { 
+        task_id
+      } = req.query;
+
+      const taskToSearch = { 
+        task_id
+      };
+
+      // Retrieves full task history details
+      const response = await db_pool.query(
+        `SELECT he.histentry_date
+        FROM JT_TaskHistory jth
+          JOIN HistoryEntry he ON jth.histentry_id = he.histentry_id
+          JOIN HistoryEntryStatus hes ON he.histentrystatus_id = hes.histentrystatus_id
+        WHERE jth.task_id = $1 AND hes.histentrystatus_id = 1`,
+        [taskToSearch.task_id]
+      );
+
+      if (response.rows.length === 0) {
+        res.status(204).json();
+      } else {
+        res.status(200).json({creation_date: response.rows[0].histentry_date});
+      }
+    } catch (err) {
+      console.error(err.message);
+      res.status(500).json(err.message);        
+    };
+  }
+);
+
+
 module.exports = router;

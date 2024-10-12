@@ -1,5 +1,6 @@
 /***
     Main Schema to initialize the project manager database
+    v.01
 ***/
 
 /**

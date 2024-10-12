@@ -163,7 +163,7 @@ ALTER TABLE HistoryEntry
 
 ALTER TABLE HistoryEntry
     ADD CONSTRAINT histentry_sysuser_fk FOREIGN KEY (user_id)
-        REFERNCES SysUser(user_id)
+        REFERENCES SysUser(user_id)
             ON DELETE SET NULL;
 
 -- JT TaskHistory (for Task)

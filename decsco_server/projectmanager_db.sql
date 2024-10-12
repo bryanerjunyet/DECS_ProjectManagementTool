@@ -1,12 +1,7 @@
 /***
     Main Schema to initialize the project manager database
+    v.01
 ***/
-
-/**
-    Database creation (change the name as needed)
-**/
-CREATE DATABASE project_manager;
-
 
 /**
     Table creation
@@ -15,7 +10,6 @@ CREATE DATABASE project_manager;
 CREATE TABLE SysUser(
     user_id SERIAL PRIMARY KEY,
     user_name VARCHAR(255) UNIQUE NOT NULL,
-    full_name VARCHAR(255) NOT NULL,
     role_id INT NOT NULL,
     hashed_password VARCHAR(64) NOT NULL,
     password_salt VARCHAR(32) NOT NULL
@@ -117,8 +111,8 @@ CREATE TABLE JT_UserTime(
     jt_usertime_id SERIAL PRIMARY KEY,
     user_id INT NOT NULL,
     task_id INT NOT NULL,
-    time_taken INT,
-    UNIQUE(user_id, task_id)
+    time_taken INT NOT NULL,
+    datetime TIMESTAMP NOT NULL
 );
 
 /**
@@ -169,7 +163,7 @@ ALTER TABLE HistoryEntry
 
 ALTER TABLE HistoryEntry
     ADD CONSTRAINT histentry_sysuser_fk FOREIGN KEY (user_id)
-        REFERNCES SysUser(user_id)
+        REFERENCES SysUser(user_id)
             ON DELETE SET NULL;
 
 -- JT TaskHistory (for Task)
@@ -272,3 +266,8 @@ INSERT INTO HistoryEntryStatus(status_name)
         ('Created'),
         ('Modified'),
         ('Completed');
+
+-- Admin account
+INSERT INTO SysUser(user_name, role_id, hashed_password, password_salt)
+    VALUES
+        ('Admin', 2, 'd33ee5cb28906f7ab1b9001aa6e28debc27ce59d3e64f0ad58054062d032c25d', '59eb2a63b7723435045a4f9bdddf5522');

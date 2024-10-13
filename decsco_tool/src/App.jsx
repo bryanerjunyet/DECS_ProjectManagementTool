@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate, useNavigate } from 'react-router-dom';
 import ProductBacklog from './pages/ProductBacklog';
 import TaskCardForm from './components/TaskCardForm';
 import NavigationSidebar from './components/NavigationSidebar';
@@ -16,10 +16,34 @@ function App() {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
+
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     }
+
+    const verifyValidSession = async () => {
+      const navigate = useNavigate();
+      try {
+        // Checks if user token is valid
+        const user_token = JSON.parse(localStorage.getItem("user").user_token);
+        const response = await fetch(`http://localhost:3001/users?user_token=${user_token}`, {
+          method: 'GET'
+        });
+  
+        if (!response.ok) {
+          console.error("Invalid session");
+          localStorage.removeItem("user");
+          navigate("/login");
+        }
+  
+      } catch (err) {
+        console.error("Invalid session");
+        localStorage.removeItem("user");
+        navigate("/login");
+      }
+    }
+    verifyValidSession()
   }, []);
 
   const handleLogin = (loggedInUser) => {

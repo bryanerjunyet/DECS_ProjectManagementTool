@@ -132,7 +132,6 @@ router.get('/users',
                 `SELECT 
                     SysUser.user_id,
                     SysUser.user_name,
-                    SysUser.full_name,
                     Role.role_id,
                     Role.role_name
                 FROM SysUser

@@ -10,6 +10,7 @@ import KanbanBoard from './pages/KanbanBoard';
 import KanbanView from './pages/KanbanView';
 import SprintTaskDetails from './components/SprintTaskDetails';
 import LoginPage from './pages/LoginPage';
+import TeamBoard from './pages/TeamBoard'; 
 import './App.css';
 
 function App() {
@@ -48,6 +49,8 @@ function App() {
                 <Route path="/kanban-board" element={<KanbanBoard />} />
                 <Route path="/kanban-view/:sprintId" element={<KanbanView />} />
                 <Route path="/sprint/:sprintId/task/:taskId" element={<SprintTaskDetails currentUser={user} />} />
+                <Route path="/team-board" element={<TeamBoard />} />
+                <Route path="*" element={<Navigate to="/team-board" />} />
                 {/* <Route path="*" element={<Navigate to="/sprint-board" />} /> */}
               </Routes>
             </main>

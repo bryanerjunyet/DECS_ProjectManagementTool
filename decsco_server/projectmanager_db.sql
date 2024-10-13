@@ -1,12 +1,7 @@
 /***
     Main Schema to initialize the project manager database
+    v.01
 ***/
-
-/**
-    Database creation (change the name as needed)
-**/
-CREATE DATABASE project_manager;
-
 
 /**
     Table creation
@@ -168,7 +163,7 @@ ALTER TABLE HistoryEntry
 
 ALTER TABLE HistoryEntry
     ADD CONSTRAINT histentry_sysuser_fk FOREIGN KEY (user_id)
-        REFERNCES SysUser(user_id)
+        REFERENCES SysUser(user_id)
             ON DELETE SET NULL;
 
 -- JT TaskHistory (for Task)

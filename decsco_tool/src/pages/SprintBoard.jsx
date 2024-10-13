@@ -161,7 +161,7 @@ const SprintBoard = () => {
       case 2:
         return '#e3c93a'; // Yellow (using orange for better visibility)
       default:
-        return '#A9A9A9'; // Dark gray for any other status
+        return 'rgb(0, 140, 168)'; // Light blue for any other status
     }
   };
 

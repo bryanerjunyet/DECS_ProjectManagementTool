@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import './TeamBoard.css';  // Ensure path is correct
+import './TeamBoard.css';
 
 const TeamBoard = ({ userToken }) => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const { userType } = useParams();
-  const isAdmin = userType === 'admin'; // Check if admin
+  const isAdmin = userType === 'admin';
   const [teamMembers, setTeamMembers] = useState([
     { id: 1, name: 'John Doe', email: 'john.doe@example.com', workingHours: '40' },
     { id: 2, name: 'Jane Smith', email: 'jane.smith@example.com', workingHours: '35' },
@@ -14,8 +14,13 @@ const TeamBoard = ({ userToken }) => {
   ]);
   const [showGraphModal, setShowGraphModal] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
+  const [showReassignModal, setShowReassignModal] = useState(false);
   const [memberToDelete, setMemberToDelete] = useState(null);
-  const [tasksToReassign, setTasksToReassign] = useState([]);
+  const [showPasswordChangeModal, setShowPasswordChangeModal] = useState(false);
+  const [showStaffPasswordChangeModal, setShowStaffPasswordChangeModal] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [selectedStaffMember, setSelectedStaffMember] = useState('');
 
   const handleDateChange = (e, setDateFunction) => {
     setDateFunction(e.target.value);
@@ -29,6 +34,8 @@ const TeamBoard = ({ userToken }) => {
   const closeModal = () => {
     setShowGraphModal(false);
     setSelectedMember(null);
+    setShowReassignModal(false);
+    setMemberToDelete(null);
   };
 
   const loadTeamMembers = async () => {
@@ -53,13 +60,10 @@ const TeamBoard = ({ userToken }) => {
         });
 
         if (response.status === 204) {
-          // Reload the team members after successful deletion
           loadTeamMembers();
         } else if (response.status === 409) {
-          // Handle if user has assigned tasks
-          const data = await response.json();
-          setTasksToReassign(data);
           setMemberToDelete(userId);
+          setShowReassignModal(true);
         } else {
           const data = await response.json();
           console.error('Error deleting user:', data.errors || 'Unknown error');
@@ -83,22 +87,68 @@ const TeamBoard = ({ userToken }) => {
         }),
       });
 
-      // Delete the user after reassigning tasks
       await fetch(`http://localhost:3001/users?user_token=${memberToDelete}`, {
         method: 'DELETE',
       });
 
+      setShowReassignModal(false);
       setMemberToDelete(null);
-      setTasksToReassign([]);
       loadTeamMembers();
     } catch (err) {
       console.error('Error reassigning tasks:', err);
     }
   };
 
+  const handleChangePassword = async (isAdminPassword = true) => {
+    if (newPassword !== confirmPassword) {
+      alert("Passwords don't match!");
+      clearPasswordFields();
+      return;
+    }
+
+    try {
+      const endpoint = isAdminPassword ? 'change-admin-password' : 'change-staff-password';
+      const response = await fetch(`http://localhost:3001/${endpoint}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          user_token: isAdminPassword ? userToken : selectedStaffMember,
+          new_password: newPassword,
+        }),
+      });
+
+      if (response.ok) {
+        alert('Password changed successfully!');
+        closePasswordModals();
+      } else {
+        const errorData = await response.json();
+        alert(errorData.error || 'Failed to change password');
+      }
+    } catch (err) {
+      console.error('Error changing password:', err);
+      alert('An error occurred while changing the password');
+    } finally {
+      clearPasswordFields();
+    }
+  };
+
+  const clearPasswordFields = () => {
+    setNewPassword('');
+    setConfirmPassword('');
+    setSelectedStaffMember('');
+  };
+
+  const closePasswordModals = () => {
+    setShowPasswordChangeModal(false);
+    setShowStaffPasswordChangeModal(false);
+    clearPasswordFields();
+  };
+
   return (
     <div className="team-board">
-      <header>
+      <header className="page-header">
         <h1>{isAdmin ? 'Admin Board' : 'Team Board'}</h1>
         <div className="date-inputs">
           <label>
@@ -118,7 +168,27 @@ const TeamBoard = ({ userToken }) => {
             />
           </label>
         </div>
+        {/* {isAdmin && (
+          <>
+            <button className="change-password-button" onClick={() => setShowPasswordChangeModal(true)}>
+              Admin Password
+            </button>
+            <button className="change-password-button" onClick={() => setShowStaffPasswordChangeModal(true)}>
+              Staff Password
+            </button>
+          </>
+        )} */}
       </header>
+      {isAdmin && (
+        <>
+          <button className="change-admin-password-button" onClick={() => setShowPasswordChangeModal(true)}>
+            Change Admin Password
+          </button>
+          <button className="change-staff-password-button" onClick={() => setShowStaffPasswordChangeModal(true)}>
+            Change Staff Password
+          </button>
+        </>
+      )}
 
       <div className="team-table-container">
         <table className="team-table">
@@ -132,17 +202,22 @@ const TeamBoard = ({ userToken }) => {
           <tbody>
             {teamMembers.map((member) => (
               <tr key={member.id}>
-                <td>
-                  {member.name}{' '}
+                <td className="staff-cell">
                   {isAdmin && (
-                    <button onClick={() => handleDeleteUser(member.id)}>Delete</button>
+                    <button 
+                      className="action-button delete-button"
+                      onClick={() => handleDeleteUser(member.id)}
+                    >
+                      Delete
+                    </button>
                   )}
+                  <span>{member.name}</span>
                 </td>
                 <td>{member.email}</td>
                 <td className="working-hours-cell">
-                  {member.workingHours}
+                  <span>{member.workingHours}</span>
                   <button
-                    className="graph-button"
+                    className="action-button graph-button"
                     onClick={() => handleGraphButtonClick(member)}
                   >
                     View Graph
@@ -168,18 +243,78 @@ const TeamBoard = ({ userToken }) => {
         </div>
       )}
 
-      {memberToDelete && (
-        <div className="reassign-tasks">
-          <h2>Reassign Tasks</h2>
-          <p>The user has tasks assigned. Please select a new user to reassign the tasks to:</p>
-          <select onChange={(e) => handleReassignTasks(e.target.value)}>
-            <option value="">Select a user</option>
-            {teamMembers.map((member) => (
-              <option key={member.id} value={member.id}>
-                {member.name}
-              </option>
-            ))}
-          </select>
+      {showReassignModal && (
+        <div className="modal-overlay" onClick={closeModal}>
+          <div className="modal-content reassign-modal" onClick={(e) => e.stopPropagation()}>
+            <h2>Reassign Tasks</h2>
+            <p>The user has tasks assigned. Please select a new user to reassign the tasks to:</p>
+            <select onChange={(e) => handleReassignTasks(e.target.value)}>
+              <option value="">Select a user</option>
+              {teamMembers.filter(member => member.id !== memberToDelete).map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.name}
+                </option>
+              ))}
+            </select>
+            <button className="close-button" onClick={closeModal}>Cancel</button>
+          </div>
+        </div>
+      )}
+
+      {showPasswordChangeModal && (
+        <div className="modal-overlay" onClick={closePasswordModals}>
+          <div className="modal-content password-change-modal" onClick={(e) => e.stopPropagation()}>
+            <h2>Change Admin Password</h2>
+            <input
+              type="password"
+              placeholder="New Password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+            />
+            <input
+              type="password"
+              placeholder="Confirm New Password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+            <button onClick={() => handleChangePassword(true)}>Change Password</button>
+            <button onClick={closePasswordModals}>Cancel</button>
+          </div>
+        </div>
+      )}
+
+      {showStaffPasswordChangeModal && (
+        <div className="modal-overlay" onClick={closePasswordModals}>
+          <div className="modal-content password-change-modal" onClick={(e) => e.stopPropagation()}>
+            <h2>Change Staff Password</h2>
+            <div className="select-wrapper">
+              <select 
+                value={selectedStaffMember}
+                onChange={(e) => setSelectedStaffMember(e.target.value)}
+              >
+                <option value="">Select a staff member</option>
+                {teamMembers.map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <input
+              type="password"
+              placeholder="New Password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+            />
+            <input
+              type="password"
+              placeholder="Confirm New Password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+            <button onClick={() => handleChangePassword(false)}>Change Password</button>
+            <button onClick={closePasswordModals}>Cancel</button>
+          </div>
         </div>
       )}
     </div>

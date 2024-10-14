@@ -3,36 +3,37 @@
     width: 23vw;
     background-color: #333;
     color: #fff;
-    padding: 20px;
     height: 100vh; /* Full viewport height */
     position: fixed;
     top: 60px; /* Position below the header */
     left: 0;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-}
-
-.navigation_sidebar h2 {
-    margin-bottom: 20px;
+    align-items: center; /* Center horizontally */
+    justify-content: flex-start; /* Start content at the top */
+    padding-top: 50px; /* Adjust this value to move everything lower */
 }
 
 .navigation_sidebar nav ul {
     list-style: none;
     padding: 0;
+    width: 100%; /* Ensure full width */
+    text-align: center;
+    margin-top: 100px; /* Push navigation items down */
 }
 
 .navigation_sidebar nav ul li {
-    margin: 8px;
+    margin: 15px 0; /* Space between the list items */
     cursor: pointer;
     font-size: 30px;
 }
 
 .navigation_sidebar nav ul li .nav-link {
-    text-decoration: none; /* Remove the default underline */
+    text-decoration: none;
     color: white;
     font-size: 22px;
     cursor: pointer;
+    display: block;
 }
 
 .navigation_sidebar nav ul li .nav-link:hover {
@@ -196,4 +197,74 @@
   
   .modal-button.close:hover {
     background-color: #545b62;
+  }
+
+  :root {
+    --font-zoom: 1;
+  }
+  
+  body {
+    font-size: calc(16px * var(--font-zoom));
+  }
+  
+  .sidebar-bottom {
+    margin-top: auto;
+    padding-top: 20px;
+  }
+  
+  .change-bg input[type="file"] {
+    display: none;
+  }
+  
+  .change-bg button,
+  .zoom-button {
+    background-color: #f41a0b;
+    color: white;
+    border: none;
+    padding: 10px;
+    margin: 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: calc(14px * var(--font-zoom));
+  }
+  
+  .change-bg button:hover,
+  .zoom-button:hover {
+    background-color: #9d211c;
+  }
+  
+  .change-bg button:disabled {
+    background-color: #6c757d;
+    cursor: not-allowed;
+  }
+  
+  .zoom-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .zoom-level {
+    font-size: calc(14px * var(--font-zoom));
+    margin: 0 10px;
+  }
+  
+  /* Adjust other text elements to use the zoom variable */
+  .navigation_sidebar nav ul li .nav-link {
+    font-size: calc(22px * var(--font-zoom));
+  }
+  
+  .navigation_sidebar .user-info,
+  .navigation_sidebar .user-info p {
+    font-size: calc(30px * var(--font-zoom));
+  }
+  
+  .logo-text {
+    font-size: calc(38px * var(--font-zoom));
+  }
+  
+  .zoom-button:disabled {
+    background-color: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.5;
   }

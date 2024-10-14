@@ -1,90 +1,18 @@
-// import React, { useState, useEffect } from 'react';
-// import { Link } from 'react-router-dom';
-// import './NavigationSidebar.css';
-// import AdminLogin from './AdminLogin';
-
-// function NavigationSidebar({ username, onLogout }) {
-//   const [showRoleDropdown, setShowRoleDropdown] = useState(false);
-//   const [showAdminLogin, setShowAdminLogin] = useState(false);
-
-//   const handleLogout = () => {
-//     localStorage.removeItem('user');
-//     onLogout()
-//   };
-
-//   const handleRoleSelection = (role) => {
-//     setShowRoleDropdown(false);
-//     // Redirect to the appropriate team board based on the selected role
-//     if (role === 'admin') {
-//       setShowAdminLogin(true);
-//     } else if (role === 'member') {
-//       window.location.href = '/team-board/member';
-//     }
-//   };
-
-//   const handleAdminLoginSubmit = (username, password) => {
-//     if (username === 'Admin' && password === 'Admin12345') {
-//       window.location.href = '/admin-team-board';
-//     } else {
-//       alert('Invalid username or password');
-//     }
-//     setShowAdminLogin(false);
-//   };
-
-//   return (
-//     <div className="navigation_sidebar">
-//       <div className="logo">
-//         <img src="src/utils/decs_logo.png" alt="DECS Co. Logo" />
-//         <span className="logo-text">DECS Co.</span>
-//       </div>
-//       <nav>
-//         <ul>
-//           <li><Link to="/sprint-board" className="nav-link" activeClassName="nav-link--active">Sprint Board</Link></li>
-//           <li><Link to="/product-backlog" className="nav-link" activeClassName="nav-link--active">Product Backlog</Link></li>
-//           <li><Link to="/kanban-board" className="nav-link" activeClassName="nav-link--active">Kanban Board</Link></li>
-//           <li><div className="team-board-dropdown">
-//               <button className="nav-link" onClick={() => setShowRoleDropdown(!showRoleDropdown)}>Team Board</button>
-//               {showRoleDropdown && (
-//                 <div className="dropdown-content">
-//                   <button onClick={() => handleRoleSelection('admin')}>Admin</button>
-//                   <button onClick={() => handleRoleSelection('member')}>Team Member</button>
-//                 </div>
-//               )}
-//             </div>
-//           </li>
-//         </ul>
-//       </nav>
-//       <div className="user-info">
-//         <p>Good day, {username}</p>
-//         <button className="logout" onClick={handleLogout}>Log out</button>
-//       </div>
-//       <AdminLogin isOpen={showAdminLogin} onClose={() => setShowAdminLogin(false)} onSubmit={handleAdminLoginSubmit}>
-//         <div className="admin-login-form">
-//           <label>
-//             Username
-//             <input type="text" name="username" />
-//           </label>
-//           <label>
-//             Password
-//             <input type="password" name="password" />
-//           </label>
-//           <button type="submit">Login</button>
-//         </div>
-//       </AdminLogin>
-//     </div>
-//   );
-// }
-
-// export default NavigationSidebar;
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import './NavigationSidebar.css';
 import AdminLogin from './AdminLogin';
+import ChangeBG from './ChangeBG';
+import ZoomInZoomOut from './ZoomInZoomOut';
+import defaultBg from '../utils/client_background_7.jpg'; // Import default background
 
 function NavigationSidebar({ username, userToken, onLogout }) {
   const [showTeamBoardOptions, setShowTeamBoardOptions] = useState(false);
   const [showAdminLogin, setShowAdminLogin] = useState(false);
+  const [fontZoom, setFontZoom] = useState(1);
+  const [background, setBackground] = useState(defaultBg);
+  const minZoom = 1;
+  const maxZoom = 1.5;
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -94,7 +22,7 @@ function NavigationSidebar({ username, userToken, onLogout }) {
   };
 
   const handleTeamBoardClick = (e) => {
-    e.preventDefault(); // Prevent default link behavior
+    e.preventDefault();
     setShowTeamBoardOptions(true);
   };
 
@@ -108,7 +36,6 @@ function NavigationSidebar({ username, userToken, onLogout }) {
   };
 
   const handleAdminLoginSubmit = async (username, password) => {
-    // Here you would typically make an API call to verify admin credentials
     if (username === 'Admin' && password === 'Admin12345') {
       setShowAdminLogin(false);
       navigate('/team-board/admin');
@@ -123,6 +50,37 @@ function NavigationSidebar({ username, userToken, onLogout }) {
     }
     return location.pathname === path;
   };
+
+  const handleChangeBackground = (newBackground) => {
+    setBackground(newBackground);
+    localStorage.setItem('userBackground', newBackground);
+  };
+
+  const handleZoomIn = () => {
+    setFontZoom(prevZoom => Math.min(prevZoom + 0.1, maxZoom));
+  };
+
+  const handleZoomOut = () => {
+    setFontZoom(prevZoom => Math.max(prevZoom - 0.1, minZoom));
+  };
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--font-zoom', fontZoom);
+  }, [fontZoom]);
+
+  useEffect(() => {
+    const savedBackground = localStorage.getItem('userBackground');
+    if (savedBackground) {
+      setBackground(savedBackground);
+    }
+  }, []);
+
+  useEffect(() => {
+    document.body.style.backgroundImage = `url(${background})`;
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.body.style.backgroundAttachment = 'fixed';
+  }, [background]);
 
   return (
     <div className="navigation_sidebar">
@@ -146,6 +104,18 @@ function NavigationSidebar({ username, userToken, onLogout }) {
           </li>
         </ul>
       </nav>
+
+      <div className="sidebar-bottom">
+        <ChangeBG onChangeBackground={handleChangeBackground} />
+        <ZoomInZoomOut 
+          onZoomIn={handleZoomIn} 
+          onZoomOut={handleZoomOut}
+          currentZoom={fontZoom}
+          minZoom={minZoom}
+          maxZoom={maxZoom}
+        />
+      </div>
+
       <div className="user-info">
         <p>Good day, {username}</p>
         <button className="logout" onClick={handleLogout}>Log out</button>

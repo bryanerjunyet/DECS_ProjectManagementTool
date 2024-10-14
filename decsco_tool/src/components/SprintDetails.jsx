@@ -97,10 +97,10 @@ const SprintDetails = ({ sprint, onClose, onUpdate }) => {
     switch (status) {
       case 'Completed':
         return '#489848'; // Green
-      case 'Active':
+      case 'Started':
         return '#e3c93a'; // Yellow (using orange for better visibility)
       default:
-        return '#A9A9A9'; // Dark gray for any other status
+        return 'rgb(0, 140, 168)'; // Light blue for any other status
     }
   };
 

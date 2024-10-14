@@ -278,6 +278,25 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
     return `${hours.toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
   };
 
+  const getPriorityClass = (priorityId) => {
+    switch (parseInt(priorityId)) {
+      case 1: return 'priority-low';
+      case 2: return 'priority-medium';
+      case 3: return 'priority-high';
+      case 4: return 'priority-urgent';
+      default: return '';
+    }
+  };
+
+  const getStatusClass = (statusId) => {
+    switch (parseInt(statusId)) {
+      case 1: return 'status-todo';
+      case 2: return 'status-inprogress';
+      case 3: return 'status-completed';
+      default: return '';
+    }
+  };
+  
   // useEffect(() => {
   //   const applyDynamicClasses = (elementId, valueProperty, classPrefix) => {
   //     const element = document.getElementById(elementId);
@@ -296,9 +315,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
     <div className="task-card-details-overlay">
       <div className="task-card-details">
         <div className="task-card-header">
-          <h1>
-            Task Details
-          </h1>
+          <h1>Task Details</h1>
           <button className="history-button" onClick={() => setShowHistory(true)}>History</button>
         </div>
         <form onSubmit={handleSubmit}>
@@ -314,7 +331,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               readOnly={readOnly}
             />
           </div>
-
+  
           <div className="form-field">
             <label htmlFor="tags">Tags:</label>
             {readOnly ? (
@@ -325,7 +342,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
                 name="tags"
                 ref={tagsRef}
                 className="choices-multiple"
-                multiple={true} // Set this to true to allow multiple selections
+                multiple={true}
               >
                 {availableTags.map(tag => (
                   <option key={tag.tasktag_id} value={tag.tasktag_id}>{tag.tag_name}</option>
@@ -333,7 +350,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               </select>
             )}
           </div>
-
+  
           <div className="form-field">
             <label htmlFor="description">Description:</label>
             <textarea
@@ -344,7 +361,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               readOnly={readOnly}
             />
           </div>
-
+  
           <div className="form-field">
             <label htmlFor="personInCharge">Person in Charge:</label>
             {readOnly ? (
@@ -366,11 +383,11 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               </select>
             )}
           </div>
-
+  
           <div className="form-field">
             <label htmlFor="priority">Priority:</label>
             {readOnly ? (
-              <div id="priority" className={`priority-${editedTask.taskpriority_id}`}>
+              <div id="priority" className={`priority ${getPriorityClass(editedTask.taskpriority_id)}`}>
                 {editedTask.priority_name}
               </div>
             ) : (
@@ -379,7 +396,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
                 name="taskpriority_id"
                 value={editedTask.taskpriority_id}
                 onChange={handleChange}
-                className={`priority-${editedTask.taskpriority_id}`}
+                className={`priority ${getPriorityClass(editedTask.taskpriority_id)}`}
               >
                 {availablePriorities.map(priority => (
                   <option key={priority.taskpriority_id} value={priority.taskpriority_id}>{priority.priority_name}</option>
@@ -387,7 +404,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               </select>
             )}
           </div>
-
+  
           <div className="form-field">
             <label htmlFor="storyPoint">Story Point:</label>
             {readOnly ? (
@@ -412,7 +429,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               </>
             )}
           </div>
-
+  
           <div className="form-field">
             <label>Type of Task:</label>
             {readOnly ? (
@@ -434,7 +451,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               </div>
             )}
           </div>
-
+  
           <div className="form-field">
             <label htmlFor="stageOfTask">Stage of Task:</label>
             {readOnly ? (
@@ -455,11 +472,11 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               </select>
             )}
           </div>
-
+  
           <div className="form-field">
             <label htmlFor="taskStatus">Task Status:</label>
             {readOnly ? (
-              <div id="taskStatus" className={`status-${editedTask.taskstatus_id}`}>
+              <div id="taskStatus" className={`status ${getStatusClass(editedTask.taskstatus_id)}`}>
                 {editedTask.status_name}
               </div>
             ) : (
@@ -468,7 +485,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
                 name="taskstatus_id"
                 value={editedTask.taskstatus_id}
                 onChange={handleChange}
-                className={`status-${editedTask.taskstatus_id}`}
+                className={`status ${getStatusClass(editedTask.taskstatus_id)}`}
               >
                 {availableStatuses.map(status => (
                   <option key={status.taskstatus_id} value={status.taskstatus_id}>{status.status_name}</option>
@@ -476,30 +493,34 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               </select>
             )}
           </div>
-
-          {isSprint && (<div className="form-field">
-            <label htmlFor="completionTime">Completion Time:</label>
-            <input
-              type="text"
-              id="completionTime"
-              name="completionTime"
-              value={formatTime(elapsedTime)}
-              readOnly
-            />
-          </div>)}
-
-          {isSprint && (<div className="timer-controls">
-            {!isTimerRunning && editedTask.taskstatus_id !== 3 && (
-              <button type="button" onClick={startTimer} className="start-timer">Start Task</button>
-            )}
-            {isTimerRunning && (
-              <button type="button" onClick={pauseTimer} className="pause-timer">Pause Task</button>
-            )}
-            {editedTask.taskstatus_id !== 3 && (
-              <button type="button" onClick={completeTask} className="complete-task">Complete Task</button>
-            )}
-          </div>)}
-
+  
+          {isSprint && (
+            <div className="form-field">
+              <label htmlFor="completionTime">Completion Time:</label>
+              <input
+                type="text"
+                id="completionTime"
+                name="completionTime"
+                value={formatTime(elapsedTime)}
+                readOnly
+              />
+            </div>
+          )}
+  
+          {isSprint && (
+            <div className="timer-controls">
+              {!isTimerRunning && editedTask.taskstatus_id !== 3 && (
+                <button type="button" onClick={startTimer} className="start-timer">Start Task</button>
+              )}
+              {isTimerRunning && (
+                <button type="button" onClick={pauseTimer} className="pause-timer">Pause Task</button>
+              )}
+              {editedTask.taskstatus_id !== 3 && (
+                <button type="button" onClick={completeTask} className="complete-task">Complete Task</button>
+              )}
+            </div>
+          )}
+  
           <div className="form-actions">
             {!readOnly && (
               <>
@@ -515,12 +536,12 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
       </div>
       {showHistory && (
         <TaskHistory
-          task_id={ task.task_id }
+          task_id={task.task_id}
           onClose={() => setShowHistory(false)}
         />
       )}
     </div>
   );
-};
+}
 
 export default TaskCardDetails;

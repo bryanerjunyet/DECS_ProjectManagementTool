@@ -167,7 +167,7 @@ const SprintBoard = () => {
 
   return (
     <div className="sprint-board">
-      <header className="page-header">
+      <header>
         <h1>Sprint Board</h1>
         <button className="create-sprint-btn" onClick={() => setShowCreateModal(true)}>
           + Create Sprint

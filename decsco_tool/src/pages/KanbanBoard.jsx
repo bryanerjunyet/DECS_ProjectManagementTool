@@ -53,7 +53,7 @@ const KanbanBoard = () => {
 
   return (
     <div className="kanban-board">
-      <header className="page-header">
+      <header>
         <h1>Kanban Board</h1>
       </header>
       <div className="sprint-table-container">

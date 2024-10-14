@@ -1,121 +1,47 @@
-// import React, { useState, useEffect } from 'react';
-// import { useNavigate } from 'react-router-dom';
-// import './TeamBoard.css';
-
-// const TeamBoard = () => {
-//   const [teamMembers, setTeamMembers] = useState([]);
-//   const [startDate, setStartDate] = useState('');
-//   const [endDate, setEndDate] = useState('');
-//   const navigate = useNavigate();
-
-//   useEffect(() => {
-//     loadTeamMembers();
-//   }, []);
-
-//   const loadTeamMembers = async () => {
-//     try {
-//       // Fetch team members from the backend
-//       const response = await fetch('http://localhost:3001/team-members');
-//       if (!response.ok) {
-//         throw new Error('Unable to retrieve team members from database.');
-//       }
-//       const data = await response.json();
-//       setTeamMembers(data);
-//     } catch (err) {
-//       console.error('Error fetching team members:', err);
-//     }
-//   };
-
-//   const handleDateChange = (e, setDateFunction) => {
-//     setDateFunction(e.target.value);
-//   };
-
-//   const handleMemberClick = (memberId) => {
-//     // Navigate to the individual team member's page
-//     navigate(`/team-member/${memberId}`);
-//   };
-
-//   return (
-//     <div className="team-board">
-//       <header className="page-header">
-//         <h1>Team Board</h1>
-//         <div className="date-inputs">
-//           <input
-//             type="date"
-//             value={startDate}
-//             onChange={(e) => handleDateChange(e, setStartDate)}
-//             placeholder="Start Date"
-//           />
-//           <input
-//             type="date"
-//             value={endDate}
-//             onChange={(e) => handleDateChange(e, setEndDate)}
-//             placeholder="End Date"
-//           />
-//         </div>
-//       </header>
-//       <div className="team-table-container">
-//         <table className="team-table">
-//           <thead>
-//             <tr>
-//               <th>STAFF</th>
-//               <th>EMAIL</th>
-//               <th>WORKING HOURS</th>
-//             </tr>
-//           </thead>
-//           <tbody>
-//             {teamMembers.map((member) => (
-//               <tr key={member.id} onClick={() => handleMemberClick(member.id)}>
-//                 <td>{member.name}</td>
-//                 <td>{member.email}</td>
-//                 <td>{member.workingHours}</td>
-//               </tr>
-//             ))}
-//           </tbody>
-//         </table>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default TeamBoard;
 import React, { useState, useEffect } from 'react';
-import { useParams} from 'react-router-dom';
-import './TeamBoard.css';
+import { useParams } from 'react-router-dom';
+import './TeamBoard.css';  // Ensure path is correct
 
 const TeamBoard = ({ userToken }) => {
-  //const [teamMembers, setTeamMembers] = useState([]);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const { userType } = useParams();
-  const isAdmin = userType === 'admin';
+  const isAdmin = userType === 'admin'; // Check if admin
   const [teamMembers, setTeamMembers] = useState([
     { id: 1, name: 'John Doe', email: 'john.doe@example.com', workingHours: '40' },
     { id: 2, name: 'Jane Smith', email: 'jane.smith@example.com', workingHours: '35' },
     { id: 3, name: 'Alice Johnson', email: 'alice.johnson@example.com', workingHours: '45' },
   ]);
+  const [showGraphModal, setShowGraphModal] = useState(false);
+  const [selectedMember, setSelectedMember] = useState(null);
   const [memberToDelete, setMemberToDelete] = useState(null);
   const [tasksToReassign, setTasksToReassign] = useState([]);
 
-  useEffect(() => {
-    loadTeamMembers();
-  }, [userToken, startDate, endDate]);
+  const handleDateChange = (e, setDateFunction) => {
+    setDateFunction(e.target.value);
+  };
+
+  const handleGraphButtonClick = (member) => {
+    setSelectedMember(member);
+    setShowGraphModal(true);
+  };
+
+  const closeModal = () => {
+    setShowGraphModal(false);
+    setSelectedMember(null);
+  };
 
   const loadTeamMembers = async () => {
     try {
-      const response = await fetch(`http://localhost:3001/team-members?user_token=${userToken}&start_date=${startDate}&end_date=${endDate}`);
-      if (!response.ok) {
-        throw new Error('Unable to retrieve team members from database.');
-      }
+      const response = await fetch(
+        `http://localhost:3001/team-members?user_token=${userToken}&start_date=${startDate}&end_date=${endDate}`
+      );
+      if (!response.ok) throw new Error('Unable to retrieve team members.');
       const data = await response.json();
       setTeamMembers(data);
     } catch (err) {
       console.error('Error fetching team members:', err);
     }
-  };
-
-  const handleDateChange = (e, setDateFunction) => {
-    setDateFunction(e.target.value);
   };
 
   const handleDeleteUser = async (userId) => {
@@ -127,19 +53,16 @@ const TeamBoard = ({ userToken }) => {
         });
 
         if (response.status === 204) {
-          // User deleted successfully
+          // Reload the team members after successful deletion
           loadTeamMembers();
         } else if (response.status === 409) {
-          // User has assigned tasks
+          // Handle if user has assigned tasks
           const data = await response.json();
           setTasksToReassign(data);
           setMemberToDelete(userId);
-        } else if (response.status === 400) {
-          // Incorrect input
-          const data = await response.json();
-          console.error('Incorrect input:', data.errors);
         } else {
-          throw new Error('Unable to delete user.');
+          const data = await response.json();
+          console.error('Error deleting user:', data.errors || 'Unknown error');
         }
       } catch (err) {
         console.error('Error deleting user:', err);
@@ -149,7 +72,6 @@ const TeamBoard = ({ userToken }) => {
 
   const handleReassignTasks = async (newUserId) => {
     try {
-      // Call the backend to reassign tasks
       await fetch('http://localhost:3001/reassign-tasks', {
         method: 'POST',
         headers: {
@@ -161,7 +83,7 @@ const TeamBoard = ({ userToken }) => {
         }),
       });
 
-      // Delete the user after tasks are reassigned
+      // Delete the user after reassigning tasks
       await fetch(`http://localhost:3001/users?user_token=${memberToDelete}`, {
         method: 'DELETE',
       });
@@ -176,29 +98,28 @@ const TeamBoard = ({ userToken }) => {
 
   return (
     <div className="team-board">
-      <header className="page-header">
-        <h1>{isAdmin ? 'Admin Team Board' : 'Team Board'}</h1>
+      <header>
+        <h1>{isAdmin ? 'Admin Board' : 'Team Board'}</h1>
         <div className="date-inputs">
           <label>
-            Start Date: 
+            Start Date:
             <input
               type="date"
               value={startDate}
               onChange={(e) => handleDateChange(e, setStartDate)}
-              placeholder="Start Date"
             />
           </label>
           <label>
-            End Date:  
+            End Date:
             <input
               type="date"
               value={endDate}
               onChange={(e) => handleDateChange(e, setEndDate)}
-              placeholder="End Date"
             />
           </label>
         </div>
       </header>
+
       <div className="team-table-container">
         <table className="team-table">
           <thead>
@@ -211,16 +132,42 @@ const TeamBoard = ({ userToken }) => {
           <tbody>
             {teamMembers.map((member) => (
               <tr key={member.id}>
-                <td>{member.name} {isAdmin && (
+                <td>
+                  {member.name}{' '}
+                  {isAdmin && (
                     <button onClick={() => handleDeleteUser(member.id)}>Delete</button>
-                  )}</td>
+                  )}
+                </td>
                 <td>{member.email}</td>
-                <td>{member.workingHours}</td>
+                <td className="working-hours-cell">
+                  {member.workingHours}
+                  <button
+                    className="graph-button"
+                    onClick={() => handleGraphButtonClick(member)}
+                  >
+                    View Graph
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      {showGraphModal && (
+        <div className="modal-overlay" onClick={closeModal}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Graph for {selectedMember?.name}</h2>
+            <div className="graph-placeholder">
+              <p>Graph will be displayed here.</p>
+            </div>
+            <button className="close-button" onClick={closeModal}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
       {memberToDelete && (
         <div className="reassign-tasks">
           <h2>Reassign Tasks</h2>
@@ -228,7 +175,9 @@ const TeamBoard = ({ userToken }) => {
           <select onChange={(e) => handleReassignTasks(e.target.value)}>
             <option value="">Select a user</option>
             {teamMembers.map((member) => (
-              <option key={member.id} value={member.id}>{member.name}</option>
+              <option key={member.id} value={member.id}>
+                {member.name}
+              </option>
             ))}
           </select>
         </div>

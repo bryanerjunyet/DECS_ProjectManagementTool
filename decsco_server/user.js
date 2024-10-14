@@ -132,7 +132,6 @@ router.get('/users',
                 `SELECT 
                     SysUser.user_id,
                     SysUser.user_name,
-                    SysUser.full_name,
                     Role.role_id,
                     Role.role_name
                 FROM SysUser
@@ -332,6 +331,25 @@ router.get('/users/compare_tokens',
 
 /*
     Retrieves the user's login token using login credentials
+    - Can be used to verify login
+
+    --- Input ---
+    user_name (String) [Required]: User's username
+    password (String) [Required]: User's password
+
+    --- Output ---
+    Status 200: User login successfully
+        Returns: {
+            user_token: User token used to represent the user ID,
+            role_id: Role ID of the user (use this for anything that requires checking user role)
+        }
+
+    Status 401: User unauthorized; Either username or password is invalid
+        Returns: {error: A string representing}
+
+    Status 400: Incorrect format for some input
+        Returns: Object -> {errors: tells you what input is incorrect}
+
 */
 router.post('/login',
     body('user_name').isString().withMessage('Username must be a string').notEmpty().withMessage('Username is required'),
@@ -367,7 +385,10 @@ router.post('/login',
             const hashed_password = response.rows[0].hashed_password;
             const salt = response.rows[0].password_salt;
             if (hashed_password === crypto.createHash('sha256').update(loginUser.password + salt).digest('hex')) {
-                res.status(200).json({user_token: generateUserToken(response.rows[0].user_id)});
+                res.status(200).json({
+                    user_token: generateUserToken(response.rows[0].user_id),
+                    role_id: response.rows[0].role_id
+                });
             } else {
                 res.status(401).json({ error: 'Password is invalid' });
             }

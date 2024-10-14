@@ -87,7 +87,8 @@ const ProductBacklog = ({ }) => {
       }
       
       let returnData = await response.json();
-      
+
+      // Assign task tags to task in the database
       if (task.task_tags.length !== 0) {
         const tagResponse = await fetch('http://localhost:3001/tasks/tags', {
           method: 'POST',
@@ -109,7 +110,7 @@ const ProductBacklog = ({ }) => {
         status_id: 1
       }
 
-      const entryResponse = await fetch(`http://localhost:3001/tasks/history?task_id=${returnData.rows[0].task_id}`, {
+      const entryResponse = await fetch(`http://localhost:3001/tasks/history`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

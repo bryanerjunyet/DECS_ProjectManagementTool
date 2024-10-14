@@ -1,0 +1,52 @@
+.team-board {
+    padding: 20px;
+    background-color: #1e1e1e;
+    color: white;
+  }
+  
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  
+  .page-header h1 {
+    font-size: 24px;
+    margin: 0;
+  }
+  
+  .date-inputs {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .date-inputs input {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+  }
+  
+  .team-table-container {
+    overflow-x: auto;
+  }
+  
+  .team-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .team-table th {
+    background-color: #333;
+    padding: 10px;
+    text-align: left;
+  }
+  
+  .team-table td {
+    padding: 10px;
+    border-bottom: 1px solid #444;
+  }
+  
+  .team-table tr:hover {
+    background-color: #2a2a2a;
+  }

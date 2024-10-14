@@ -11,6 +11,7 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
   const [showHistory, setShowHistory] = useState(false);
   const [taskHistory, setTaskHistory] = useState(task.history || []);
   const [message, setMessage] = useState('');
+  const [manualTime, setManualTime] = useState('');
   const tagsRef = useRef(null);
   const timerRef = useRef(null);
   const startTimeRef = useRef(null);
@@ -24,7 +25,7 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
       case 'COMPLETED':
         return '#4CAF50';
       default:
-        return '#000000'; // Default color
+        return '#000000';
     }
   };
 
@@ -121,14 +122,12 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
       time: now.toLocaleTimeString(),
       activity: activity,
     };
-    console.log(newEntry);
     setTaskHistory(prevHistory => [...prevHistory, newEntry]);
   }, [currentUser.username]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const hasChanges = JSON.stringify(editedTask) !== JSON.stringify(task);
-    console.log(hasChanges);
     if (hasChanges) {
       const updatedHistory = [
         ...taskHistory,
@@ -163,7 +162,7 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
       setIsTimerRunning(false);
       const timeLogged = formatTime(elapsedTime - (task.completionTime || 0));
       setMessage(`You have successfully logged ${timeLogged} of time spent.`);
-      setTimeout(() => setMessage(''), 5000); // Clear message after 5 seconds
+      setTimeout(() => setMessage(''), 5000);
     }
   };
 
@@ -177,7 +176,6 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
     pauseTimer();
     setEditedTask(prevTask => {
       const updatedTask = { ...prevTask, taskStatus: 'COMPLETED' };
-      // Force immediate update of the select element
       setTimeout(() => {
         const taskStatusSelect = document.getElementById('taskStatus');
         if (taskStatusSelect) {
@@ -191,7 +189,7 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
     addHistoryEntry('Completed');
     const timeLogged = formatTime(elapsedTime);
     setMessage(`Task completed! Total time logged: ${timeLogged}`);
-    setTimeout(() => setMessage(''), 5000); // Clear message after 5 seconds
+    setTimeout(() => setMessage(''), 5000);
   };
 
   const formatTime = (ms) => {
@@ -199,6 +197,21 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
     const minutes = Math.floor(seconds / 60);
     const hours = Math.floor(minutes / 60);
     return `${hours.toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
+  };
+
+  const handleAddTime = () => {
+    const [hours, minutes] = manualTime.split(':').map(Number);
+    if (isNaN(hours) || isNaN(minutes)) {
+      setMessage('Invalid time format. Please use HH:MM.');
+      setTimeout(() => setMessage(''), 5000);
+      return;
+    }
+    const additionalMs = (hours * 3600 + minutes * 60) * 1000;
+    setElapsedTime(prevTime => prevTime + additionalMs);
+    setManualTime('');
+    addHistoryEntry(`Manually added ${formatTime(additionalMs)}`);
+    setMessage(`Successfully added ${formatTime(additionalMs)} to the task.`);
+    setTimeout(() => setMessage(''), 5000);
   };
 
   return (
@@ -363,6 +376,20 @@ const SprintTaskDetails = ({ task, onSave, onClose, currentUser }) => {
               value={formatTime(elapsedTime)}
               readOnly
             />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="manualTime">Add Time (HH:MM):</label>
+            <div className="add-time-container">
+              <input
+                type="text"
+                id="manualTime"
+                value={manualTime}
+                onChange={(e) => setManualTime(e.target.value)}
+                placeholder="HH:MM"
+              />
+              <button type="button" onClick={handleAddTime} className="add-time-button">Add Time</button>
+            </div>
           </div>
 
           <div className="timer-controls">

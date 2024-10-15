@@ -399,4 +399,45 @@ router.post('/login',
     }
 );
 
+router.get('/users/security_questions',
+    body('user_name').isString().withMessage('Username must be a string').notEmpty().withMessage('Username is required'),
+    async(req, res) => {
+        // Responds with validation error messages
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+        }
+        // Attempts to get security questions
+        try {
+            // Assign query parameters to local variables
+            const { 
+                user_name,
+            } = req.query;
+
+            const recoveryUser = { 
+                user_name,
+            };
+
+            const response = await db_pool.query(
+                `SELECT sq.question, 
+                    sq.answer 
+                FROM SysUser su
+                JOIN SecurityQuestion sq ON su.user_id = sq.user_id
+                WHERE su.user_name = $1`, [user_name]);
+
+            // Checks if user exists
+            if (response.rows.length === 0) {
+                return res.status(409).json();
+            } else {
+                return res.status(200).json(response.rows);
+            }
+
+        } catch (err) {
+            console.error(err.message);
+            res.status(500).json(err.message);
+        }
+    }
+);
+
+
 module.exports = router;

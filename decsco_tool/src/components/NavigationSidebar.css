@@ -1,6 +1,6 @@
 /* NavigationSidebar.css */
 .navigation_sidebar {
-    width: 23vw;
+    width: 20vw;
     background-color: #333;
     color: #fff;
     height: 100vh; /* Full viewport height */
@@ -19,7 +19,7 @@
     padding: 0;
     width: 100%; /* Ensure full width */
     text-align: center;
-    margin-top: 100px; /* Push navigation items down */
+    margin-top: 150px; /* Push navigation items down */
 }
 
 .navigation_sidebar nav ul li {
@@ -31,7 +31,7 @@
 .navigation_sidebar nav ul li .nav-link {
     text-decoration: none;
     color: white;
-    font-size: 22px;
+    font-size: 25px;
     cursor: pointer;
     display: block;
 }
@@ -52,7 +52,7 @@
     border-radius: 5px;
     cursor: pointer;
     margin-bottom: 20px;
-    margin-top: 40px;
+    margin-top: 23px;
     width: 260px;
 }
 
@@ -63,7 +63,6 @@
 .navigation_sidebar .user-info {
     display: flex;
     flex-direction: column;
-    font-size: 30px;
     font-family:'Times New Roman', Times, serif;
 }
 
@@ -72,6 +71,7 @@
     flex-direction: column;
     font-size: 30px;
     font-family:'Times New Roman', Times, serif;
+    margin-top: 3px;
     line-height: normal;
 }
 
@@ -216,21 +216,20 @@
     display: none;
   }
   
-  .change-bg button,
-  .zoom-button {
+  .change-bg button{
     background-color: #f41a0b;
     color: white;
-    border: none;
-    padding: 10px;
-    margin: 5px;
-    border-radius: 5px;
+    border: 3px solid #000; /* Example value */;
+    padding: 13px;
+    margin: 10px;
+    border-radius: 10px;
     cursor: pointer;
     font-size: calc(14px * var(--font-zoom));
+
   }
   
-  .change-bg button:hover,
-  .zoom-button:hover {
-    background-color: #9d211c;
+  .change-bg button:hover{
+    background-color: #aa7f7e;
   }
   
   .change-bg button:disabled {
@@ -238,7 +237,7 @@
     cursor: not-allowed;
   }
   
-  .zoom-controls {
+  /* .zoom-controls {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -248,7 +247,7 @@
     font-size: calc(14px * var(--font-zoom));
     margin: 0 10px;
   }
-  
+   */
   /* Adjust other text elements to use the zoom variable */
   .navigation_sidebar nav ul li .nav-link {
     font-size: calc(22px * var(--font-zoom));

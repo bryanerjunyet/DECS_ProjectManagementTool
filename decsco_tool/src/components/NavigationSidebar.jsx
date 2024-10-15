@@ -107,13 +107,13 @@ function NavigationSidebar({ username, userToken, onLogout }) {
 
       <div className="sidebar-bottom">
         <ChangeBG onChangeBackground={handleChangeBackground} />
-        <ZoomInZoomOut 
+        {/* <ZoomInZoomOut 
           onZoomIn={handleZoomIn} 
           onZoomOut={handleZoomOut}
           currentZoom={fontZoom}
           minZoom={minZoom}
           maxZoom={maxZoom}
-        />
+        /> */}
       </div>
 
       <div className="user-info">

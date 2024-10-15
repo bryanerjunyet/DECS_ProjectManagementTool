@@ -172,11 +172,13 @@ import SprintTaskDetails from './components/SprintTaskDetails';
 import LoginPage from './pages/LoginPage';
 import TeamBoard from './pages/TeamBoard'; 
 import ChangeBG from './components/ChangeBG';  // Import ChangeBG component
+import ZoomInZoomOut from './components/ZoomInZoomOut';
 import './App.css';
 
 function App() {
   const [user, setUser] = useState(null);
   const [backgroundImage, setBackgroundImage] = useState('./utils/client_background.jpg'); // Manage background state
+  const [zoom, setZoom] = useState(1); // Manage zoom state
 
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
@@ -198,9 +200,18 @@ function App() {
     setBackgroundImage(newBackground);
   };
 
+  // Handlers for zoom in and zoom out
+  const handleZoomIn = () => {
+    setZoom(prevZoom => Math.min(1.5, prevZoom + 0.1));
+  };
+
+  const handleZoomOut = () => {
+    setZoom(prevZoom => Math.max(1, prevZoom - 0.1));
+  };
+  
   return (
     <Router>
-      <div className="app">
+      <div className="app" style={{ zoom: zoom }}>
         {user ? (
           <>
             <NavigationSidebar 
@@ -238,6 +249,13 @@ function App() {
                 <Route path="*" element={<Navigate to="/sprint-board" />} />
               </Routes>
             </main>
+            <ZoomInZoomOut 
+              onZoomIn={handleZoomIn} 
+              onZoomOut={handleZoomOut} 
+              currentZoom={zoom} 
+              minZoom={1} 
+              maxZoom={1.5} 
+            />
           </>
         ) : (
           <Routes>

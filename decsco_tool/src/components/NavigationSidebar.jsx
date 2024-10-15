@@ -36,11 +36,25 @@ function NavigationSidebar({ username, userToken, onLogout }) {
   };
 
   const handleAdminLoginSubmit = async (username, password) => {
-    if (username === 'Admin' && password === 'Admin12345') {
-      setShowAdminLogin(false);
-      navigate('/team-board/admin');
-    } else {
-      alert('Invalid admin credentials');
+    try {
+      const response = await fetch('http://localhost:3001/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({user_name: username, password: password})
+      });
+
+      const resData = await response.json();
+      console.log(resData.role_id);
+      if (response.status == 200 && resData.role_id == 2) {
+        setShowAdminLogin(false);
+        navigate('/team-board/admin');
+      } else {
+        alert('Invalid admin credentials');
+      }
+    } catch (e) {
+      console.error('Failed to process admin login for team board:', err);
     }
   };
 

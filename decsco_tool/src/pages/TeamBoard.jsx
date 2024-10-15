@@ -1,56 +1,151 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
+import { VegaLite } from 'react-vega';
 import './TeamBoard.css';
 
 const TeamBoard = ({ userToken }) => {
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const { userType } = useParams();
-  const isAdmin = userType === 'admin';
-  const [teamMembers, setTeamMembers] = useState([
-    { id: 1, name: 'John Doe', email: 'john.doe@example.com', workingHours: '40' },
-    { id: 2, name: 'Jane Smith', email: 'jane.smith@example.com', workingHours: '35' },
-    { id: 3, name: 'Alice Johnson', email: 'alice.johnson@example.com', workingHours: '45' },
-  ]);
-  const [showGraphModal, setShowGraphModal] = useState(false);
-  const [selectedMember, setSelectedMember] = useState(null);
-  const [showReassignModal, setShowReassignModal] = useState(false);
-  const [memberToDelete, setMemberToDelete] = useState(null);
-  const [showPasswordChangeModal, setShowPasswordChangeModal] = useState(false);
-  const [showStaffPasswordChangeModal, setShowStaffPasswordChangeModal] = useState(false);
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [selectedStaffMember, setSelectedStaffMember] = useState('');
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
+    const { userType } = useParams();
+    const isAdmin = userType === 'admin';
 
-  const handleDateChange = (e, setDateFunction) => {
-    setDateFunction(e.target.value);
-  };
+    const [teamMembers, setTeamMembers] = useState([]);
+    const [availableUsers, setAvailableUsers] = useState([]);
+    const [tasksToReassign, setTasksToReassign] = useState([]);
+    const [showGraphModal, setShowGraphModal] = useState(false);
+    const [selectedMember, setSelectedMember] = useState(null);
+    const [showReassignModal, setShowReassignModal] = useState(false);
+    const [memberToDelete, setMemberToDelete] = useState(null);
+    const [showPasswordChangeModal, setShowPasswordChangeModal] = useState(false);
+    const [showStaffPasswordChangeModal, setShowStaffPasswordChangeModal] = useState(false);
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [selectedStaffMember, setSelectedStaffMember] = useState('');
 
-  const handleGraphButtonClick = (member) => {
-    setSelectedMember(member);
-    setShowGraphModal(true);
-  };
 
-  const closeModal = () => {
-    setShowGraphModal(false);
-    setSelectedMember(null);
-    setShowReassignModal(false);
-    setMemberToDelete(null);
-  };
+    useEffect(() => {
+        if (startDate && endDate) {
+            loadWorkTime();
+        }
+    }, [startDate, endDate])
+    
+    useEffect(() => {
+      loadAvailableUsers();
+    }, [memberToDelete]);
+    
+    const spec = {
+      "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+      "autosize": {
+        "resize": true
+      },
+      "description": "User's work hours over the selected time period",
+      "data": {"name": "table"},
+      "mark": {
+        "type": "bar",
+        "color": "red"
+      },
+      "encoding": {
+        "x": {
+          "field": "date",
+          "type": "temporal",
+          "title": "Date",
+          "axis": {
+            "format": "%b %d",
+            "labelOverlap": true
+          },
+          "scale": {
+            "nice": "day"
+          }
+          
+        },
+        "y": { "field": "work_time", "type": "quantitative", "title": "Total Work Hours" },
+        "tooltip": [
+          { "field": "date", "type": "temporal", "title": "Date", "format": "%b %d" },
+          { "field": "work_time", "type": "quantitative", "title": "Total Work Hours" }
+        ]
+      },
+      "config": {
+        "view": {
+          "fill": "black"
+        }
+      }
+    }
 
-  const loadTeamMembers = async () => {
+    const handleDateChange = (e, setDateFunction) => {
+        if (setDateFunction === setStartDate) {
+            if ((e.target.value > endDate) && endDate) {
+                alert("Start date cannot be after the end date.");
+                return;
+            }
+        } else if (setDateFunction === setEndDate) {
+            if ((e.target.value < startDate) && startDate) {
+                alert("End date cannot be before the start date.");
+                return;
+            }
+        }
+        setDateFunction(e.target.value);
+    };
+
+    const handleGraphButtonClick = (member) => {
+        setSelectedMember(member);
+        setShowGraphModal(true);
+    };
+
+    const closeModal = () => {
+        setShowGraphModal(false);
+        setSelectedMember(null);
+        setShowReassignModal(false);
+        setMemberToDelete(null);
+    };
+
+  const loadWorkTime = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3001/team-members?user_token=${userToken}&start_date=${startDate}&end_date=${endDate}`
-      );
-      if (!response.ok) throw new Error('Unable to retrieve team members.');
+          `http://localhost:3001/team_board?user_token=${userToken}&start_date=${startDate}&end_date=${endDate}&self=${!isAdmin}`, {
+          method: "GET"
+     });
+      if (!response.ok) throw new Error(`Status ${response.status} - Unable to retrieve work time data.`);
+    
+      if (response.status == 204) {
+        setTeamMembers([]);
+      }
       const data = await response.json();
       setTeamMembers(data);
     } catch (err) {
-      console.error('Error fetching team members:', err);
+      console.error('Error with retrieving work time data:', err);
     }
   };
 
+  const loadAvailableUsers = async () => {
+    try {
+      const getRes = await fetch(`http://localhost:3001/users`, {
+        method: "GET"
+      });
+      if (!getRes.ok) throw new Error(`Status ${getRes.status} - Error fetching users`);
+      const data = await getRes.json();
+      if (memberToDelete) {
+        for (let i = 0; i < data.rows.length; i++) {
+          const compRes = await fetch(`http://localhost:3001/users/compare_tokens?user_token_1=${memberToDelete}&user_token_2=${data.rows[i].user_id}`, {
+            method: "GET"
+          });
+          if (!compRes.ok) throw new Error(`Status ${compRes.status} - Error comparing user tokens`);
+
+          const compData = await compRes.json();
+          if (compData.result == null) {
+            throw new Error(`User token comparison is invalid`);
+          } else if (compData.result) {
+            delete data.rows[i];
+            break;
+          }
+        }
+      }
+      setAvailableUsers(data.rows);
+    } catch (err) {
+      console.error('Error with loading available users:', err);
+    }
+  }
+
+    //?!!
   const handleDeleteUser = async (userId) => {
     const confirmDelete = window.confirm('Are you sure you want to delete this user?');
     if (confirmDelete) {
@@ -60,13 +155,14 @@ const TeamBoard = ({ userToken }) => {
         });
 
         if (response.status === 204) {
-          loadTeamMembers();
+          loadWorkTime();
         } else if (response.status === 409) {
+          const data = await response.json();
+          setTasksToReassign(data);
           setMemberToDelete(userId);
           setShowReassignModal(true);
         } else {
-          const data = await response.json();
-          console.error('Error deleting user:', data.errors || 'Unknown error');
+          throw new Error(`Unknown Status ${response.status}`);
         }
       } catch (err) {
         console.error('Error deleting user:', err);
@@ -74,26 +170,37 @@ const TeamBoard = ({ userToken }) => {
     }
   };
 
-  const handleReassignTasks = async (newUserId) => {
+  const handleReassignTasks = async (userToken) => {
     try {
-      await fetch('http://localhost:3001/reassign-tasks', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          user_token: memberToDelete,
-          new_user_token: newUserId,
-        }),
-      });
+      for (let i = 0; i < tasksToReassign.length; i++) {
+        console.log(`user tok: ${userToken}`)
+        const asRes = await fetch('http://localhost:3001/tasks', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            task_id: tasksToReassign[i].task_id,
+            user_token: userToken,
+          }),
+        });
 
-      await fetch(`http://localhost:3001/users?user_token=${memberToDelete}`, {
+        if (!asRes.ok) throw new Error(`Status ${asRes.status} - Error for reassigning ${tasksToReassign[i].task_id}`);
+      }
+
+      const deleteRes = await fetch(`http://localhost:3001/users?user_token=${memberToDelete}`, {
         method: 'DELETE',
       });
 
-      setShowReassignModal(false);
-      setMemberToDelete(null);
-      loadTeamMembers();
+      if (deleteRes.status == 204) {
+        setShowReassignModal(false);
+        setMemberToDelete(null);
+        loadWorkTime();
+      } else if (deleteRes.status != 409) {
+        throw new Error(`Error with deletion: Status ${deleteRes.status}`)
+      } else {
+        throw new Error(`Task reassignment logic error.`)
+      }
     } catch (err) {
       console.error('Error reassigning tasks:', err);
     }
@@ -107,15 +214,14 @@ const TeamBoard = ({ userToken }) => {
     }
 
     try {
-      const endpoint = isAdminPassword ? 'change-admin-password' : 'change-staff-password';
-      const response = await fetch(`http://localhost:3001/${endpoint}`, {
-        method: 'POST',
+      const response = await fetch(`http://localhost:3001/users`, {
+        method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           user_token: isAdminPassword ? userToken : selectedStaffMember,
-          new_password: newPassword,
+          password: newPassword,
         }),
       });
 
@@ -144,6 +250,14 @@ const TeamBoard = ({ userToken }) => {
     setShowPasswordChangeModal(false);
     setShowStaffPasswordChangeModal(false);
     clearPasswordFields();
+  };
+
+  const formatTime = (s) => {
+    const seconds = s % 60;
+    const minutes = Math.floor(s / 60) % 60
+    const hours = Math.floor(s / 3600);
+    console.log(seconds, minutes, hours)
+    return `${hours.toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
   };
 
   return (
@@ -194,28 +308,26 @@ const TeamBoard = ({ userToken }) => {
         <table className="team-table">
           <thead>
             <tr>
-              <th>STAFF</th>
-              <th>EMAIL</th>
-              <th>WORKING HOURS</th>
+              <th>Team Member</th>
+              <th>Average Work Time</th>
             </tr>
           </thead>
           <tbody>
             {teamMembers.map((member) => (
-              <tr key={member.id}>
+              <tr key={member.user_token}>
                 <td className="staff-cell">
                   {isAdmin && (
                     <button 
                       className="action-button delete-button"
-                      onClick={() => handleDeleteUser(member.id)}
+                      onClick={() => handleDeleteUser(member.user_token)}
                     >
                       Delete
                     </button>
                   )}
-                  <span>{member.name}</span>
+                  <span>{member.user_name}</span>
                 </td>
-                <td>{member.email}</td>
                 <td className="working-hours-cell">
-                  <span>{member.workingHours}</span>
+                  <span>{formatTime(Math.floor(member.avg_work_hours * 3600))}</span>
                   <button
                     className="action-button graph-button"
                     onClick={() => handleGraphButtonClick(member)}
@@ -231,10 +343,10 @@ const TeamBoard = ({ userToken }) => {
 
       {showGraphModal && (
         <div className="modal-overlay" onClick={closeModal}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <h2>Graph for {selectedMember?.name}</h2>
-            <div className="graph-placeholder">
-              <p>Graph will be displayed here.</p>
+          <div className="modal-content" id="graph-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Graph for {selectedMember?.user_name}</h2>
+            <div className="graph-container">
+              <VegaLite spec={spec} data={{table: selectedMember.work_time_day}} />
             </div>
             <button className="close-button" onClick={closeModal}>
               Close
@@ -250,9 +362,9 @@ const TeamBoard = ({ userToken }) => {
             <p>The user has tasks assigned. Please select a new user to reassign the tasks to:</p>
             <select onChange={(e) => handleReassignTasks(e.target.value)}>
               <option value="">Select a user</option>
-              {teamMembers.filter(member => member.id !== memberToDelete).map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
+              {availableUsers.map((member) => (
+                <option key={member.user_id} value={member.user_id}>
+                  {member.user_name}
                 </option>
               ))}
             </select>
@@ -293,9 +405,9 @@ const TeamBoard = ({ userToken }) => {
                 onChange={(e) => setSelectedStaffMember(e.target.value)}
               >
                 <option value="">Select a staff member</option>
-                {teamMembers.map((member) => (
-                  <option key={member.id} value={member.id}>
-                    {member.name}
+                {availableUsers.map((member) => (
+                  <option key={member.user_id} value={member.user_id}>
+                    {member.user_name}
                   </option>
                 ))}
               </select>

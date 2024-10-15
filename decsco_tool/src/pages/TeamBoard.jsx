@@ -14,7 +14,6 @@ const TeamBoard = ({ userToken }) => {
     const [tasksToReassign, setTasksToReassign] = useState([]);
     const [showGraphModal, setShowGraphModal] = useState(false);
     const [selectedMember, setSelectedMember] = useState(null);
-    // const [spec, setSpec] = useState(null);
     const [showReassignModal, setShowReassignModal] = useState(false);
     const [memberToDelete, setMemberToDelete] = useState(null);
     const [showPasswordChangeModal, setShowPasswordChangeModal] = useState(false);
@@ -23,11 +22,6 @@ const TeamBoard = ({ userToken }) => {
     const [confirmPassword, setConfirmPassword] = useState('');
     const [selectedStaffMember, setSelectedStaffMember] = useState('');
 
-
-    // Test effect !!! remove later
-    useEffect(() => {
-        console.log(`user_tok: ${userToken}\nuserType: ${userType}\nisadmin: ${isAdmin}`);
-    }, [userToken, isAdmin]);
 
     useEffect(() => {
         if (startDate && endDate) {
@@ -39,25 +33,45 @@ const TeamBoard = ({ userToken }) => {
       loadAvailableUsers();
     }, [memberToDelete]);
     
-    // useEffect(() => {
-    //   if (selectedMember) {
-    //     console.log(selectedMember.work_time_day);
-    //     setEffortChart({
-    //       "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-    //       "description": "User's work hours over the selected time period",
-    //       "data": {"name": "table"},
-    //       "mark": "bar",
-    //       "encoding": {
-    //         "x": { "field": "date", "type": "temporal", "title": "Date" },
-    //         "y": { "field": "work_time", "type": "quantitative", "title": "Total Work Hours" }
-    //       }
-    //     });
-    //   }
-    // }, [selectedMember])
-    
-  const handleDateChange = (e, setDateFunction) => {
-    setDateFunction(e.target.value);
-  };
+    const spec = {
+      "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+      "autosize": {
+        "resize": true
+      },
+      "width": 700,
+      "height": 400,
+      "description": "User's work hours over the selected time period",
+      "data": {"name": "table"},
+      "mark": {
+        "type": "bar",
+        "color": "red"
+      },
+      "encoding": {
+        "x": {
+          "field": "date",
+          "type": "temporal",
+          "title": "Date",
+          "axis": {
+            "format": "%b %d",
+            "labelOverlap": true
+          },
+          "scale": {
+            "nice": "day"
+          }
+          
+        },
+        "y": { "field": "work_time", "type": "quantitative", "title": "Total Work Hours" },
+        "tooltip": [
+          { "field": "date", "type": "temporal", "title": "Date", "format": "%b %d" },
+          { "field": "work_time", "type": "quantitative", "title": "Total Work Hours" }
+        ]
+      },
+      "config": {
+        "view": {
+          "fill": "black"
+        }
+      }
+    }
 
     const handleDateChange = (e, setDateFunction) => {
         if (setDateFunction === setStartDate) {
@@ -158,7 +172,6 @@ const TeamBoard = ({ userToken }) => {
     }
   };
 
-  //?!!
   const handleReassignTasks = async (userToken) => {
     try {
       for (let i = 0; i < tasksToReassign.length; i++) {
@@ -195,7 +208,6 @@ const TeamBoard = ({ userToken }) => {
     }
   };
 
-  //!!!
   const handleChangePassword = async (isAdminPassword = true) => {
     if (newPassword !== confirmPassword) {
       alert("Passwords don't match!");

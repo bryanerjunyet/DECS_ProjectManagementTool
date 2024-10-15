@@ -136,7 +136,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, currentUse
           </div>
 
           <div className="form-field">
-          <label htmlFor="personInCharge">Person in Charge:</label>
+            <label htmlFor="personInCharge">Person in Charge:</label>
               {readOnly ? (
                 <div id="personInCharge" className="person">
                   {editedTask.personInCharge}

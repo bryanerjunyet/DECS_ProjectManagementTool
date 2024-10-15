@@ -9,7 +9,7 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
     name: '',
     tags: [],
     description: '',
-    personInCharge: 'Alvin',
+    personInCharge: '',
     priority: 'LOW',
     storyPoint: 1,
     typeOfTask: 'Story',
@@ -101,7 +101,7 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
         </div>
 
         <div className="form-field">
-        <label htmlFor="personInCharge">Person in Charge:</label>
+          <label htmlFor="personInCharge">Person in Charge:</label>
             <PICSelection
               id="personInCharge"
               name="personInCharge"

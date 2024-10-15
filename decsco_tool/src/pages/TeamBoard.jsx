@@ -38,8 +38,6 @@ const TeamBoard = ({ userToken }) => {
       "autosize": {
         "resize": true
       },
-      "width": 700,
-      "height": 400,
       "description": "User's work hours over the selected time period",
       "data": {"name": "table"},
       "mark": {
@@ -254,6 +252,14 @@ const TeamBoard = ({ userToken }) => {
     clearPasswordFields();
   };
 
+  const formatTime = (s) => {
+    const seconds = s % 60;
+    const minutes = Math.floor(s / 60) % 60
+    const hours = Math.floor(s / 3600);
+    console.log(seconds, minutes, hours)
+    return `${hours.toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
+  };
+
   return (
     <div className="team-board">
       <header className="page-header">
@@ -303,7 +309,7 @@ const TeamBoard = ({ userToken }) => {
           <thead>
             <tr>
               <th>Team Member</th>
-              <th>Average Hours</th>
+              <th>Average Work Time</th>
             </tr>
           </thead>
           <tbody>
@@ -321,7 +327,7 @@ const TeamBoard = ({ userToken }) => {
                   <span>{member.user_name}</span>
                 </td>
                 <td className="working-hours-cell">
-                  <span>{member.avg_work_hours}hrs</span>
+                  <span>{formatTime(Math.floor(member.avg_work_hours * 3600))}</span>
                   <button
                     className="action-button graph-button"
                     onClick={() => handleGraphButtonClick(member)}

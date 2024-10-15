@@ -115,6 +115,13 @@ CREATE TABLE JT_UserTime(
     datetime TIMESTAMP NOT NULL
 );
 
+CREATE TABLE SecurityQuestion(
+    securityquestion_id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL,
+    question VARCHAR(1024) NOT NULL,
+    answer VARCHAR(1024) NOT NULL
+);
+
 /**
     Foreign key assignments
 **/
@@ -203,6 +210,12 @@ ALTER TABLE JT_UserTime
 ALTER TABLE JT_UserTime
     ADD CONSTRAINT jt_usertime_task_fk FOREIGN KEY (task_id)
         REFERENCES Task (task_id)
+            ON DELETE CASCADE;
+
+-- SecurityQuestion
+ALTER TABLE SecurityQuestion
+    ADD CONSTRAINT securityquestion_sysuser_fk FOREIGN KEY (user_id)
+        REFERENCES SysUser (user_id)
             ON DELETE CASCADE;
 
 /**

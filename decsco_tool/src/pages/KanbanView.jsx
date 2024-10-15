@@ -7,10 +7,8 @@ import './KanbanView.css';
 const KanbanView = () => {
   const { sprintId } = useParams();
   const [sprint, setSprint] = useState(null);
-
   const [selectedTask, setSelectedTask] = useState(null);
   const [showTaskDetails, setShowTaskDetails] = useState(false);
-
   const [todoTasks, setTodoTasks] = useState([]);
   const [progressTasks, setProgressTasks] = useState([]);
   const [completedTasks, setCompletedTasks] = useState([]);
@@ -25,9 +23,9 @@ const KanbanView = () => {
     fetchProgressTasks();
     fetchCompletedTasks();
   }
+
   const fetchSprint = async () => {
     try {
-      // Retrieve sprint details from database
       const response = await fetch(`http://localhost:3001/sprints?sprint_id=${sprintId}`, {
         method: 'GET'
       });
@@ -36,30 +34,25 @@ const KanbanView = () => {
         throw new Error(response.message);
       }
       const jsonData = await response.json();
-
-      const storedSprint = jsonData.rows[0];
-
-      setSprint(storedSprint);
+      setSprint(jsonData.rows[0]);
     } catch (err) {
       console.error('Error fetching sprint:', err);
     }
   }
+
   const fetchTodoTasks = async () => {
     try {
-      // Retrieve ToDo tasks from database
       const response = await fetch(`http://localhost:3001/sprints/tasks?sprint_id=${sprintId}&taskstatus_id=1`, {
         method: 'GET'
       });
 
-      // Sets ToDo tasks to empty if there are no ToDo tasks
       if (response.status === 204) {
         setTodoTasks([]);
       } else if (!response.ok) {
         throw new Error(response.message);
       } else {
         const jsonData = await response.json();
-        const storedTasks = jsonData.rows;
-        setTodoTasks(storedTasks);
+        setTodoTasks(jsonData.rows);
       }
     } catch (err) {
       console.error('Error fetching todo tasks:', err);
@@ -68,20 +61,17 @@ const KanbanView = () => {
 
   const fetchProgressTasks = async () => {
     try {
-      // Retrieve In-progress tasks from database
       const response = await fetch(`http://localhost:3001/sprints/tasks?sprint_id=${sprintId}&taskstatus_id=2`, {
         method: 'GET'
       });
 
-      // Sets In-progress tasks to empty if there are no In-progress tasks
       if (response.status === 204) {
         setProgressTasks([]);
       } else if (!response.ok) {
         throw new Error(response.message);
       } else {
         const jsonData = await response.json();
-        const storedTasks = jsonData.rows;
-        setProgressTasks(storedTasks);
+        setProgressTasks(jsonData.rows);
       }
     } catch (err) {
       console.error('Error fetching in-progress tasks:', err);
@@ -90,20 +80,17 @@ const KanbanView = () => {
 
   const fetchCompletedTasks = async () => {
     try {
-      // Retrieve completed tasks from database
       const response = await fetch(`http://localhost:3001/sprints/tasks?sprint_id=${sprintId}&taskstatus_id=3`, {
         method: 'GET'
       });
 
-      // Sets completed tasks to empty if there are no completed tasks
       if (response.status === 204) {
         setCompletedTasks([]);
       } else if (!response.ok) {
         throw new Error(response.message);
       } else {
         const jsonData = await response.json();
-        const storedTasks = jsonData.rows;
-        setCompletedTasks(storedTasks);
+        setCompletedTasks(jsonData.rows);
       }
     } catch (err) {
       console.error('Error fetching completed tasks:', err);
@@ -111,24 +98,38 @@ const KanbanView = () => {
   }
 
   const handleDragStart = (e, task) => {
+    if (sprint.sprintstatus_id === 3) {
+      e.preventDefault();
+      return;
+    }
     e.dataTransfer.setData('application/json', JSON.stringify(task));
     e.dataTransfer.effectAllowed = 'move';
   };
 
   const handleDragOver = (e) => {
+    if (sprint.sprintstatus_id === 3) {
+      return;
+    }
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
     e.currentTarget.classList.add('dragged-over');
   };
 
   const handleDragLeave = (e) => {
+    if (sprint.sprintstatus_id === 3) {
+      return;
+    }
     e.currentTarget.classList.remove('dragged-over');
   };
 
-  const handleTodoDrop = async (e) => {
+  const handleDrop = async (e, newStatus) => {
+    if (sprint.sprintstatus_id === 3) {
+      return;
+    }
+    e.preventDefault();
     const droppedTask = JSON.parse(e.dataTransfer.getData('application/json'));
-
-    if (!todoTasks.some(task => task['task_id'] === droppedTask.task_id)) {
+    
+    if (droppedTask.taskstatus_id !== newStatus) {
       try {
         const response = await fetch(`http://localhost:3001/tasks`, {
           method: 'PATCH',
@@ -137,70 +138,21 @@ const KanbanView = () => {
           }, 
           body: JSON.stringify({
             task_id: droppedTask.task_id,
-            taskstatus_id: 1
+            taskstatus_id: newStatus
           }),
         });
         if (!response.ok) {
           throw new Error(response.message);
         }
-        fetchAll()
+        fetchAll();
       } catch (err) {
-        console.error('Failed to assign task as todo:', err);
+        console.error('Failed to update task status:', err);
       }
     }
-  }
-
-  const handleProgressDrop = async (e) => {
-    const droppedTask = JSON.parse(e.dataTransfer.getData('application/json'));
-
-    if (!progressTasks.some(task => task['task_id'] === droppedTask.task_id)) {
-      try {
-        const response = await fetch(`http://localhost:3001/tasks`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-          }, 
-          body: JSON.stringify({
-            task_id: droppedTask.task_id,
-            taskstatus_id: 2
-          }),
-        });
-        if (!response.ok) {
-          throw new Error(response.message);
-        }
-        fetchAll()
-      } catch (err) {
-        console.error('Failed to assign task as in-progress:', err);
-      }
-    }
-  }
-
-  const handleDoneDrop = async (e) => {
-    const droppedTask = JSON.parse(e.dataTransfer.getData('application/json'));
-
-    if (!completedTasks.some(task => task['task_id'] === droppedTask.task_id)) {
-      try {
-        const response = await fetch(`http://localhost:3001/tasks`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-          }, 
-          body: JSON.stringify({
-            task_id: droppedTask.task_id,
-            taskstatus_id: 3
-          }),
-        });
-        if (!response.ok) {
-          throw new Error(response.message);
-        }
-        fetchAll()
-      } catch (err) {
-        console.error('Failed to assign task as done:', err);
-      }
-    }
-  }
+  };
 
   const handleStartSprint = async () => {
+    if (sprint.sprintstatus_id !== 1) return;
     try {
       const response = await fetch(`http://localhost:3001/sprints`, {
         method: 'PATCH',
@@ -215,13 +167,14 @@ const KanbanView = () => {
       if (!response.ok) {
         throw new Error(response.message);
       }
-      fetchSprint()
+      fetchSprint();
     } catch (err) {
       console.error('Failed to activate sprint:', err);
     }
   };
 
   const handleEndSprint = async () => {
+    if (sprint.sprintstatus_id !== 2) return;
     try {
       const response = await fetch(`http://localhost:3001/sprints`, {
         method: 'PATCH',
@@ -236,30 +189,37 @@ const KanbanView = () => {
       if (!response.ok) {
         throw new Error(response.message);
       }
-      fetchSprint()
+      fetchSprint();
     } catch (err) {
       console.error('Failed to end sprint:', err);
     }
   };
 
   const handleTaskClick = (task) => {
+    if (sprint.sprintstatus_id === 3) return;
     setSelectedTask(task);
     setShowTaskDetails(true);
   };
 
-  //!!! Replace with database integration !!!
-  const handleSaveTask = (editedTask) => {
-    const updatedTasks = Object.keys(tasks).reduce((acc, column) => {
-      acc[column] = tasks[column].map(task =>
-        task.id === editedTask.id ? editedTask : task
-      );
-      return acc;
-    }, {});
-
-    setTasks(updatedTasks);
-    updateTaskInStorage(editedTask);
-    setShowTaskDetails(false);
-    setSelectedTask(null);
+  const handleSaveTask = async (editedTask) => {
+    if (sprint.sprintstatus_id === 3) return;
+    try {
+      const response = await fetch(`http://localhost:3001/tasks`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(editedTask),
+      });
+      if (!response.ok) {
+        throw new Error(response.message);
+      }
+      fetchAll();
+      setShowTaskDetails(false);
+      setSelectedTask(null);
+    } catch (err) {
+      console.error('Failed to update task:', err);
+    }
   };
 
   const handleCloseTaskDetails = () => {
@@ -272,7 +232,7 @@ const KanbanView = () => {
   }
 
   return (
-    <div className="kanban-view">
+    <div className={`kanban-view ${sprint.sprintstatus_id === 3 ? 'completed-sprint' : ''}`}>
       <header className="page-header">
         <h1>Kanban View: {sprint.sprint_name}</h1>
         <div className="sprint-controls">
@@ -292,13 +252,13 @@ const KanbanView = () => {
         </div>
       </div>
       <div className="kanban-container">
-        <div className="kanban-column" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={(e) => handleTodoDrop(e)}>
+        <div className="kanban-column" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={(e) => handleDrop(e, 1)}>
           <h3 className="kanban-column-title todo">To-Do</h3>
           <div className="task-list">
             {todoTasks.map((task) => (
               <div
                 key={task.task_id}
-                draggable
+                draggable={sprint.sprintstatus_id !== 3}
                 onDragStart={(e) => handleDragStart(e, task)}
                 onClick={() => handleTaskClick(task)}
               >
@@ -308,13 +268,13 @@ const KanbanView = () => {
           </div>
         </div>
 
-        <div className="kanban-column" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={(e) => handleProgressDrop(e)}>
+        <div className="kanban-column" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={(e) => handleDrop(e, 2)}>
           <h3 className="kanban-column-title inProgress">In-Progress</h3>
           <div className="task-list">
             {progressTasks.map((task) => (
               <div
                 key={task.task_id}
-                draggable
+                draggable={sprint.sprintstatus_id !== 3}
                 onDragStart={(e) => handleDragStart(e, task)}
                 onClick={() => handleTaskClick(task)}
               >
@@ -324,13 +284,13 @@ const KanbanView = () => {
           </div>
         </div>
 
-        <div className="kanban-column" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={(e) => handleDoneDrop(e)}>
+        <div className="kanban-column" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={(e) => handleDrop(e, 3)}>
           <h3 className="kanban-column-title done">Done</h3>
           <div className="task-list">
             {completedTasks.map((task) => (
               <div
                 key={task.task_id}
-                draggable
+                draggable={sprint.sprintstatus_id !== 3}
                 onDragStart={(e) => handleDragStart(e, task)}
                 onClick={() => handleTaskClick(task)}
               >
@@ -345,6 +305,7 @@ const KanbanView = () => {
           task={selectedTask}
           onSave={handleSaveTask}
           onClose={handleCloseTaskDetails}
+          readOnly={sprint.sprintstatus_id === 3}
         />
       )}
     </div>

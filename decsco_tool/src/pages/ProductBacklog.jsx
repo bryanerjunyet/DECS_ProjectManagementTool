@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import TaskCardView from '../components/TaskCardView';
 import TaskCardForm from '../components/TaskCardForm';
 import TaskCardDetails from '../components/TaskCardDetails';
@@ -12,23 +12,18 @@ const ProductBacklog = ({ }) => {
   const [showNewTaskForm, setShowNewTaskForm] = useState(false);
   const [selectedTask, setSelectedTask] = useState(null);
   const [filters, setFilters] = useState({ tags: [] });
+  const [sortOrder, setSortOrder] = useState(null);
 
   useEffect(() => {
     loadTasks();
   }, []);
 
-  useEffect(() => {
-    applyFilters();
-  }, [filters, tasks]);
-
   const loadTasks = async () => {
     try {
-      // Retrieve tasks from database
       const response = await fetch('http://localhost:3001/product_backlog', {
         method: 'GET'
       });
 
-      // Sets current tasks to empty if there are no tasks
       if (response.status === 204) {
         setTasks([]);
         setFilteredTasks([]);
@@ -39,20 +34,46 @@ const ProductBacklog = ({ }) => {
       const jsonData = await response.json();
 
       const storedTasks = jsonData.rows;
-      setTasks(storedTasks);
-      setFilteredTasks(storedTasks);
+      
+      const tasksWithDates = await Promise.all(storedTasks.map(async (task) => {
+        const creationDate = await fetchCreationDate(task.task_id);
+        return { ...task, creationDate };
+      }));
+
+      setTasks(tasksWithDates);
+      setFilteredTasks(tasksWithDates);
     } catch (err) {
       console.error('Error fetching tasks:', err);
     }
   };
 
-  //>!!!
+  const fetchCreationDate = async (taskId) => {
+    try {
+      const response = await fetch(`http://localhost:3001/tasks/history/creation_date?task_id=${taskId}`, {
+        method: 'GET'
+      });
+
+      if (response.status === 204) {
+        return null;
+      }
+
+      if (!response.ok) {
+        throw new Error('Unable to fetch creation date');
+      }
+
+      const data = await response.json();
+      return new Date(data.creation_date);
+    } catch (err) {
+      console.error('Error fetching creation date:', err);
+      return null;
+    }
+  };
+
   const addNewTask = async (task) => {
     try {
       if (!JSON.parse(localStorage.getItem('user')).user_token) {
         throw new Error("Invalid user token.");
       }
-      // Add the task to the database
       const response = await fetch('http://localhost:3001/tasks', {
         method: 'POST',
         headers: {
@@ -65,7 +86,6 @@ const ProductBacklog = ({ }) => {
         throw new Error(response.message);
       }
       
-      // Retrieve task ID of newly added task
       let returnData = await response.json();
 
       // Assign task tags to task in the database
@@ -75,7 +95,7 @@ const ProductBacklog = ({ }) => {
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({task_id: returnData.rows[0].task_id,task_tags: task.task_tags}), // Convert the tag array to a JSON string
+          body: JSON.stringify({task_id: returnData.rows[0].task_id,task_tags: task.task_tags}),
         });
     
         if (!tagResponse.ok) {
@@ -83,12 +103,11 @@ const ProductBacklog = ({ }) => {
         }
       }
 
-      // Logs task creation in task history
       const histEntry = {
         task_id: returnData.rows[0].task_id,
         description: "Task created",
         user_token: JSON.parse(localStorage.getItem('user')).user_token,
-        status_id: 1  // HARD-CODED
+        status_id: 1
       }
 
       const entryResponse = await fetch(`http://localhost:3001/tasks/history`, {
@@ -102,8 +121,6 @@ const ProductBacklog = ({ }) => {
         throw new Error(entryResponse.message);
       }
 
-
-      // Retrieve display data of newly added task
       const getAddedTaskResponse = await fetch(`http://localhost:3001/tasks?task_id=${returnData.rows[0].task_id}`, {
         method: 'GET',
         headers: {
@@ -112,8 +129,8 @@ const ProductBacklog = ({ }) => {
       });
       returnData = await getAddedTaskResponse.json();
       const addedTask = returnData.rows[0];
-      // Update the tasks state with the new task added
-      const updatedTasks = [...tasks, addedTask];
+      const creationDate = await fetchCreationDate(addedTask.task_id);
+      const updatedTasks = [...tasks, {...addedTask, creationDate}];
       setTasks(updatedTasks);
       setShowNewTaskForm(false);
     } catch (err) {
@@ -125,10 +142,8 @@ const ProductBacklog = ({ }) => {
     setSelectedTask(task);
   };
 
-  //!!!
   const saveTaskDetails = async (updatedTask) => {
     try {
-      // Retrieving old task details for history log comparison
       const oldResponse = await fetch(`http://localhost:3001/tasks?task_id=${updatedTask.task_id}`, {
         method: 'GET',
         headers: {
@@ -160,7 +175,6 @@ const ProductBacklog = ({ }) => {
         throw new Error(response.message);
       }
 
-      // Retrieving old task data from fetch requests
       const oldData = await oldResponse.json();
       const oldTask = oldData.rows[0];
 
@@ -168,15 +182,12 @@ const ProductBacklog = ({ }) => {
       if (oldTagRes.status == 200) {
         const oldTagData = await oldTagRes.json();
         oldTags = oldTagData.rows;
-
       }
 
-      // Function for identifying changed attributes
       const findChange = async (obj1, obj2, namingScheme = {}) => {
         const changedAttributes = [];
 
         for (const key in obj1) {
-          // Checks if user ID is changed
           if (key === "user_token") {
             const matchedIDs = await compareTokens(obj1["user_token"], obj2["user_id"]);
             if (!matchedIDs) {
@@ -185,7 +196,6 @@ const ProductBacklog = ({ }) => {
             continue; 
           }
     
-          // For all other attributes, checks if attributes are changed
           if (namingScheme[key] && obj1[key] !== obj2[key]) {
             changedAttributes.push(namingScheme[key]);
           }
@@ -206,7 +216,6 @@ const ProductBacklog = ({ }) => {
 
       const changes = await findChange(updatedTask, oldTask, names);
 
-      // Checks for changed tags
       let counter = 0;
       for (const tag of oldTags) {
         if (!updatedTask.task_tags.includes(tag.tasktag_id)) {
@@ -220,7 +229,6 @@ const ProductBacklog = ({ }) => {
         changes.push(`${counter} tag${counter > 1 ? 's' : ''}`);
       }
 
-      // Logs changes in task history
       let entryDesc = ""
       if (changes.length > 0) {
         if (changes.length === 1) {
@@ -234,7 +242,7 @@ const ProductBacklog = ({ }) => {
           task_id: updatedTask.task_id,
           description: entryDesc,
           user_token: JSON.parse(localStorage.getItem('user')).user_token,
-          status_id: 2  // HARD-CODED
+          status_id: 2
         }
         const entryResponse = await fetch(`http://localhost:3001/tasks/history?task_id=${updatedTask.task_id}`, {
           method: 'POST',
@@ -248,7 +256,6 @@ const ProductBacklog = ({ }) => {
         }
       }
 
-      // Remove old tags
       const deleteResponse = await fetch(`http://localhost:3001/tasks/tags?task_id=${updatedTask.task_id}`, {
         method: 'DELETE',
         headers: {
@@ -260,14 +267,13 @@ const ProductBacklog = ({ }) => {
         throw new Error(deleteResponse.message);
       }
 
-      // Assign updated tags
       if (updatedTask.task_tags.length !== 0) {
         const tagResponse = await fetch('http://localhost:3001/tasks/tags', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({task_id: updatedTask.task_id, task_tags: updatedTask.task_tags}), // Convert the tag array to a JSON string
+          body: JSON.stringify({task_id: updatedTask.task_id, task_tags: updatedTask.task_tags}),
         });
     
         if (!tagResponse.ok) {
@@ -275,7 +281,6 @@ const ProductBacklog = ({ }) => {
         }
       }
 
-      // Retrieve display data of newly updated task
       const getAddedTaskResponse = await fetch(`http://localhost:3001/tasks?task_id=${updatedTask.task_id}`, {
         method: 'GET',
         headers: {
@@ -286,11 +291,8 @@ const ProductBacklog = ({ }) => {
       const returnData = await getAddedTaskResponse.json();
       const addedTask = returnData.rows[0];
 
-      // Filter out the old task from local state
       let updatedTasks = tasks.filter((t) => t.task_id !== updatedTask.task_id);
-
-      // Update the tasks state with the updated task
-      updatedTasks = [...updatedTasks, addedTask];
+      updatedTasks = [...updatedTasks, {...addedTask, creationDate: updatedTask.creationDate}];
       setTasks(updatedTasks);
       setSelectedTask(null);
     } catch (error) {
@@ -298,7 +300,6 @@ const ProductBacklog = ({ }) => {
     }
   };
 
-  //>!!!
   const deleteTask = async (taskId) => {
     try {
       const response = await fetch(`http://localhost:3001/tasks?task_id=${taskId}`, {
@@ -312,7 +313,6 @@ const ProductBacklog = ({ }) => {
         throw new Error(response.message);
       }
   
-      // Filter out the deleted task from local state
       const updatedTasks = tasks.filter((t) => t.task_id !== taskId);
       setTasks(updatedTasks);
       setSelectedTask(null);
@@ -325,18 +325,39 @@ const ProductBacklog = ({ }) => {
     setSelectedTask(null);
   };
 
-  //!!!
-  const applyFilters = () => {
-    let updatedTasks = tasks;
+  const applyFiltersAndSort = useCallback(() => {
+    let updatedTasks = [...tasks];
+    
     if (filters.tags.length > 0) {
       updatedTasks = updatedTasks.filter((task) =>
-        filters.tags.every((tag) => task.tags.includes(tag))
+        filters.tags.every((tag) => task.task_tags.some(taskTag => taskTag.tag_name === tag))
       );
     }
-    setFilteredTasks(updatedTasks);
-  };
 
-  //!!!
+    if (sortOrder) {
+      updatedTasks.sort((a, b) => {
+        switch (sortOrder) {
+          case 'urgent-low':
+            return b.taskpriority_id - a.taskpriority_id;
+          case 'low-urgent':
+            return a.taskpriority_id - b.taskpriority_id;
+          case 'latest-oldest':
+            return b.creationDate - a.creationDate ? b.creationDate.getTime() - a.creationDate.getTime() : 0;
+          case 'oldest-latest':
+            return a.creationDate - b.creationDate ? a.creationDate.getTime() - b.creationDate.getTime() : 0;
+          // default:
+          //   return 0;
+        }
+      });
+    }
+
+    setFilteredTasks(updatedTasks);
+  }, [tasks, filters, sortOrder]);
+
+  useEffect(() => {
+    applyFiltersAndSort();
+  }, [applyFiltersAndSort]);
+
   const handleTagFilterChange = (e) => {
     const { value, checked } = e.target;
     setFilters((prevFilters) => {
@@ -347,37 +368,12 @@ const ProductBacklog = ({ }) => {
     });
   };
 
-  //!!!
   const clearFilters = () => {
     setFilters({ tags: [] });
   };
 
-  //!!!
   const handleSort = (sortType) => {
-    let sortedTasks = [...filteredTasks];
-    switch (sortType) {
-      case 'urgent-low':
-        sortedTasks.sort((a, b) => {
-          const priorities = { URGENT: 1, HIGH: 2, MEDIUM: 3, LOW: 4 };
-          return priorities[a.priority] - priorities[b.priority];
-        });
-        break;
-      case 'low-urgent':
-        sortedTasks.sort((a, b) => {
-          const priorities = { URGENT: 1, HIGH: 2, MEDIUM: 3, LOW: 4 };
-          return priorities[b.priority] - priorities[a.priority];
-        });
-        break;
-      case 'latest-oldest':
-        sortedTasks.sort((a, b) => new Date(b.id) - new Date(a.id));
-        break;
-      case 'oldest-latest':
-        sortedTasks.sort((a, b) => new Date(a.id) - new Date(b.id));
-        break;
-      default:
-        break;
-    }
-    setFilteredTasks(sortedTasks);
+    setSortOrder(sortType);
   };
 
   return (

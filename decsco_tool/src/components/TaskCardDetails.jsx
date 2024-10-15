@@ -7,8 +7,10 @@ import TaskHistory from './TaskHistory';
 const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint = false }) => {
   const [editedTask, setEditedTask] = useState(task);
   const [showHistory, setShowHistory] = useState(false);
+  const [message, setMessage] = useState('');
+  const [manualTime, setManualTime] = useState('');
 
-  const tagsRef = useRef(null); // Reference for the tags select element
+  const tagsRef = useRef(null);
 
   const [availableTags, setAvailableTags] = useState([]);
   const [availablePriorities, setAvailablePriorities] = useState([]);
@@ -18,124 +20,38 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
   const [availableUsers, setAvailableUsers] = useState([]);
 
   const [isTimerRunning, setIsTimerRunning] = useState(false);
-  const [elapsedTime, setElapsedTime] = useState(0);
-  const [previousTime, setPreviousTime] = useState(null);
-  const [userToken, SetUserToken] = useState(null);
+  const [elapsedTime, setElapsedTime] = useState(task.completionTime ? parseInt(task.completionTime, 10) : 0);
+  const [lastSavedTime, setLastSavedTime] = useState(task.completionTime ? parseInt(task.completionTime, 10) : 0);
+  const [userToken, setUserToken] = useState(null);
 
   const timerRef = useRef(null);
   const startTimeRef = useRef(null);
-  // Fetch available task options from the database
+
   useEffect(() => {
-    setElapsedTime(0);
-    SetUserToken(JSON.parse(localStorage.getItem('user')).user_token);
-    const fetchTags = async () => {
+    setUserToken(JSON.parse(localStorage.getItem('user')).user_token);
+    const fetchData = async (endpoint, setter) => {
       try {
-        // Fetches tag data from database
-        const response = await fetch('http://localhost:3001/tasks/tag_lookup');
-        if (!response.ok) {
-          throw new Error(response.message);
-        }
-
+        const response = await fetch(`http://localhost:3001/${endpoint}`);
+        if (!response.ok) throw new Error(response.statusText);
         const jsonData = await response.json();
-        if (jsonData.rows) {
-          setAvailableTags(jsonData.rows); // Store fetched tags
-        }
+        if (jsonData.rows) setter(jsonData.rows);
       } catch (error) {
-        console.error('Error fetching tags:', error);
-      }
-    };
-    const fetchPriority = async () => {
-      try {
-        // Fetches priority data from database
-        const response = await fetch('http://localhost:3001/tasks/priority_lookup');
-        if (!response.ok) {
-          throw new Error(response.message);
-        }
-
-        const jsonData = await response.json();
-        if (jsonData.rows) {
-          setAvailablePriorities(jsonData.rows); // Store fetched priorities
-        }
-      } catch (error) {
-        console.error('Error fetching priorities:', error);
-      }
-    };
-    const fetchType = async () => {
-      try {
-        // Fetches type data from database
-        const response = await fetch('http://localhost:3001/tasks/type_lookup');
-        if (!response.ok) {
-          throw new Error(response.message);
-        }
-
-        const jsonData = await response.json();
-        if (jsonData.rows) {
-          setAvailableTypes(jsonData.rows); // Store fetched types
-        }
-      } catch (error) {
-        console.error('Error fetching types:', error);
-      }
-    };
-    const fetchStage = async () => {
-      try {
-        // Fetches stage data from database
-        const response = await fetch('http://localhost:3001/tasks/stage_lookup');
-        if (!response.ok) {
-          throw new Error(response.message);
-        }
-
-        const jsonData = await response.json();
-        if (jsonData.rows) {
-          setAvailableStages(jsonData.rows); // Store fetched stages
-        }
-      } catch (error) {
-        console.error('Error fetching stages:', error);
-      }
-    };
-    const fetchStatus = async () => {
-      try {
-        // Fetches status data from database
-        const response = await fetch('http://localhost:3001/tasks/status_lookup');
-        if (!response.ok) {
-          throw new Error(response.message);
-        }
-
-        const jsonData = await response.json();
-        if (jsonData.rows) {
-          setAvailableStatuses(jsonData.rows); // Store fetched statuses
-        }
-      } catch (error) {
-        console.error('Error fetching statuses:', error);
+        console.error(`Error fetching ${endpoint}:`, error);
       }
     };
 
-    const fetchUser = async () => {
-      try {
-        // Fetches user data from database
-        const response = await fetch('http://localhost:3001/users');
-        if (!response.ok) {
-          throw new Error(response.message);
-        }
-
-        const jsonData = await response.json();
-        if (jsonData.rows) {
-          setAvailableUsers(jsonData.rows); // Store fetched users
-        }
-      } catch (error) {
-        console.error('Error fetching users:', error);
-      }
-    };
-    fetchTags();
-    fetchPriority();
-    fetchType();
-    fetchStage();
-    fetchStatus();
-    fetchUser();
+    fetchData('tasks/tag_lookup', setAvailableTags);
+    fetchData('tasks/priority_lookup', setAvailablePriorities);
+    fetchData('tasks/type_lookup', setAvailableTypes);
+    fetchData('tasks/stage_lookup', setAvailableStages);
+    fetchData('tasks/status_lookup', setAvailableStatuses);
+    fetchData('users', setAvailableUsers);
   }, []);
 
-  
   useEffect(() => {
     setEditedTask(task);
+    setElapsedTime(task.completionTime ? parseInt(task.completionTime, 10) : 0);
+    setLastSavedTime(task.completionTime ? parseInt(task.completionTime, 10) : 0);
 
     if (tagsRef.current && !readOnly) {
       const choices = new Choices(tagsRef.current, {
@@ -152,14 +68,14 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
       const choicesList = availableTags.map(tag => ({
         value: tag.tasktag_id,
         label: tag.tag_name,
-        selected: task.task_tags.some(tagObj => tagObj.tasktag_id === tag.tasktag_id), // Mark selected if present in task.tags
+        selected: task.task_tags.some(tagObj => tagObj.tasktag_id === tag.tasktag_id),
       }));
 
       choices.setChoices(choicesList, 'value', 'label', false);
 
       tagsRef.current.addEventListener('change', function () {
-        const selectedTags = choices.getValue(true); // Get the selected tags
-        setEditedTask((prevTask) => ({ ...prevTask, task_tags: selectedTags })); // Update the task's tags in state
+        const selectedTags = choices.getValue(true);
+        setEditedTask((prevTask) => ({ ...prevTask, task_tags: selectedTags }));
       });
 
       return () => {
@@ -174,8 +90,8 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
   };
 
   const handleUserChange = (e) => {
-    const userToken = e.target.value; // Get the selected user ID
-    const selectedUser = availableUsers.find(user => user.user_id === userToken); // Find the selected user
+    const userToken = e.target.value;
+    const selectedUser = availableUsers.find(user => user.user_id === userToken);
   
     setEditedTask((prevTask) => ({
       ...prevTask,
@@ -184,16 +100,17 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    saveTimer();
-    onSave({ ...editedTask,
+    const updatedTask = {
+      ...editedTask,
       id: Date.now(),
       taskpriority_id: parseInt(editedTask.taskpriority_id, 10),
       story_point: parseInt(editedTask.story_point, 10),
       tasktype_id: parseInt(editedTask.tasktype_id, 10),
       taskstage_id: parseInt(editedTask.taskstage_id, 10),
       taskstatus_id: parseInt(editedTask.taskstatus_id, 10),
+      completionTime: elapsedTime.toString(), // Save the current elapsed time
       task_tags: editedTask.task_tags.map(tag => {
         if (typeof tag === 'object' && tag !== null && tag.tasktag_id !== undefined) {
           return parseInt(tag.tasktag_id, 10);
@@ -203,71 +120,18 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
         }
         return null;
       })
-    });
-  };
+    };
 
-  const saveTimer = () => {
-
-  }
-  const startTimer = () => {
-    if (!isTimerRunning) {
-      setIsTimerRunning(true);
-      startTimeRef.current = Date.now() - elapsedTime;
-      timerRef.current = setInterval(() => {
-        setElapsedTime(Date.now() - startTimeRef.current);
-      }, 1000);
-    }
-  };
-
-  const pauseTimer = () => {
-    if (isTimerRunning) {
-      clearInterval(timerRef.current);
-      setIsTimerRunning(false);
-      const timeLogged = formatTime(elapsedTime - (previousTime || 0));
-      setMessage(`You have successfully logged ${timeLogged} of time spent.`);
-      setTimeout(() => setMessage(''), 5000); // Clear message after 5 seconds
-    }
-  };
-  const completeTask = async () => {
     try {
-      const response = await fetch(`http://localhost:3001/tasks`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          task_id: task.task_id,
-          taskstatus_id: 3
-        }),
-      });
-      if (!response.ok) {
-        throw new Error(response.message);
-      }
-
-      // Logs changes in task history
-      const histEntry = {
-        task_id: task.task_id,
-        description: "Task completed",
-        user_token: JSON.parse(localStorage.getItem('user')).user_token,
-        status_id: 3  // HARD-CODED
-      }
-      const entryResponse = await fetch(`http://localhost:3001/tasks/history?task_id=${updatedTask.task_id}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(histEntry)
-      });
-      if (!entryResponse.ok) {
-        throw new Error(entryResponse.message);
-      }
-
-      pauseTimer();
-      const timeLogged = formatTime(elapsedTime);
-      setMessage(`Task completed! Total time logged: ${timeLogged}`);
-      setTimeout(() => setMessage(''), 5000); // Clear message after 5 seconds
+      console.log('Saving task with completion time:', updatedTask.completionTime);
+      await onSave(updatedTask);
+      setLastSavedTime(elapsedTime);
+      setMessage('Task saved successfully!');
+      setTimeout(() => setMessage(''), 5000);
     } catch (error) {
-      console.error('Failed to update task:', error);
+      console.error('Failed to save task:', error);
+      setMessage('Failed to save task. Please try again.');
+      setTimeout(() => setMessage(''), 5000);
     }
   };
 
@@ -278,29 +142,72 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
     return `${hours.toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
   };
 
-  // useEffect(() => {
-  //   const applyDynamicClasses = (elementId, valueProperty, classPrefix) => {
-  //     const element = document.getElementById(elementId);
-  //     if (element) {
-  //       element.className = '';
-  //       element.classList.add(`${classPrefix}-${editedTask[valueProperty].toLowerCase().replace(' ', '')}`);
-  //     }
-  //   };
+  const handleAddTime = () => {
+    const [hours, minutes, seconds] = manualTime.split(':').map(Number);
+    if (isNaN(hours) || isNaN(minutes) || isNaN(seconds)) {
+      setMessage('Invalid time format. Please use HH:MM:SS.');
+      setTimeout(() => setMessage(''), 5000);
+      return;
+    }
+    const additionalMs = ((hours * 3600 + minutes * 60 + seconds) * 1000);
+    const newElapsedTime = elapsedTime + additionalMs;
+    setElapsedTime(newElapsedTime);
+    setManualTime('');
+    const timeLogged = formatTime(additionalMs);
+    setMessage(`Successfully added ${timeLogged} to the task.`);
+    setTimeout(() => setMessage(''), 5000);
+    addHistoryEntry(`Manually added time: ${timeLogged}`);
+  };
 
-  //   applyDynamicClasses('priority', 'priority', 'priority');
-  //   applyDynamicClasses('taskStatus', 'taskStatus', 'status');
-  //   applyDynamicClasses('personInCharge', 'personInCharge', 'person');
-  // }, [editedTask]);
+  const addHistoryEntry = async (description) => {
+    try {
+      const histEntry = {
+        task_id: task.task_id,
+        description: description,
+        user_token: userToken,
+      };
+      const response = await fetch(`http://localhost:3001/tasks/history?task_id=${task.task_id}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(histEntry)
+      });
+      if (!response.ok) {
+        throw new Error(response.statusText);
+      }
+    } catch (error) {
+      console.error('Failed to add history entry:', error);
+    }
+  };
+
+  const getPriorityClass = (priorityId) => {
+    switch (parseInt(priorityId)) {
+      case 1: return 'priority-low';
+      case 2: return 'priority-medium';
+      case 3: return 'priority-high';
+      case 4: return 'priority-urgent';
+      default: return '';
+    }
+  };
+
+  const getStatusClass = (statusId) => {
+    switch (parseInt(statusId)) {
+      case 1: return 'status-todo';
+      case 2: return 'status-inprogress';
+      case 3: return 'status-completed';
+      default: return '';
+    }
+  };
 
   return (
     <div className="task-card-details-overlay">
       <div className="task-card-details">
         <div className="task-card-header">
-          <h1>
-            Task Details
-          </h1>
+          <h1>Task Details</h1>
           <button className="history-button" onClick={() => setShowHistory(true)}>History</button>
         </div>
+        {message && <div className="message">{message}</div>}
         <form onSubmit={handleSubmit}>
           <div className="form-field">
             <label htmlFor="name">Task Name:</label>
@@ -314,7 +221,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               readOnly={readOnly}
             />
           </div>
-
+  
           <div className="form-field">
             <label htmlFor="tags">Tags:</label>
             {readOnly ? (
@@ -325,7 +232,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
                 name="tags"
                 ref={tagsRef}
                 className="choices-multiple"
-                multiple={true} // Set this to true to allow multiple selections
+                multiple={true}
               >
                 {availableTags.map(tag => (
                   <option key={tag.tasktag_id} value={tag.tasktag_id}>{tag.tag_name}</option>
@@ -333,7 +240,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               </select>
             )}
           </div>
-
+  
           <div className="form-field">
             <label htmlFor="description">Description:</label>
             <textarea
@@ -344,7 +251,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               readOnly={readOnly}
             />
           </div>
-
+  
           <div className="form-field">
             <label htmlFor="personInCharge">Person in Charge:</label>
             {readOnly ? (
@@ -366,11 +273,11 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               </select>
             )}
           </div>
-
+  
           <div className="form-field">
             <label htmlFor="priority">Priority:</label>
             {readOnly ? (
-              <div id="priority" className={`priority-${editedTask.taskpriority_id}`}>
+              <div id="priority" className={`priority ${getPriorityClass(editedTask.taskpriority_id)}`}>
                 {editedTask.priority_name}
               </div>
             ) : (
@@ -379,7 +286,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
                 name="taskpriority_id"
                 value={editedTask.taskpriority_id}
                 onChange={handleChange}
-                className={`priority-${editedTask.taskpriority_id}`}
+                className={`priority ${getPriorityClass(editedTask.taskpriority_id)}`}
               >
                 {availablePriorities.map(priority => (
                   <option key={priority.taskpriority_id} value={priority.taskpriority_id}>{priority.priority_name}</option>
@@ -387,7 +294,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               </select>
             )}
           </div>
-
+  
           <div className="form-field">
             <label htmlFor="storyPoint">Story Point:</label>
             {readOnly ? (
@@ -412,7 +319,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               </>
             )}
           </div>
-
+  
           <div className="form-field">
             <label>Type of Task:</label>
             {readOnly ? (
@@ -427,57 +334,57 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
                       value={type.tasktype_id}
                       checked={editedTask.tasktype_id === type.tasktype_id.toString()}
                       onChange={handleChange}
-                    />{' '}
-                    {type.type_name}
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="stageOfTask">Stage of Task:</label>
-            {readOnly ? (
-              <div className={`stage-${editedTask.taskstage_id}`}>
-                {editedTask.stage_name}
-              </div>
-            ) : (
-              <select
-                id="stageOfTask"
-                name="taskstage_id"
-                value={editedTask.taskstage_id}
-                onChange={handleChange}
-                className={`stage-${editedTask.taskstage_id}`}
-              >
-                {availableStages.map(stage => (
-                  <option key={stage.taskstage_id} value={stage.taskstage_id}>{stage.stage_name}</option>
-                ))}
-              </select>
-            )}
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="taskStatus">Task Status:</label>
-            {readOnly ? (
-              <div id="taskStatus" className={`status-${editedTask.taskstatus_id}`}>
-                {editedTask.status_name}
-              </div>
-            ) : (
-              <select
-                id="taskStatus"
-                name="taskstatus_id"
-                value={editedTask.taskstatus_id}
-                onChange={handleChange}
-                className={`status-${editedTask.taskstatus_id}`}
-              >
-                {availableStatuses.map(status => (
-                  <option key={status.taskstatus_id} value={status.taskstatus_id}>{status.status_name}</option>
-                ))}
-              </select>
-            )}
-          </div>
-
-          {isSprint && (<div className="form-field">
+                      />{' '}
+                      {type.type_name}
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+    
+            <div className="form-field">
+              <label htmlFor="stageOfTask">Stage of Task:</label>
+              {readOnly ? (
+                <div className={`stage-${editedTask.taskstage_id}`}>
+                  {editedTask.stage_name}
+                </div>
+              ) : (
+                <select
+                  id="stageOfTask"
+                  name="taskstage_id"
+                  value={editedTask.taskstage_id}
+                  onChange={handleChange}
+                  className={`stage-${editedTask.taskstage_id}`}
+                >
+                  {availableStages.map(stage => (
+                    <option key={stage.taskstage_id} value={stage.taskstage_id}>{stage.stage_name}</option>
+                  ))}
+                </select>
+              )}
+            </div>
+    
+            <div className="form-field">
+              <label htmlFor="taskStatus">Task Status:</label>
+              {readOnly ? (
+                <div id="taskStatus" className={`status ${getStatusClass(editedTask.taskstatus_id)}`}>
+                  {editedTask.status_name}
+                </div>
+              ) : (
+                <select
+                  id="taskStatus"
+                  name="taskstatus_id"
+                  value={editedTask.taskstatus_id}
+                  onChange={handleChange}
+                  className={`status ${getStatusClass(editedTask.taskstatus_id)}`}
+                >
+                  {availableStatuses.map(status => (
+                    <option key={status.taskstatus_id} value={status.taskstatus_id}>{status.status_name}</option>
+                  ))}
+                </select>
+              )}
+            </div>
+    
+            <div className="form-field">
             <label htmlFor="completionTime">Completion Time:</label>
             <input
               type="text"
@@ -486,20 +393,22 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
               value={formatTime(elapsedTime)}
               readOnly
             />
-          </div>)}
-
-          {isSprint && (<div className="timer-controls">
-            {!isTimerRunning && editedTask.taskstatus_id !== 3 && (
-              <button type="button" onClick={startTimer} className="start-timer">Start Task</button>
-            )}
-            {isTimerRunning && (
-              <button type="button" onClick={pauseTimer} className="pause-timer">Pause Task</button>
-            )}
-            {editedTask.taskstatus_id !== 3 && (
-              <button type="button" onClick={completeTask} className="complete-task">Complete Task</button>
-            )}
-          </div>)}
-
+          </div>
+  
+          <div className="form-field">
+            <label htmlFor="manualTime">Add Time (HH:MM:SS):</label>
+            <div className="add-time-container">
+              <input
+                type="text"
+                id="manualTime"
+                value={manualTime}
+                onChange={(e) => setManualTime(e.target.value)}
+                placeholder="HH:MM:SS"
+              />
+              <button type="button" onClick={handleAddTime} className="add-time-button">Add Time</button>
+            </div>
+          </div>
+    
           <div className="form-actions">
             {!readOnly && (
               <>
@@ -515,12 +424,12 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
       </div>
       {showHistory && (
         <TaskHistory
-          task_id={ task.task_id }
+          task_id={task.task_id}
           onClose={() => setShowHistory(false)}
         />
       )}
     </div>
   );
-};
+}
 
 export default TaskCardDetails;

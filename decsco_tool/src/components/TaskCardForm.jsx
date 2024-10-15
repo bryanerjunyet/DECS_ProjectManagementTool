@@ -159,9 +159,36 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
     }
   }, [availableTags]);
 
+  const getStatusColor = (status) => {
+    switch (status) {
+      case '1': return '#2196F3'; // TO DO (Blue)
+      case '2': return '#FFA500'; // IN PROGRESS (Orange)
+      case '3': return '#4CAF50'; // COMPLETED (Green)
+      default: return '#000000';
+    }
+  };
+
+  const getPriorityColor = (priority) => {
+    switch (priority) {
+      case '1': return '#4CAF50'; // LOW (Green)
+      case '2': return '#2196F3'; // MEDIUM (Blue)
+      case '3': return '#e9b759'; // HIGH (Peach)
+      case '4': return '#FF0000'; // URGENT (Red)
+      default: return '#000000';
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setTask((prevTask) => ({ ...prevTask, [name]: value }));
+    if (name === 'taskstatus_id') {
+      e.target.style.backgroundColor = getStatusColor(value);
+      e.target.style.color = 'white';
+    }
+    if (name === 'taskpriority_id') {
+      e.target.style.backgroundColor = getPriorityColor(value);
+      e.target.style.color = 'white';
+    }
   };
 
   const handleUserChange = (e) => {
@@ -254,7 +281,10 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
             name="taskpriority_id"
             value={task.taskpriority_id}
             onChange={handleChange}
-            className={`priority-${task.taskpriority_id}`}
+            style={{
+              backgroundColor: getPriorityColor(task.taskpriority_id),
+              color: 'white'
+            }}
           >
             {availablePriorities.map(priority => (
               <option key={priority.taskpriority_id} value={priority.taskpriority_id}>{priority.priority_name}</option>
@@ -321,7 +351,10 @@ const TaskCardForm = ({ onSubmit, onCancel }) => {
             name="taskstatus_id"
             value={task.taskstatus_id}
             onChange={handleChange}
-            className={`status-${task.taskstatus_id}`}
+            style={{
+              backgroundColor: getStatusColor(task.taskstatus_id),
+              color: 'white'
+            }}
           >
             {availableStatuses.map(status => (
               <option key={status.taskstatus_id} value={status.taskstatus_id}>{status.status_name}</option>

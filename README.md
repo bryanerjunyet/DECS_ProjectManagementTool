@@ -80,9 +80,14 @@ Lastly, in **Sprint 2**, our focus will encompass the **refinement of Product Ba
 ## How to Run the Project
 
 ### 1. Navigate to the Relative Path
-To run the development server, change directory to the relative path by running the command:
+To run the development server, change directory to the relative path by running either of these two commands:</br>
+1. localStorage version (demonstrated in sprint review)
 ```bash
-cd decsco_tool
+cd decsco_tool_local
+```
+2. Database version (requires database server to be running)
+```bash
+cd decsco_tool_local
 ```
 ### 2. Install Dependencies
 Make sure you have **Node.js** installed. Then run the following command to install the necessary packages:
@@ -95,6 +100,41 @@ To start the development server and view the project locally, run the following 
 npm run dev
 ```
 The development server will start, and you can access the application in your browser at http://localhost:5173/.
+
+## How to Run the Database server
+### 1. Set up the PostgreSQL database
+Make sure you have **PostgreSQL** and **pgAdmin4** installed.<br/>
+To set up the database, execute the schema instructions in the projectmanager_db.sql schema file located in the decsco_server folder:<br/>
+1. Open pgAdmin4, select postgres in the Object Explorer and open the PSQL terminal.<br/>
+2. Run the CREATE DATABASE command in the schema file<br/>
+3. Navigate to the newly created database using the following command:
+```bash
+\c project_manager
+```
+4. Run the CREATE TABLE and ALTER commands<br/>
+5. Run the INSERT INTO commands
+
+### 2. Set up the database server
+Add your PostgreSQL credentials and settings to the database.js file in the decsco_server folder
+
+### 3. Navigate to the Relative Path
+To run the database server, change directory to the relative path by running the command:
+```bash
+cd decsco_server
+```
+
+### 4. Install Dependencies
+Make sure you have **Node.js** installed. Then run the following command to install the necessary packages:
+```bash
+npm install
+```
+
+### 4. Run the database server
+To start the database server and connect it to the application, run the following command:
+```bash
+node server.js
+```
+The database server will start and will automatically be connected to the application
 
 ## Client Information
 - **Client**: Ms. Kamalahshunee K Velautham

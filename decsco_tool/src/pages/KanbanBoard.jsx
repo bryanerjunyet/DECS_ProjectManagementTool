@@ -47,13 +47,13 @@ const KanbanBoard = () => {
       case 2:
         return '#e3c93a'; // Yellow (using orange for better visibility)
       default:
-        return '#A6A6A6'; // Dark gray for any other status
+        return '#e3c93a'; // Dark gray for any other status
     }
   };
 
   return (
     <div className="kanban-board">
-      <header className="page-header">
+      <header>
         <h1>Kanban Board</h1>
       </header>
       <div className="sprint-table-container">

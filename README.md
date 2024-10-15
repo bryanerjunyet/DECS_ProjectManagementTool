@@ -104,15 +104,14 @@ The development server will start, and you can access the application in your br
 ## How to Run the Database server
 ### 1. Set up the PostgreSQL database
 Make sure you have **PostgreSQL** and **pgAdmin4** installed.<br/>
-To set up the database, execute the schema instructions in the projectmanager_db.sql schema file located in the decsco_server folder:<br/>
+To set up the database, execute the schema instructions in the schema files located in the decsco_server folder:<br/>
 1. Open pgAdmin4, select postgres in the Object Explorer and open the PSQL terminal.<br/>
-2. Run the CREATE DATABASE command in the schema file<br/>
+2. Run the CREATE DATABASE command in the database_creation.sql schema file<br/>
 3. Navigate to the newly created database using the following command:
 ```bash
 \c project_manager
 ```
-4. Run the CREATE TABLE and ALTER commands<br/>
-5. Run the INSERT INTO commands
+4. Run the commands in the projectmanager_db.sql schema file
 
 ### 2. Set up the database server
 Add your PostgreSQL credentials and settings to the database.js file in the decsco_server folder

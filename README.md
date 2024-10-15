@@ -50,7 +50,7 @@ The goal of Sprint 1 is to develop the Product Backlog Page, enabling users to e
 The goal of Sprint 2 is to develop a robust Sprint Backlog Page with drag-and-drop functionality, enhance task tracking through a Kanban Board Page, implement a secure Login Page, and refine the Product Backlog Page by refactoring the codebase for scalability and React integration.
 
 ## Sprint 3 Goal
-The goal of Sprint 3 is to develop a Team Board with distinct views for admins and members. Admins will be able to manage team members by selecting dates to view active members, viewing member details, reassigning tasks upon deletion, and accessing an effort graph. Members will be able to view their own work data and effort. Additionally, the sprint includes non-functional features such as zoom functionality, security questions for admin login, and customizable backgrounds for users.
+The goal of Sprint 3 is to develop a Team Board with distinct views for admins and members. Admins will be able to add new team member and manage them by selecting dates to view active members, viewing member details, reassigning tasks upon deletion, and accessing an effort graph. Members will be able to view their own work data and effort. Additionally, the sprint includes non-functional features such as zoom functionality, security questions for admin login, and customizable backgrounds for users.
 
 ## How to Run the Project
 

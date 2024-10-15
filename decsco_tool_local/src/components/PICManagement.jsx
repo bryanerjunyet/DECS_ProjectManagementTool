@@ -53,3 +53,31 @@ export const PICProvider = ({ children }) => {
     </PICContext.Provider>
   );
 };
+
+// PIC Selection Component
+export const PICSelection = ({ value, onChange, className, id, name }) => {
+    const { users } = usePICUpdates();
+  
+    if (!users || users.length === 0) {
+      return <div className="no-users">No users available</div>;
+    }
+  
+    return (
+      <select
+        id={id}
+        name={name}
+        value={value}
+        onChange={onChange}
+        className={className}
+      >
+        <option value="">-Select a PIC-</option>
+        {users.map((user, index) => (
+          <option key={index} value={user.username}>
+            {user.username}
+          </option>
+        ))}
+      </select>
+    );
+  };
+  
+  export default { PICSelection, PICProvider, usePICUpdates };

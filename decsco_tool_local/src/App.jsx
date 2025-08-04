@@ -13,17 +13,34 @@ import SprintTaskDetails from './components/SprintTaskDetails';
 import LoginPage from './pages/LoginPage';
 import TeamBoard from './pages/TeamBoard';
 import AdminModal from './components/AdminModal';
+import BackgroundChanger from './components/BackgroundChanger';
+import SizeChanger from './components/SizeChanger';
 import './App.css';
+
+// Import background images
+import defaultBg from './utils/client_background.jpg';
+import bg3 from './utils/client_background_3.jpg';
+import bg4 from './utils/client_background_4.jpg';
+import bg5 from './utils/client_background_5.jpg';
+import bg6 from './utils/client_background_6.jpg';
+import bg7 from './utils/client_background_7.jpg';
 
 function App() {
   const [user, setUser] = useState(null);
   const [showAdminModal, setShowAdminModal] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [background, setBackground] = useState(defaultBg);
+  const [zoom, setZoom] = useState(1);
 
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       setUser(JSON.parse(storedUser));
+    }
+
+    const savedBackground = localStorage.getItem('userBackground');
+    if (savedBackground) {
+      setBackground(savedBackground);
     }
   }, []);
 
@@ -52,10 +69,19 @@ function App() {
     setShowAdminModal(false);
   };
 
+  const handleChangeBackground = (newBackground) => {
+    setBackground(newBackground);
+    localStorage.setItem('userBackground', newBackground);
+  };
+
+  const handleSizeChange = (change) => {
+    setZoom(prevZoom => Math.max(0.5, Math.min(2, prevZoom + change)));
+  };
+
   return (
     <Router>
       <PICProvider>
-        <div className="app">
+        <div className="app" style={{ backgroundImage: `url(${background})`, zoom: zoom }}>
           {user ? (
             <>
               <NavigationSidebar username={user.username} onLogout={handleLogout} onTeamBoardClick={handleTeamBoardClick} />
@@ -80,6 +106,8 @@ function App() {
                   onStaffSelected={handleStaffSelected}
                 />
               )}
+              <BackgroundChanger onBackgroundChange={handleChangeBackground} />
+              <SizeChanger onSizeChange={handleSizeChange} />
             </>
           ) : (
             <Routes>

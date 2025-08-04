@@ -46,7 +46,7 @@ const ChangeBG = ({ onChangeBackground }) => {
   return (
     <div className="change-bg" ref={dropdownRef}>
       <button onClick={() => setShowDropdown(!showDropdown)}>
-        Change Themes
+        Change Theme
       </button>
 
       {showDropdown && (

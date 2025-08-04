@@ -219,13 +219,12 @@
   .change-bg button{
     background-color: #f41a0b;
     color: white;
-    border: 3px solid #000; /* Example value */;
     padding: 13px;
     margin: 10px;
-    border-radius: 10px;
+    border-radius: 5px;
     cursor: pointer;
     font-size: calc(14px * var(--font-zoom));
-
+    font-weight: bold;
   }
   
   .change-bg button:hover{

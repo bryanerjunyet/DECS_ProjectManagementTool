@@ -20,7 +20,7 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
   const [availableUsers, setAvailableUsers] = useState([]);
 
   const [isTimerRunning, setIsTimerRunning] = useState(false);
-  const [elapsedTime, setElapsedTime] = useState(task.completionTime ? parseInt(task.completionTime, 10) : 0);
+  const [elapsedTime, setElapsedTime] = useState(0);
   const [lastSavedTime, setLastSavedTime] = useState(task.completionTime ? parseInt(task.completionTime, 10) : 0);
   const [userToken, setUserToken] = useState(null);
 
@@ -49,9 +49,9 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
   }, []);
 
   useEffect(() => {
+    loadLastSavedTime();
+    setElapsedTime(lastSavedTime);
     setEditedTask(task);
-    setElapsedTime(task.completionTime ? parseInt(task.completionTime, 10) : 0);
-    setLastSavedTime(task.completionTime ? parseInt(task.completionTime, 10) : 0);
 
     if (tagsRef.current && !readOnly) {
       const choices = new Choices(tagsRef.current, {
@@ -84,6 +84,26 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
     }
   }, [task, availableTags, readOnly]);
 
+  const loadLastSavedTime = async () => {
+    try {
+      const response = await fetch(`http://localhost:3001/sprints/tasks/time?user_token=${JSON.parse(localStorage.getItem("user")).user_token}&task_id=${task.task_id}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setLastSavedTime(data.reduce((total, item) => total + item.time_taken, 0));
+      } else {
+        throw new Error(`Status ${response.status} - Error with time data fetch request`)
+      }
+    } catch (err) {
+      console.error('Error loading task time data:', err);
+    }
+  }
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setEditedTask(prevTask => ({ ...prevTask, [name]: value }));
@@ -110,7 +130,6 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
       tasktype_id: parseInt(editedTask.tasktype_id, 10),
       taskstage_id: parseInt(editedTask.taskstage_id, 10),
       taskstatus_id: parseInt(editedTask.taskstatus_id, 10),
-      completionTime: elapsedTime.toString(), // Save the current elapsed time
       task_tags: editedTask.task_tags.map(tag => {
         if (typeof tag === 'object' && tag !== null && tag.tasktag_id !== undefined) {
           return parseInt(tag.tasktag_id, 10);
@@ -123,9 +142,8 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
     };
 
     try {
-      console.log('Saving task with completion time:', updatedTask.completionTime);
       await onSave(updatedTask);
-      setLastSavedTime(elapsedTime);
+      await saveTime();
       setMessage('Task saved successfully!');
       setTimeout(() => setMessage(''), 5000);
     } catch (error) {
@@ -135,10 +153,37 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
     }
   };
 
-  const formatTime = (ms) => {
-    const seconds = Math.floor(ms / 1000);
-    const minutes = Math.floor(seconds / 60);
-    const hours = Math.floor(minutes / 60);
+  const saveTime = async() => {
+    try {
+      const totalTime = elapsedTime - lastSavedTime;
+      const response = await fetch(`http://localhost:3001/sprints/tasks/time`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          user_token: JSON.parse(localStorage.getItem("user")).user_token,
+          task_id: task.task_id,
+          time_taken: totalTime
+        })
+      });
+      if (!response.ok) {
+        throw new Error(`Status ${response.status} - Error with posting task time`)
+      }
+    } catch (error) {
+      console.error('Error with saving task time:', error);
+    }
+  };
+
+  const formatTime = (s) => {
+    // const seconds = Math.floor(ms / 1000);
+    // const minutes = Math.floor(seconds / 60);
+    // const hours = Math.floor(minutes / 60);
+    console.log(`s: ${s}`)
+    const seconds = s % 60;
+    const minutes = Math.floor(s / 60) % 60
+    const hours = Math.floor(s / 3600);
+    console.log(seconds, minutes, hours)
     return `${hours.toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
   };
 
@@ -149,22 +194,23 @@ const TaskCardDetails = ({ task, onSave, onDelete, onClose, readOnly, isSprint =
       setTimeout(() => setMessage(''), 5000);
       return;
     }
-    const additionalMs = ((hours * 3600 + minutes * 60 + seconds) * 1000);
-    const newElapsedTime = elapsedTime + additionalMs;
+    const additionalSeconds = hours * 3600 + minutes * 60 + seconds;
+    const newElapsedTime = elapsedTime + additionalSeconds;
     setElapsedTime(newElapsedTime);
     setManualTime('');
-    const timeLogged = formatTime(additionalMs);
+    const timeLogged = formatTime(additionalSeconds);
     setMessage(`Successfully added ${timeLogged} to the task.`);
     setTimeout(() => setMessage(''), 5000);
-    addHistoryEntry(`Manually added time: ${timeLogged}`);
+    addHistoryEntry(`Manually added time: ${timeLogged}`, 2);
   };
 
-  const addHistoryEntry = async (description) => {
+  const addHistoryEntry = async (description, status_id) => {
     try {
       const histEntry = {
         task_id: task.task_id,
         description: description,
         user_token: userToken,
+        status_id: status_id
       };
       const response = await fetch(`http://localhost:3001/tasks/history?task_id=${task.task_id}`, {
         method: 'POST',

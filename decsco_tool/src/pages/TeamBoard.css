@@ -140,7 +140,6 @@
 /* Staff cell and working hours cell styling */
 .staff-cell,
 .working-hours-cell {
-  display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
@@ -159,6 +158,7 @@
 }
 
 .graph-button {
+  margin-left: 10px;
   font-weight: bold;
   background-color: #ef2a1f;
 }
@@ -169,6 +169,7 @@
 
 .delete-button {
   font-weight: bold;
+  margin-right:10px;
   background-color: #ff4136;
 }
 

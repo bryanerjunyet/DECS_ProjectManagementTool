@@ -43,39 +43,14 @@ This tool is perfect for businesses seeking to streamline their project manageme
   - Email: yboo0003@student.monash.edu  
   - Phone: +60 16 721 1860
 
-## Sprint 1 Goal: Product Backlog Page
-In **Sprint 1**, our focus is on developing the **Product Backlog Page**. This crucial feature empowers users to:
-- **Add, View, Save, Edit and Delete tasks** with ease.
-- **Sort and Filter tasks** for better prioritization and task management.
-- Display tasks in a **dynamic card layout**, improving visibility and control over project tasks.
+## Sprint 1 Goal
+The goal of Sprint 1 is to develop the Product Backlog Page, enabling users to easily manage tasks through add, view, save, edit, and delete functionalities, while also providing sorting, filtering, and a dynamic card layout for improved task visibility and prioritization.
 
-This is the foundational feature of our tool, marking the first step toward building a robust project management platform.
+## Sprint 2 Goal
+The goal of Sprint 2 is to develop a robust Sprint Backlog Page with drag-and-drop functionality, enhance task tracking through a Kanban Board Page, implement a secure Login Page, and refine the Product Backlog Page by refactoring the codebase for scalability and React integration.
 
-## Sprint 2 Goal 1: Sprint Backlog Page
-In **Sprint 2**, one of our focus is on developing the **Sprint Backlog Page**. This crucial feature empowers users to:
-- **Create, View, Save, Edit and Delete sprints** with ease.
-- **Manually start and end sprints** for better control over workflow and coordination of resources.
-- Display the sprint backlog and product backlog **side-by-side** configuration and enable **drag and drop** task cards from product backlog to sprint backlog, vice versa, enhancing efficient task allocation and sprint organization.
-- Display sprints information in a **list layout**, providing a clear and structured format and also enhancing accessibility for user.
-- Display as a **default landing page**, optimizing user navigation and facilitating immediate access to essential project details.
-
-This is also the foundational feature of our tool, marking the second step towards building a robust project management platform.
-
-## Sprint 2 Goal 2: Kanban Board Page
-Furthermore, in **Sprint 2** our concentrate also on developing a comprehensive **Kanban Board Page**. This serve as a visual representation of the tasks workflow through:
-- Three stages in total to enable real-time tracking of task, **TO-DO**, **IN PROGRESS** and **DONE**.
-- **Drag and drop** functionality when managing task progress within different stages.
-
-This is a critical feature of our tool, establishing a solid base for the continued expansion and enhancement of our project management platform.
-
-## Sprint 2 Goal 3: Login Page
-In addition, in **Sprint 2** our initiative will also be developing a secure and user-friendly **Login Page**. This serve as a robust access control for our platform by:
-- Require user to key in their **username** and **password**.
-- Provide **security questions** as an altenative method for user who accidentally forgot their user details.
-
-## Sprint 2 Goal 4: Product Backlog Page Refinement
-Lastly, in **Sprint 2**, our focus will encompass the **refinement of Product Backlog Page** while concurrently advancing the initiatives and tasks that was transitioned from the preceding sprint.
-- **Refactor the existing codebase** to conform to the React framework, with the aim of optimizing the development workflow and ensuring    long-term scalability.
+## Sprint 3 Goal
+The goal of Sprint 3 is to develop a Team Board with distinct views for admins and members. Admins will be able to add new team member and manage them by selecting dates to view active members, viewing member details, reassigning tasks upon deletion, and accessing an effort graph. Members will be able to view their own work data and effort. Additionally, the sprint includes non-functional features such as zoom functionality, security questions for admin login, and customizable backgrounds for users.
 
 ## How to Run the Project
 
@@ -104,15 +79,14 @@ The development server will start, and you can access the application in your br
 ## How to Run the Database server
 ### 1. Set up the PostgreSQL database
 Make sure you have **PostgreSQL** and **pgAdmin4** installed.<br/>
-To set up the database, execute the schema instructions in the projectmanager_db.sql schema file located in the decsco_server folder:<br/>
+To set up the database, execute the schema instructions in the schema files located in the decsco_server folder:<br/>
 1. Open pgAdmin4, select postgres in the Object Explorer and open the PSQL terminal.<br/>
-2. Run the CREATE DATABASE command in the schema file<br/>
+2. Run the CREATE DATABASE command in the database_creation.sql schema file<br/>
 3. Navigate to the newly created database using the following command:
 ```bash
 \c project_manager
 ```
-4. Run the CREATE TABLE and ALTER commands<br/>
-5. Run the INSERT INTO commands
+4. Run the commands in the projectmanager_db.sql schema file
 
 ### 2. Set up the database server
 Add your PostgreSQL credentials and settings to the database.js file in the decsco_server folder
